@@ -648,8 +648,24 @@ def _order_stamp(order):
     return str(order.get('timestamp') or order.get('date') or '')
 
 
+def is_pending_delivery_order(order):
+    return isinstance(order, dict) and order.get('payment_status') == 'pending_delivery'
+
+
+def _accounting_order_stamp(order):
+    if order.get('delivery_origin_pending') and order.get('settled_at'):
+        return str(order.get('settled_at'))
+    return _order_stamp(order)
+
+
+def sanitize_customer_contact(value, max_length=120):
+    text = str(value or '')
+    text = ''.join(' ' if ord(char) < 32 or 127 <= ord(char) <= 159 else char for char in text)
+    return ' '.join(text.split())[:max_length].strip()
+
+
 def _order_month_key(order):
-    stamp = _order_stamp(order)
+    stamp = _accounting_order_stamp(order)
     return stamp[:7] if len(stamp) >= 7 else 'unknown'
 
 
@@ -671,7 +687,10 @@ def compact_old_archive(data, retention_days=ARCHIVE_RETENTION_DAYS):
     cutoff = (datetime.now() - timedelta(days=retention_days)).strftime('%Y-%m-%d')
     keep, to_move = [], []
     for o in archive:
-        stamp = _order_stamp(o)[:10]
+        if is_pending_delivery_order(o):
+            keep.append(o)
+            continue
+        stamp = _accounting_order_stamp(o)[:10]
         (to_move if stamp and stamp < cutoff else keep).append(o)
     if not to_move:
         return False
@@ -1919,6 +1938,13 @@ def orders():
     data = load()
     if request.method == 'POST':
         payload = request.get_json(silent=True) or {}
+        order_type = str(payload.get('type', 'سفري') or 'سفري')
+        if order_type not in {'سفري', 'صالة', 'ديليفري'}:
+            return jsonify({'ok': False, 'error': 'نوع الطلب غير صالح'}), 400
+        customer = sanitize_customer_contact(payload.get('customer'), 120)
+        customer_phone = sanitize_customer_contact(payload.get('customer_phone'), 40)
+        if order_type == 'ديليفري' and not customer:
+            return jsonify({'ok': False, 'error': 'اسم الزبون مطلوب لطلب التوصيل'}), 400
         items, item_error = approved_order_items(data, payload.get('items'))
         if item_error:
             return jsonify({'ok': False, 'error': item_error}), 400
@@ -1970,27 +1996,31 @@ def orders():
             if approval_error:
                 return approval_error
             approval_record['rounding_adjustment'] = rounding_adjustment
-        payment_payload = dict(payload)
-        if 'cash_received' in payload:
-            received_input = as_money(payload.get('cash_received'))
-            if received_input is None:
-                return jsonify({'ok': False, 'error': 'المبلغ المستلم غير صالح'}), 400
-            if snap['currency'] != 'SYP':
-                received_base = amount_in_base(data, received_input, snap['currency'], snap['exchange_rate'])
-            else:
-                received_base = received_input
-            if received_base is None:
-                return jsonify({'ok': False, 'error': 'تعذر تحويل المبلغ المستلم إلى العملة الأساسية'}), 400
-            payment_payload['cash_received'] = received_base
-        payment_data, payment_error = normalize_payment(total, payment_payload)
-        if payment_error:
-            return jsonify({'ok': False, 'error': payment_error}), 400
-        order_type = str(payload.get('type', 'سفري') or 'سفري')
-        if order_type not in {'سفري', 'صالة', 'ديليفري'}:
-            return jsonify({'ok': False, 'error': 'نوع الطلب غير صالح'}), 400
+        payment_data = {'payment': 'غير مدفوع', 'cash_amount': 0, 'card_amount': 0,
+                        'cash_received': 0, 'change_due': 0}
+        if order_type != 'ديليفري':
+            payment_payload = dict(payload)
+            for amount_key in ('cash_received', 'cash_amount', 'card_amount'):
+                if amount_key not in payload:
+                    continue
+                amount_input = as_money(payload.get(amount_key))
+                if amount_input is None:
+                    return jsonify({'ok': False, 'error': 'مبلغ الدفع غير صالح'}), 400
+                amount_base = (amount_in_base(data, amount_input, snap['currency'], snap['exchange_rate'])
+                               if snap['currency'] != 'SYP' else amount_input)
+                if amount_base is None:
+                    error = ('تعذر تحويل المبلغ المستلم إلى العملة الأساسية'
+                             if amount_key == 'cash_received' else 'تعذر تحويل مبلغ الدفع إلى العملة الأساسية')
+                    return jsonify({'ok': False, 'error': error}), 400
+                payment_payload[amount_key] = amount_base
+            payment_data, payment_error = normalize_payment(total, payment_payload)
+            if payment_error:
+                return jsonify({'ok': False, 'error': payment_error}), 400
         kitchen_release = str(payload.get('kitchen_release', 'now') or 'now')
         if kitchen_release not in {'now', 'later'}:
             return jsonify({'ok': False, 'error': 'خيار إطلاق المطبخ غير صالح'}), 400
+        if order_type == 'ديليفري':
+            kitchen_release = 'now'
         order_time = datetime.now()
         o = {
             'id': next_order_id(data), 'daily_no': next_daily_order_no(data, order_time),
@@ -1998,7 +2028,7 @@ def orders():
             'subtotal': subtotal, 'discount_pct': discount_pct, 'discount_amount': discount_amount,
             'discount_total': total_discount, 'rounding_adjustment': rounding_adjustment,
             'total': total, 'type': order_type, 'note': str(payload.get('note', ''))[:500],
-            'customer': str(payload.get('customer', ''))[:120], 'table': str(payload.get('table', ''))[:60],
+            'customer': customer, 'customer_phone': customer_phone, 'table': str(payload.get('table', ''))[:60],
             'cashier_name': session.get('username', 'غير محدد'),
             'rounding_adjustment_by': session.get('username', 'غير محدد') if rounding_adjustment else '',
             'rounding_adjustment_at': datetime.now().isoformat() if rounding_adjustment else '',
@@ -2009,6 +2039,7 @@ def orders():
             approval_record['reference_id'] = o['id']; o['manager_approval'] = approval_record
         if order_type == 'ديليفري':
             o['delivery_status'] = 'pending'
+            o['payment_status'] = 'pending_delivery'
         o['currency'] = snap['currency']; o['exchange_rate'] = snap['exchange_rate']
         data.setdefault('orders', []).append(o)
         if payment_data.get('cash_amount', 0):
@@ -2023,7 +2054,8 @@ def orders():
         # حاجز متانة: لا يجوز أن يصل إيصال أو نبضة درج إلى العتاد قبل أن
         # تصبح الفاتورة نفسها قابلة للاسترجاع من SQLite والنسخ الاحتياطي.
         save(data, [o['id']]); backup()
-        receipt_print = queue_thermal_print(data, o, 'receipt')
+        receipt_print = (queue_thermal_print(data, o, 'receipt') if not is_pending_delivery_order(o) else
+                         {'ok': True, 'status': 'deferred', 'message': 'يطبع إيصال الزبون بعد تسوية الطلب'})
         kitchen_print = queue_thermal_print(data, o, 'kitchen') if kitchen_release == 'now' else {
             'ok': True, 'status': 'deferred', 'message': 'تذكرة المطبخ مؤجلة حتى إطلاق الطلب'}
         o['print_status'] = {'receipt': receipt_print, 'kitchen': kitchen_print}
@@ -2033,6 +2065,7 @@ def orders():
         save(data, [o['id']]); backup()
         return jsonify({'ok': True, 'id': o['id'], 'daily_no': o['daily_no'],
                         'display_no': display_no(o), 'total': total,
+                        'payment_status': o.get('payment_status', 'paid'),
                         'rounding_adjustment': rounding_adjustment,
                         'cash_received': payment_data.get('cash_received', 0),
                         'change_due': payment_data.get('change_due', 0),
@@ -2186,6 +2219,9 @@ def void_order(order_id):
             if str(o.get('id')) == str(order_id):
                 if o.get('voided'):
                     return jsonify({"ok": False, "error": "الطلب ملغى مسبقاً"})
+                reason = sanitize_customer_contact(reason, 300)
+                if is_pending_delivery_order(o) and len(reason) < 2:
+                    return jsonify({"ok": False, "error": "سبب إلغاء طلب التوصيل المعلّق مطلوب"}), 400
                 o['voided'] = True
                 o['void_reason'] = reason
                 o['void_date'] = datetime.now().isoformat()
@@ -3671,7 +3707,7 @@ def get_analytics():
     # تفصيل مبيعات كل صنف (الكمية + الإجمالي + توزيع حسب التاريخ) عبر كل الطلبات المفلترة بالفترة
     item_sales = {}
     for o in orders:
-        odate = o.get('timestamp', '')[:10]
+        odate = _accounting_order_stamp(o)[:10]
         for i in o.get('items', []):
             name = i.get('name', '')
             qty = i.get('quantity', i.get('qty', 1)) or 0
@@ -3953,9 +3989,32 @@ def get_analytics():
         "total_card": total_card,
         "product_sales": product_sales,
         "order_details": order_details,
+        "pending_delivery_orders": _pending_delivery_rows(data),
     "slow_items": slow_items,
     "top_items": top_items
     })
+
+
+def _pending_delivery_rows(data, cashier_filter='', cutoff=''):
+    rows = []
+    for order in data.get('orders', []) + data.get('orders_archive', []):
+        if order.get('voided') or not is_pending_delivery_order(order):
+            continue
+        if cashier_filter and order.get('cashier_name', '') != cashier_filter:
+            continue
+        stamp = _order_stamp(order)
+        rows.append({
+            'id': order.get('id', ''), 'daily_no': order.get('daily_no'),
+            'display_no': display_no(order), 'timestamp': stamp,
+            'customer': sanitize_customer_contact(order.get('customer'), 120),
+            'customer_phone': sanitize_customer_contact(order.get('customer_phone'), 40),
+            'driver_name': sanitize_customer_contact(order.get('driver_name'), 100),
+            'delivery_status': order.get('delivery_status', 'pending'),
+            'delivery_out_at': order.get('delivery_out_at', ''),
+            'items': order.get('items', []), 'total': round_money(order.get('total', 0) or 0),
+            'cashier_name': order.get('cashier_name', ''),
+        })
+    return sorted(rows, key=lambda row: (row.get('delivery_out_at') or row.get('timestamp') or '', row.get('id') or ''))
 
 
 def _report_period_orders(data, period='daily', date_from='', date_to=''):
@@ -3979,17 +4038,20 @@ def _report_period_orders(data, period='daily', date_from='', date_to=''):
         eff_from = eff_to = ''  # 'custom' بلا تواريخ، أو فترة غير معروفة: كل شيء
 
     orders = [o for o in data.get('orders', []) + data.get('orders_archive', [])
-              if not o.get('voided') and o.get('type') != 'تسديد دين' and o.get('accounting_type') != 'debt_payment']
+              if not o.get('voided') and not is_pending_delivery_order(o)
+              and o.get('type') != 'تسديد دين' and o.get('accounting_type') != 'debt_payment']
     needs_cold = (not eff_from) or (eff_from < retention_cutoff)
     if needs_cold:
         cold = [o for o in load_cold_orders(eff_from, eff_to) if not o.get('voided')
+                and not is_pending_delivery_order(o)
                 and o.get('type') != 'تسديد دين' and o.get('accounting_type') != 'debt_payment']
         if cold:
             live_ids = {str(o.get('id')) for o in orders}
             orders += [o for o in cold if str(o.get('id')) not in live_ids]
 
     if eff_from or eff_to:
-        orders = [o for o in orders if (not eff_from or _order_stamp(o)[:10] >= eff_from) and (not eff_to or _order_stamp(o)[:10] <= eff_to)]
+        orders = [o for o in orders if (not eff_from or _accounting_order_stamp(o)[:10] >= eff_from)
+                  and (not eff_to or _accounting_order_stamp(o)[:10] <= eff_to)]
     return orders
 
 
@@ -4210,6 +4272,7 @@ def financial_report_payload(data, period='daily', date_from='', date_to='', cas
     return {
         'period': period, 'from': date_from, 'to': date_to, 'cashier_filter': cashier_filter,
         'cashier_summary': cashier_summary, 'orders': orders,
+        'pending_delivery_orders': _pending_delivery_rows(data, cashier_filter),
         'cashbook': [normalized_cash_movement(data, row) for row in sorted(cashbook, key=lambda row: str(row.get('timestamp', '')), reverse=True)],
         'summary': {
             'sales': sum_money(order.get('total', 0) or 0 for order in orders), 'orders': len(orders),
@@ -5488,6 +5551,8 @@ def thermal_receipt_text(data, order, ticket_type='receipt'):
             lines.append('الطاولة: ' + str(order.get('table')))
         if order.get('customer'):
             lines.append('الزبون: ' + str(order.get('customer')))
+        if order.get('customer_phone'):
+            lines.append('هاتف الزبون: ' + str(order.get('customer_phone')))
         lines.append(divider)
         for item in order.get('items', []):
             lines.append(f"{item.get('name', '')} × {item.get('quantity', item.get('qty', 1))}")
@@ -5520,6 +5585,8 @@ def thermal_receipt_text(data, order, ticket_type='receipt'):
         detail_lines = [f"رقم الفاتورة: {display_no(order)}", f"التاريخ: {isolated_date}"]
         if order.get('customer'):
             detail_lines.append('الزبون: ' + str(order.get('customer'))[:width - 8])
+        if order.get('customer_phone'):
+            detail_lines.append('هاتف الزبون: ' + str(order.get('customer_phone'))[:width - 14])
         if order.get('table') or order.get('table_no'):
             detail_lines.append('الطاولة: ' + str(order.get('table') or order.get('table_no')))
         if printer.get('receipt_show_order_type', True):
@@ -5573,8 +5640,12 @@ def thermal_receipt_text(data, order, ticket_type='receipt'):
         if rounding_adjustment:
             sign = '+' if rounding_adjustment > 0 else ''
             total_lines.append('تسوية المبلغ: ' + sign + display_amount(rounding_adjustment))
-        total_lines.extend(['الإجمالي: ' + display_amount(total), 'طريقة الدفع: ' + str(order.get('payment', ''))])
-        if 'cash_received' in order and str(order.get('payment', '')) != 'بطاقة':
+        total_lines.append('الإجمالي: ' + display_amount(total))
+        if is_pending_delivery_order(order):
+            total_lines.append('حالة الدفع: معلق')
+        else:
+            total_lines.append('طريقة الدفع: ' + str(order.get('payment', '')))
+        if not is_pending_delivery_order(order) and 'cash_received' in order and str(order.get('payment', '')) != 'بطاقة':
             total_lines.append('المبلغ المستلم: ' + display_amount(order.get('cash_received', 0)))
             total_lines.append('الباقي: ' + display_amount(order.get('change_due', 0)))
         if str(order.get('payment', '')) == 'مختلط':
@@ -5669,6 +5740,8 @@ def thermal_receipt_structured(data, order):
     info = []
     if order.get('customer'):
         info.append('اسم الزبون: ' + str(order.get('customer'))[:60])
+    if order.get('customer_phone'):
+        info.append('هاتف الزبون: ' + str(order.get('customer_phone'))[:40])
     if order.get('table') or order.get('table_no'):
         info.append('الطاولة: ' + str(order.get('table') or order.get('table_no')))
     if printer.get('receipt_show_order_type', True):
@@ -5727,8 +5800,11 @@ def thermal_receipt_structured(data, order):
         lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'تسوية المبلغ', sign + money_text(rounding_adjustment, True)))
     lines.append(cmd('RULE'))
     lines.append(cmd('ROW', 1, '55,45', 'r,l', 1, 'الإجمالي', money_text(total, True)))
-    lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'طريقة الدفع', str(order.get('payment', ''))))
-    if 'cash_received' in order and str(order.get('payment', '')) != 'بطاقة':
+    if is_pending_delivery_order(order):
+        lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'حالة الدفع', 'معلق'))
+    else:
+        lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'طريقة الدفع', str(order.get('payment', ''))))
+    if not is_pending_delivery_order(order) and 'cash_received' in order and str(order.get('payment', '')) != 'بطاقة':
         lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'المبلغ المستلم', money_text(order.get('cash_received', 0), True)))
         lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'الباقي', money_text(order.get('change_due', 0), True)))
     if str(order.get('payment', '')) == 'مختلط':
@@ -7050,7 +7126,8 @@ def _store(data, key, default=None):
 def _today_orders(data):
     today = datetime.now().strftime('%Y-%m-%d')
     return [o for o in data.get('orders', []) + data.get('orders_archive', [])
-            if (o.get('timestamp') or o.get('date', '')).startswith(today) and not o.get('voided')]
+            if _accounting_order_stamp(o).startswith(today) and not o.get('voided')
+            and not is_pending_delivery_order(o)]
 
 def _shift_cutoff(data, username):
     rows = [r for r in data.get('shift_handovers', []) if r.get('from_cashier') == username]
@@ -7059,15 +7136,17 @@ def _shift_cutoff(data, username):
 def _cashier_shift_summary(data, username, cutoff=''):
     orders = []
     for order in data.get('orders', []) + data.get('orders_archive', []):
-        stamp = order.get('timestamp') or order.get('date', '')
-        if order.get('voided') or order.get('cashier_name') != username or (cutoff and stamp <= cutoff):
+        stamp = _accounting_order_stamp(order)
+        if (order.get('voided') or is_pending_delivery_order(order)
+                or order.get('cashier_name') != username or (cutoff and stamp <= cutoff)):
             continue
         orders.append(order)
     cash = sum_money(o.get('cash_amount', o.get('total', 0) if o.get('payment') != 'بطاقة' else 0) or 0 for o in orders)
     card = sum_money(o.get('card_amount', o.get('total', 0) if o.get('payment') == 'بطاقة' else 0) or 0 for o in orders)
     return {'cashier': username, 'from': cutoff or None, 'to': datetime.now().isoformat(), 'orders': len(orders),
             'sales': sum_money(o.get('total', 0) or 0 for o in orders), 'cash': cash, 'card': card,
-            'rounding_adjustments': sum_money(o.get('rounding_adjustment', 0) or 0 for o in orders)}
+            'rounding_adjustments': sum_money(o.get('rounding_adjustment', 0) or 0 for o in orders),
+            'pending_delivery_orders': _pending_delivery_rows(data, username, cutoff)}
 
 @app.route('/api/shift/users', methods=['GET'])
 def shift_users():
@@ -7125,6 +7204,7 @@ def current_shift():
         return jsonify(_cashier_shift_summary(data, session.get('username', 'غير محدد'), _shift_cutoff(data, session.get('username', 'غير محدد'))))
     orders = _today_orders(data)
     return jsonify({'date': datetime.now().strftime('%Y-%m-%d'), 'orders': len(orders),
+                    'pending_delivery_orders': _pending_delivery_rows(data),
                     'sales': sum_money(o.get('total', 0) or 0 for o in orders),
                     'cash': sum_money(o.get('cash_amount', o.get('total', 0) if o.get('payment') != 'بطاقة' else 0) or 0 for o in orders),
                     'card': sum_money(o.get('card_amount', o.get('total', 0) if o.get('payment') == 'بطاقة' else 0) or 0 for o in orders),
@@ -7149,6 +7229,7 @@ def close_shift_secure():
             return jsonify({'ok': False, 'error': 'النقد الفعلي غير صالح'}), 400
     shift = {'id': len(data.get('shifts', [])) + 1, 'date': datetime.now().strftime('%Y-%m-%d'),
              'time': datetime.now().isoformat(), 'orders': len(orders),
+             'pending_delivery_orders': _pending_delivery_rows(data),
              'sales': sum_money(o.get('total', 0) or 0 for o in orders),
              'rounding_adjustments': sum_money(o.get('rounding_adjustment', 0) or 0 for o in orders),
              'expected_cash': expected_cash, 'actual_cash': actual_cash,
@@ -7736,6 +7817,7 @@ def ready_orders():
             continue
         rows.append({'id': order.get('id'), 'display_no': display_no(order),
                      'type': order.get('type'), 'customer': order.get('customer', ''),
+                     'customer_phone': order.get('customer_phone', ''),
                      'timestamp': order.get('timestamp', ''), 'driver_name': order.get('driver_name', ''),
                      'delivery_status': order.get('delivery_status', '')})
     return jsonify(rows)
@@ -7763,11 +7845,19 @@ def delivery_orders():
     if not has_role('manager', 'supervisor', 'cashier'):
         return permission_error()
     data = load(); rows = []
-    for order in data.get('orders', []):
-        if order.get('type') != 'ديليفري' or order.get('voided') or order.get('delivery_status') == 'delivered':
+    for order in data.get('orders', []) + data.get('orders_archive', []):
+        if (order.get('type') != 'ديليفري' or order.get('voided')
+                or (order.get('delivery_status') == 'delivered' and not is_pending_delivery_order(order))):
             continue
-        rows.append({'id': order.get('id'), 'customer': order.get('customer', ''), 'timestamp': order.get('timestamp', ''),
+        rows.append({'id': order.get('id'), 'daily_no': order.get('daily_no'), 'display_no': display_no(order),
+                     'customer': sanitize_customer_contact(order.get('customer'), 120),
+                     'customer_phone': sanitize_customer_contact(order.get('customer_phone'), 40),
+                     'timestamp': order.get('timestamp', ''), 'total': round_money(order.get('total', 0) or 0),
+                     'currency': order.get('currency', data.get('settings', {}).get('currency', 'SYP')),
+                     'exchange_rate': order.get('exchange_rate', 1),
+                     'items': order.get('items', []), 'payment_status': order.get('payment_status', 'paid'),
                      'kitchen_status': order.get('kitchen_status', 'new'), 'delivery_status': order.get('delivery_status', 'pending'),
+                     'delivery_out_at': order.get('delivery_out_at', ''),
                      'driver_id': order.get('driver_id', ''), 'driver_name': order.get('driver_name', '')})
     return jsonify(rows)
 
@@ -7777,7 +7867,8 @@ def update_delivery_order(order_id):
     if not has_role('manager', 'supervisor', 'cashier'):
         return permission_error()
     data = load(); payload = request.get_json(silent=True) or {}
-    order = next((row for row in data.get('orders', []) if str(row.get('id')) == str(order_id) and row.get('type') == 'ديليفري'), None)
+    order = next((row for row in data.get('orders', []) + data.get('orders_archive', [])
+                  if str(row.get('id')) == str(order_id) and row.get('type') == 'ديليفري'), None)
     if not order:
         return jsonify({'ok': False, 'error': 'طلب الدليفري غير موجود'}), 404
     status = str(payload.get('status', order.get('delivery_status', 'pending')) or 'pending')
@@ -7788,9 +7879,113 @@ def update_delivery_order(order_id):
         if not driver:
             return jsonify({'ok': False, 'error': 'السائق غير موجود'}), 404
         order['driver_id'] = driver['id']; order['driver_name'] = driver['name']; status = 'assigned' if status == 'pending' else status
-    order['delivery_status'] = status; order['delivery_updated_at'] = datetime.now().isoformat(); order['delivery_updated_by'] = session.get('username', 'unknown')
+    if status == 'out_for_delivery' and not order.get('driver_id'):
+        return jsonify({'ok': False, 'error': 'عيّن سائقًا قبل تسجيل خروج الطلب للتوصيل'}), 400
+    now = datetime.now().isoformat()
+    if status == 'out_for_delivery' and not order.get('delivery_out_at'):
+        order['delivery_out_at'] = now
+        order['delivery_out_driver_name'] = order.get('driver_name', '')
+    order['delivery_status'] = status; order['delivery_updated_at'] = now; order['delivery_updated_by'] = session.get('username', 'unknown')
     save(data, [order['id']]); backup()
     return jsonify({'ok': True, 'order': order})
+
+
+@app.route('/api/delivery/orders/<order_id>/settle', methods=['POST'])
+def settle_delivery_order(order_id):
+    with DATA_LOCK:
+        return _settle_delivery_order_locked(order_id)
+
+
+def _settle_delivery_order_locked(order_id):
+    'يسوي طلب توصيل معلّق مرة واحدة فقط، ثم يرحّله إلى المبيعات ودفتر القنوات.'
+    if not has_role('manager', 'supervisor', 'cashier'):
+        return permission_error()
+    data = load()
+    order = next((row for row in data.get('orders', []) + data.get('orders_archive', [])
+                  if str(row.get('id')) == str(order_id) and row.get('type') == 'ديليفري'), None)
+    if not order:
+        return jsonify({'ok': False, 'error': 'طلب التوصيل غير موجود'}), 404
+    if order.get('voided'):
+        return jsonify({'ok': False, 'error': 'لا يمكن تسوية طلب ملغى'}), 409
+    if not is_pending_delivery_order(order):
+        return jsonify({'ok': False, 'error': 'تمت تسوية هذا الطلب مسبقًا'}), 409
+
+    payload = request.get_json(silent=True) or {}
+    currency = str(order.get('currency') or data.get('settings', {}).get('currency', 'SYP'))
+    rate = order.get('exchange_rate') or data.get('settings', {}).get('usd_rate' if currency == 'USD' else 'eur_rate', 0)
+    base_total = round_money(order.get('total', 0) or 0)
+    adjustment_input = as_signed_money(payload.get('rounding_adjustment', 0), 0)
+    if adjustment_input is None:
+        return jsonify({'ok': False, 'error': 'تسوية مبلغ الفاتورة غير صالحة'}), 400
+    if currency != 'SYP' and (not rate or float(rate) <= 0):
+        if adjustment_input:
+            return jsonify({'ok': False, 'error': 'يلزم ضبط سعر الصرف قبل إدخال تسوية بعملة أجنبية'}), 400
+        adjustment = 0
+    else:
+        adjustment = amount_in_base(data, adjustment_input, currency, rate) if currency != 'SYP' else adjustment_input
+    if adjustment is None:
+        return jsonify({'ok': False, 'error': 'تعذر تحويل تسوية الفاتورة إلى العملة الأساسية'}), 400
+    total = round_money(base_total + adjustment)
+    if total < 0:
+        return jsonify({'ok': False, 'error': 'لا يمكن أن تجعل التسوية إجمالي الفاتورة سالباً'}), 400
+    if cashier_rounding_approval_required(base_total, adjustment, cashier_rounding_limit_percent(data)):
+        approval, approval_error = verify_manager_approval(data, payload, 'تسوية طلب توصيل', abs(adjustment), order_id)
+        if approval_error:
+            return approval_error
+        approval['rounding_adjustment'] = adjustment
+        approval['reference_id'] = order_id
+    else:
+        approval = None
+
+    payment_payload = dict(payload)
+    for amount_key in ('cash_received', 'cash_amount', 'card_amount'):
+        if amount_key not in payload:
+            continue
+        amount_input = as_money(payload.get(amount_key))
+        if amount_input is None:
+            return jsonify({'ok': False, 'error': 'مبلغ الدفع غير صالح'}), 400
+        amount_base = amount_in_base(data, amount_input, currency, rate) if currency != 'SYP' else amount_input
+        if amount_base is None:
+            return jsonify({'ok': False, 'error': 'تعذر تحويل مبلغ الدفع إلى العملة الأساسية'}), 400
+        payment_payload[amount_key] = amount_base
+    payment_data, payment_error = normalize_payment(total, payment_payload)
+    if payment_error:
+        return jsonify({'ok': False, 'error': payment_error}), 400
+
+    now = datetime.now().isoformat()
+    order['total'] = total
+    order['rounding_adjustment'] = round_money((order.get('rounding_adjustment', 0) or 0) + adjustment)
+    order['rounding_adjustment_by'] = session.get('username', 'غير محدد') if adjustment else order.get('rounding_adjustment_by', '')
+    order['rounding_adjustment_at'] = now if adjustment else order.get('rounding_adjustment_at', '')
+    order.update(payment_data)
+    order['payment_status'] = 'paid'
+    order['delivery_origin_pending'] = True
+    order['settled_at'] = now
+    order['settled_by'] = session.get('username', 'غير محدد')
+    order['delivery_status'] = 'delivered'
+    order['delivery_updated_at'] = now
+    order['delivery_updated_by'] = session.get('username', 'unknown')
+    order['delivery_settlement'] = {'settled_at': now, 'settled_by': order['settled_by'],
+                                    'payment': payment_data['payment'], 'cash_amount': payment_data['cash_amount'],
+                                    'card_amount': payment_data['card_amount']}
+    if approval:
+        order['manager_approval'] = approval
+    if payment_data.get('cash_amount', 0):
+        record_cash_movement(data, 'in', payment_data['cash_amount'], 'مبيعات', channel='cash',
+                             reference_type='order', reference_id=order['id'], note='تسوية توصيل ' + str(order['id']))
+    if payment_data.get('card_amount', 0):
+        record_cash_movement(data, 'in', payment_data['card_amount'], 'مبيعات', channel='card',
+                             reference_type='order', reference_id=order['id'], note='تسوية توصيل ' + str(order['id']))
+    save(data, [order['id']]); backup()
+    receipt_print = queue_thermal_print(data, order, 'receipt')
+    order['print_status'] = dict(order.get('print_status', {}), receipt=receipt_print)
+    drawer_result = maybe_auto_open_cash_drawer(data, order, payment_data.get('cash_amount', 0))
+    if drawer_result:
+        order['cash_drawer_status'] = drawer_result
+    save(data, [order['id']]); backup()
+    return jsonify({'ok': True, 'id': order['id'], 'display_no': display_no(order), 'total': total,
+                    'payment_status': order['payment_status'], 'order': order,
+                    'print': {'receipt': receipt_print}, 'drawer': drawer_result})
 
 
 @app.route('/api/dashboard/daily', methods=['GET'])
@@ -7816,6 +8011,7 @@ def daily_dashboard():
         entry['orders'] += 1; entry['minutes_total'] += max(0, int(row.get('minutes', 0) or 0))
     prep_averages = [{**entry, 'average_minutes': round(entry['minutes_total'] / entry['orders'], 1)} for entry in prep_totals.values()]
     return jsonify({'date': today, 'sales': total_sales, 'orders': len(orders),
+                    'pending_delivery_orders': _pending_delivery_rows(data),
                     'average_ticket': round(total_sales / len(orders), 2) if orders else 0,
                     'kitchen_active': len(kitchen_active), 'kitchen_ready': sum(1 for row in kitchen_active if row.get('kitchen_status') == 'ready'),
                     'low_stock': [{'name': row.get('name', ''), 'quantity': row.get('quantity', row.get('stock', 0))} for row in low_stock[:8]],
