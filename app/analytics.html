@@ -138,6 +138,12 @@
                 </div>
             </div>
 
+            <section id="pendingDeliveryReport" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-4" aria-live="polite">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-amber-950">طلبات التوصيل المعلّقة حاليًا</h3><span id="pendingDeliveryReportCount" class="rounded-full bg-amber-200 px-3 py-1 text-sm font-bold text-amber-950">0</span></div>
+                <p class="mb-3 text-sm text-amber-900">هذه الطلبات غير مدفوعة ومستبعدة من مبيعات الفترة والصندوق حتى تسويتها.</p>
+                <div class="overflow-x-auto rounded-lg border border-amber-200 bg-white"><table class="w-full text-right text-sm"><thead class="bg-amber-100"><tr><th class="p-2">الطلب</th><th class="p-2">الزبون</th><th class="p-2">السائق</th><th class="p-2">الأصناف</th><th class="p-2">المبلغ</th></tr></thead><tbody id="pendingDeliveryReportBody"></tbody></table></div>
+            </section>
+
             <!-- مؤشرات مالية مرتبطة بالمخزون والمشتريات -->
             <div class="border-t border-gray-200 pt-4">
                 <h3 class="font-bold text-gray-700 mb-3"> الربحية والمخزون والمشتريات</h3>
@@ -358,6 +364,7 @@
         function showResults(data) {
             lastReportData = data;
             document.getElementById('results').classList.remove('hidden');
+            renderPendingDeliveryReport(data.pending_delivery_orders || []);
             document.getElementById('totalSales').textContent = formatPrice(data.total_sales||0);
             document.getElementById('totalExpenses').textContent = formatPrice(data.total_expenses||0);
             document.getElementById('netProfit').textContent = formatPrice(data.net_profit||0);
@@ -415,6 +422,23 @@
                     </div>`;
                 }).join('');
             }
+        }
+
+        function renderPendingDeliveryReport(rows) {
+            const section = document.getElementById('pendingDeliveryReport');
+            const body = document.getElementById('pendingDeliveryReportBody');
+            const list = Array.isArray(rows) ? rows : [];
+            document.getElementById('pendingDeliveryReportCount').textContent = String(list.length);
+            section.classList.remove('hidden');
+            if (!list.length) {
+                body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">لا توجد طلبات توصيل معلّقة حالياً</td></tr>';
+                return;
+            }
+            body.innerHTML = list.map(order => {
+                const items = (order.items || []).map(item => `${escapeHtml(item.name || 'صنف')} × ${Number(item.quantity || item.qty || 1)}`).join('، ');
+                const customer = `${escapeHtml(order.customer || '—')}${order.customer_phone ? ' · ' + escapeHtml(order.customer_phone) : ''}`;
+                return `<tr class="border-t"><td class="p-2 font-bold">${escapeHtml(order.display_no || order.id)}</td><td class="p-2">${customer}</td><td class="p-2">${escapeHtml(order.driver_name || 'لم يعيّن بعد')}</td><td class="p-2">${items || '—'}</td><td class="p-2 font-bold">${formatPrice(order.total || 0)}</td></tr>`;
+            }).join('');
         }
 
         function escapeHtml(value) {

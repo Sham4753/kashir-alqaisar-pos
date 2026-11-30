@@ -16,6 +16,8 @@ const analyticsPath = resolve(process.cwd(), 'app', 'analytics.html');
 const analytics = readFileSync(analyticsPath, 'utf8');
 const shiftPath = resolve(process.cwd(), 'app', 'shift.html');
 const shift = readFileSync(shiftPath, 'utf8');
+const analyticsHtml = analytics;
+const shiftHtml = shift;
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
 
 function requireText(value, text, message) {
@@ -55,7 +57,13 @@ for (const required of [
   'id="paymentAdjustment"',
   'id="paymentTotal"',
   'id="cashReceived"',
+  'id="paymentMethod"',
+  'id="mixedPaymentFields"',
   'id="changeDue"',
+  'id="customerName"',
+  'id="customerPhone"',
+  'id="pendingDeliveryList"',
+  'id="pendingDeliveryToggle"',
   'id="managerApprovalFields"',
   'id="confirmPaymentButton"',
   'id="printState" aria-live="polite"',
@@ -97,6 +105,7 @@ for (const route of [
   '/api/dashboard/counters',
   '/api/dashboard/daily',
   '/api/delivery/orders',
+  '/api/delivery/orders/',
   '/api/orders',
   '/api/held-orders'
 ]) requireText(html, route, `مسار API أساسي مفقود: ${route}`);
@@ -104,10 +113,17 @@ for (const source of [
   "payment:'نقدي'",
   "kitchen_release:'now'",
   'rounding_adjustment:adjustment',
-  'cash_received:cashReceived',
+  "payment:method",
+  "cash_received:method==='بطاقة'?0:cashReceived",
+  "payload.cash_amount=Number(paymentEl.cashAmount.value||0)",
+  "type:'ديليفري'",
+  "payment_status==='pending_delivery'",
+  "state.settlingOrder",
+  "openDeliverySettlement(order)",
+  "createPendingDelivery()",
   'function updatePaymentPreview(clearError=true)',
   'function openPayment()',
-  'money(total,true)',
+  'paymentMoney(total)',
   'updatePaymentPreview(false)',
   "paymentEl.approval.hidden=!needsManager",
   'state.cashierRoundingLimit',
@@ -128,6 +144,20 @@ for (const source of [
   "تعذر التحقق من حالة الطباعة",
   "راجع حالة الطابعة"
 ]) requireText(html, source, `سلوك تجاري أو عملة أو طباعة مفقود: ${source}`);
+for (const source of [
+  'id="pendingDeliveryPanel"',
+  'state.settlingOrder?\'تأكيد التسوية\':\'تأكيد الدفع\'',
+  "result.print?.kitchen",
+  'لم تتأكد طباعة تذكرة المطبخ'
+]) requireText(html, source, `واجهة التوصيل المعلقة أو الطباعة غير مكتملة: ${source}`);
+for (const [source, content] of [
+  ['id="pendingDeliveryReportBody"', analyticsHtml],
+  ['data.pending_delivery_orders || []', analyticsHtml],
+  ['id="pendingDeliveryShiftRows"', shiftHtml],
+  ['current.pending_delivery_orders||[]', shiftHtml],
+  ['مستبعدة من مبيعات الفترة والصندوق', analyticsHtml],
+  ['مستبعدة من مبيعات الوردية والنقد', shiftHtml]
+]) requireText(content, source, `قائمة المعلّق المنفصلة مفقودة: ${source}`);
 for (const css of ['.payment-overlay.show', '.payment-adjustment-field', '.payment-change-row', '.manager-approval-fields', '.payment-confirm:disabled']) {
   requireText(posCss, css, `تنسيق نافذة التحصيل مفقود: ${css}`);
 }
@@ -176,6 +206,9 @@ for (const [, script] of scripts) new Function(script);
 new Function(retryScript);
 for (const [, script] of shift.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new Function(script);
 new Function(reprintScript);
+for (const page of [analyticsHtml, shiftHtml]) {
+  for (const [, script] of page.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new Function(script);
+}
 
 const currencyContext = {
   window: { dispatchEvent() {} },

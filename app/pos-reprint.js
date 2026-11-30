@@ -27,7 +27,7 @@
   function renderOrders() {
     const query = search.value.trim().toLocaleLowerCase('ar');
     const matches = orders.filter((order) => {
-      const searchable = [order.display_no, order.id, order.customer]
+      const searchable = [order.display_no, order.id, order.customer, order.customer_phone]
         .map(text).join(' ').toLocaleLowerCase('ar');
       return !query || searchable.includes(query);
     });
@@ -47,7 +47,7 @@
       const number = document.createElement('strong');
       number.textContent = text(order.display_no || order.id);
       const info = document.createElement('small');
-      info.textContent = [order.customer, order.timestamp, orderAmount(order)].map(text).filter(Boolean).join(' · ');
+      info.textContent = [order.customer, order.customer_phone, order.timestamp, orderAmount(order), order.payment_status==='pending_delivery'?'معلّق':''].map(text).filter(Boolean).join(' · ');
       details.append(number, info);
       const actions = document.createElement('div');
       actions.className = 'reprint-order-actions';

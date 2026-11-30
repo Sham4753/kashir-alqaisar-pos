@@ -527,3 +527,100 @@ body.caesar-page-index .reprint-status.error { color: var(--q-danger); }
   body.caesar-page-index .reprint-order { align-items: stretch; flex-direction: column; }
   body.caesar-page-index .reprint-order-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+
+/* Pending delivery follow-up drawer in the cashier workspace. */
+body.caesar-page-index .pending-delivery-toggle {
+  position: fixed;
+  z-index: 106;
+  inset-inline-end: 18px;
+  inset-block-end: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--q-warning);
+  border-radius: 12px;
+  color: var(--q-ink);
+  background: var(--q-warning-soft);
+  box-shadow: var(--q-shadow);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 900;
+}
+body.caesar-page-index .pending-delivery-toggle span,
+body.caesar-page-index .pending-delivery-header h2 span {
+  display: inline-grid;
+  min-width: 22px;
+  min-height: 22px;
+  place-items: center;
+  padding-inline: 5px;
+  border-radius: 999px;
+  color: var(--q-on-brand);
+  background: var(--q-warning);
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+body.caesar-page-index .pending-delivery-panel {
+  position: fixed;
+  z-index: 105;
+  inset-inline-end: 18px;
+  inset-block-end: 74px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(380px, calc(100vw - 28px));
+  max-height: min(76dvh, 700px);
+  padding: 14px;
+  overflow: hidden;
+  border: 1px solid var(--q-line);
+  border-radius: 16px;
+  color: var(--q-ink);
+  background: var(--q-surface);
+  box-shadow: var(--q-shadow);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity .16s ease, transform .16s ease, visibility .16s ease;
+}
+body.caesar-page-index.pending-delivery-open .pending-delivery-panel {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+body.caesar-page-index .pending-delivery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+body.caesar-page-index .pending-delivery-header h2 { display: flex; align-items: center; gap: 7px; margin: 2px 0 0; color: var(--q-ink); font-size: 14px; }
+body.caesar-page-index .pending-delivery-close { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--q-line); border-radius: 9px; color: var(--q-ink); background: var(--q-surface-muted); font: inherit; font-size: 22px; }
+body.caesar-page-index .pending-delivery-list { display: grid; align-content: start; gap: 8px; min-height: 70px; overflow-y: auto; overscroll-behavior: contain; }
+body.caesar-page-index .pending-delivery-empty { padding: 20px 10px; border: 1px dashed var(--q-line-strong); border-radius: 10px; color: var(--q-muted); font-size: 11px; text-align: center; }
+body.caesar-page-index .pending-delivery-card { display: grid; gap: 5px; padding: 11px; border: 1px solid var(--q-line); border-inline-start: 3px solid var(--q-warning); border-radius: 11px; background: var(--q-surface-muted); }
+body.caesar-page-index .pending-delivery-card > strong:first-child { color: var(--q-ink); font-size: 12px; }
+body.caesar-page-index .pending-delivery-customer { color: var(--q-ink); font-size: 11px; font-weight: 800; }
+body.caesar-page-index .pending-delivery-meta { color: var(--q-muted); font-size: 10px; overflow-wrap: anywhere; }
+body.caesar-page-index .pending-delivery-elapsed { color: var(--q-warning); font-size: 10px; font-weight: 900; }
+body.caesar-page-index .pending-delivery-items { display: grid; gap: 2px; margin: 2px 0; padding-inline-start: 18px; color: var(--q-ink); font-size: 10px; }
+body.caesar-page-index .pending-delivery-total { color: var(--q-brand-strong); font-size: 13px; font-variant-numeric: tabular-nums; }
+body.caesar-page-index .pending-delivery-settle { min-height: 44px; margin-top: 3px; border: 0; border-radius: 9px; color: var(--q-on-brand); background: var(--q-brand); font: inherit; font-size: 11px; font-weight: 900; }
+body.caesar-page-index .payment-method-select,
+body.caesar-page-index .mixed-payment-fields input { width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--q-line-strong); border-radius: 9px; color: var(--q-ink); background: var(--q-surface); font: inherit; }
+body.caesar-page-index .mixed-payment-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 0; padding: 10px; border: 1px solid var(--q-line); border-radius: 10px; }
+body.caesar-page-index .mixed-payment-fields legend { grid-column: 1 / -1; padding-inline: 4px; color: var(--q-muted); font-size: 10px; font-weight: 800; }
+body.caesar-page-index .mixed-payment-fields label { align-self: end; color: var(--q-ink); font-size: 10px; font-weight: 800; }
+@media (max-width: 1080px) {
+  body.caesar-page-index .pending-delivery-toggle { inset-inline-end: 12px; inset-block-end: 78px; }
+  body.caesar-page-index .pending-delivery-panel { inset-inline: 10px; inset-block-end: 136px; width: auto; max-height: min(70dvh, 620px); }
+}
+@media (max-width: 600px) {
+  body.caesar-page-index .pending-delivery-toggle { min-height: 42px; padding-inline: 10px; font-size: 10px; }
+  body.caesar-page-index .pending-delivery-panel { inset-inline: 8px; inset-block-end: 132px; max-height: min(68dvh, 560px); padding: 10px; }
+}
