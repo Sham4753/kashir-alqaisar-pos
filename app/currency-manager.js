@@ -48,8 +48,12 @@
       value = value.replace(amountPattern, `$1 ${targetSymbol}`);
       text.nodeValue = value;
     });
-    document.querySelectorAll('[data-currency-symbol]').forEach(el => { el.textContent = targetSymbol; });
-    document.querySelectorAll('[data-system-currency-label]').forEach(el => { el.textContent = labels[config.currency]; });
+    document.querySelectorAll('[data-currency-symbol]').forEach(el => {
+      if (el.textContent !== targetSymbol) el.textContent = targetSymbol;
+    });
+    document.querySelectorAll('[data-system-currency-label]').forEach(el => {
+      if (el.textContent !== labels[config.currency]) el.textContent = labels[config.currency];
+    });
   }
 
   function updateControls() {

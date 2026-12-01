@@ -1,5 +1,7 @@
 import unittest
+import json
 import zipfile
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -47,6 +49,39 @@ class PrintQueueStatusTests(unittest.TestCase):
         self.assertEqual(reprint['reprint_requested_role'], 'cashier')
         self.assertTrue(reprint['reprint_requested_at'])
         self.assertIn('نسخة', server.thermal_receipt_structured(server.load(), reprint))
+
+    def test_voided_invoice_is_badged_from_sqlite_and_reprint_is_rejected(self):
+        data = server.load()
+        order = data['orders'][0]
+        order.update({'timestamp': datetime.now().isoformat(), 'voided': True})
+        server.save(data, ['ORD-QUEUE-1'])
+
+        # Simulate an older/stale JSON payload while the indexed SQLite voided flag is authoritative.
+        conn = server.db_connect()
+        try:
+            state_row = conn.execute('SELECT payload FROM app_state WHERE id=1').fetchone()
+            state = json.loads(state_row['payload'])
+            state['orders'][0]['voided'] = False
+            conn.execute('UPDATE app_state SET payload=? WHERE id=1',
+                         (json.dumps(state, ensure_ascii=False, separators=(',', ':')),))
+            order_row = conn.execute('SELECT payload, voided FROM orders WHERE id=?', ('ORD-QUEUE-1',)).fetchone()
+            stale_order = json.loads(order_row['payload'])
+            stale_order['voided'] = False
+            conn.execute('UPDATE orders SET payload=? WHERE id=?',
+                         (json.dumps(stale_order, ensure_ascii=False, separators=(',', ':')), 'ORD-QUEUE-1'))
+            self.assertEqual(order_row['voided'], 1)
+        finally:
+            conn.close()
+
+        listing = self.client.get('/api/orders?scope=today&limit=200&include_voided=1').get_json()
+        listed = next(row for row in listing['orders'] if row['id'] == 'ORD-QUEUE-1')
+        self.assertTrue(listed['voided'])
+        with patch.object(server, 'queue_thermal_print') as queue_print:
+            response = self.client.post('/api/printer/orders/ORD-QUEUE-1/print', json={'type': 'receipt'})
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('الفاتورة ملغاة', response.get_json()['error'])
+        queue_print.assert_not_called()
+        self.assertEqual(server.load().get('print_log', []), [])
 
     def test_cashier_can_reprint_kitchen_ticket_and_actor_is_audited(self):
         data = server.load()
