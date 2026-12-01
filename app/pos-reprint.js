@@ -40,15 +40,34 @@
       return;
     }
     matches.forEach((order) => {
+      const isVoided = Boolean(order.voided);
+      const isPending = order.payment_status === 'pending_delivery';
       const row = document.createElement('article');
-      row.className = 'reprint-order';
+      row.className = 'reprint-order' + (isVoided ? ' is-voided' : '');
       const details = document.createElement('div');
       details.className = 'reprint-order-details';
       const number = document.createElement('strong');
       number.textContent = text(order.display_no || order.id);
+      const badges = document.createElement('div');
+      badges.className = 'reprint-order-badges';
+      if (isVoided) {
+        const badge = document.createElement('span');
+        badge.className = 'reprint-voided-badge';
+        badge.textContent = 'ملغاة';
+        badges.append(badge);
+      }
+      if (isPending) {
+        const badge = document.createElement('span');
+        badge.className = 'reprint-pending-badge';
+        badge.textContent = 'توصيل غير مسدّد';
+        badges.append(badge);
+      }
       const info = document.createElement('small');
-      info.textContent = [order.customer, order.customer_phone, order.timestamp, orderAmount(order), order.payment_status==='pending_delivery'?'معلّق':''].map(text).filter(Boolean).join(' · ');
-      details.append(number, info);
+      info.textContent = [order.customer, order.customer_phone, order.timestamp, orderAmount(order)]
+        .map(text).filter(Boolean).join(' · ');
+      details.append(number);
+      if (badges.childNodes.length) details.append(badges);
+      details.append(info);
       const actions = document.createElement('div');
       actions.className = 'reprint-order-actions';
       [['receipt', 'إيصال'], ['kitchen', 'مطبخ']].forEach(([type, label]) => {
@@ -58,6 +77,11 @@
         action.dataset.orderId = text(order.id);
         action.dataset.type = type;
         action.textContent = 'إعادة ' + label;
+        action.disabled = isVoided;
+        if (isVoided) {
+          action.title = 'الفاتورة ملغاة ولا يمكن إعادة طباعتها';
+          action.setAttribute('aria-label', 'الفاتورة ' + text(order.display_no || order.id) + ' ملغاة؛ إعادة الطباعة معطلة');
+        }
         actions.append(action);
       });
       row.append(details, actions);
@@ -73,10 +97,35 @@
     list.append(loading);
     showStatus('');
     try {
-      const response = await fetch('/api/orders?scope=today&limit=50', { cache: 'no-store' });
-      const result = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(result.error || 'تعذر تحميل الفواتير');
-      orders = Array.isArray(result) ? result : (result.orders || []);
+      const pageSize = 200;
+      const loaded = [];
+      let offset = 0;
+      let hasMore = true;
+      while (hasMore) {
+        const params = new URLSearchParams({
+          scope: 'today', limit: String(pageSize), offset: String(offset), include_voided: '1'
+        });
+        const response = await fetch('/api/orders?' + params.toString(), { cache: 'no-store' });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || 'تعذر تحميل الفواتير');
+        if (Array.isArray(result)) {
+          loaded.push(...result);
+          break;
+        }
+        const page = Array.isArray(result.orders) ? result.orders : [];
+        loaded.push(...page);
+        const reportedOffset = Number.isFinite(Number(result.offset)) ? Number(result.offset) : offset;
+        const nextOffset = reportedOffset + page.length;
+        hasMore = Boolean(result.has_more) && page.length > 0 && nextOffset > offset;
+        offset = nextOffset;
+      }
+      const seen = new Set();
+      orders = loaded.filter((order) => {
+        const id = text(order && order.id);
+        if (!id || seen.has(id)) return false;
+        seen.add(id);
+        return true;
+      });
       renderOrders();
     } catch (error) {
       orders = [];
@@ -116,6 +165,7 @@
     const button = event.target.closest('button[data-order-id][data-type]');
     if (!button || button.disabled) return;
     const order = orders.find((item) => text(item.id) === button.dataset.orderId);
+    if (order && order.voided) return;
     const orderNo = text(order && (order.display_no || order.id));
     const kind = button.dataset.type;
     button.disabled = true;

@@ -275,16 +275,21 @@ def _compact_state_snapshot(data):
 def _hydrate_structured_archive(conn, data):
     """يعيد الفواتير الساخنة من SQLite إلى الذاكرة دون كتابتها إلى JSON."""
     live_ids = {str(order.get('id')) for order in data.get('orders', []) if isinstance(order, dict) and order.get('id')}
-    rows = conn.execute('SELECT id, payload FROM orders ORDER BY timestamp, id').fetchall()
+    live_by_id = {str(order.get('id')): order for order in data.get('orders', [])
+                  if isinstance(order, dict) and order.get('id')}
+    rows = conn.execute('SELECT id, payload, voided FROM orders ORDER BY timestamp, id').fetchall()
     archive = []
     for row in rows:
         if str(row['id']) in live_ids:
+            if row['voided']:
+                live_by_id[str(row['id'])]['voided'] = True
             continue
         try:
             order = json.loads(row['payload'])
         except (TypeError, ValueError):
             continue
         if isinstance(order, dict):
+            order['voided'] = bool(order.get('voided') or row['voided'])
             archive.append(order)
     data['orders_archive'] = archive
     return data
@@ -740,15 +745,19 @@ def load_cold_orders(date_from='', date_to=''):
     return result
 
 
-def find_order_anywhere(data, order_id):
-    """يبحث عن فاتورة بمعرفها بالطلبات الحيّة/المؤرشفة، وإن لم يجدها يفتّش
-    بالأرشيف البارد كخطوة أخيرة نادرة (فواتير أقدم من ~4 أشهر)."""
+def find_order_record_anywhere(data, order_id):
+    """يبحث عن الفاتورة بمعرفها بما فيها الملغاة، عبر الأرشيفين الساخن والبارد."""
     order = next((row for row in data.get('orders', []) + data.get('orders_archive', [])
-                  if str(row.get('id')) == str(order_id) and not row.get('voided')), None)
+                  if str(row.get('id')) == str(order_id)), None)
     if order:
         return order
-    return next((row for row in load_cold_orders()
-                 if str(row.get('id')) == str(order_id) and not row.get('voided')), None)
+    return next((row for row in load_cold_orders() if str(row.get('id')) == str(order_id)), None)
+
+
+def find_order_anywhere(data, order_id):
+    """يبحث عن فاتورة قابلة للعمل؛ تبقى الملغاة خارج تدفقات البيع والطباعة."""
+    order = find_order_record_anywhere(data, order_id)
+    return order if order and not order.get('voided') else None
 
 
 def load():
@@ -1845,7 +1854,7 @@ def _structured_orders_page(date_from='', date_to='', limit=None, offset=0, incl
     conn = db_connect()
     try:
         total = conn.execute(f'SELECT COUNT(*) FROM orders{where}', tuple(params)).fetchone()[0]
-        query = f'SELECT payload FROM orders{where} ORDER BY timestamp DESC, id DESC'
+        query = f'SELECT payload, voided FROM orders{where} ORDER BY timestamp DESC, id DESC'
         query_params = list(params)
         if limit is not None:
             query += ' LIMIT ? OFFSET ?'; query_params.extend([limit, offset])
@@ -1857,6 +1866,7 @@ def _structured_orders_page(date_from='', date_to='', limit=None, offset=0, incl
             except (TypeError, ValueError):
                 continue
             if isinstance(value, dict):
+                value['voided'] = bool(value.get('voided') or row['voided'])
                 value['display_no'] = display_no(value)
                 result.append(value)
         return result, total
@@ -2473,6 +2483,10 @@ def edit_order_items(order_id):
     ok, err = check_manager_password(data, payload)
     if not ok:
         return err
+    pending_order = next((order for order in data.get('orders', []) + data.get('orders_archive', [])
+                          if str(order.get('id')) == str(order_id)), None)
+    if pending_order and is_pending_delivery_order(pending_order):
+        return jsonify({'ok': False, 'error': 'لا يمكن تعديل أصناف طلب توصيل غير مسدّد؛ سوِّ الطلب أولاً'}), 409
     new_items_raw = payload.get('items')
     reason = str(payload.get('reason', '') or '')[:240]
     if not isinstance(new_items_raw, list) or not new_items_raw:
@@ -6404,9 +6418,11 @@ def reprint_order(order_id):
     if ticket_type not in ('receipt', 'kitchen'):
         return jsonify({'ok': False, 'error': 'نوع مستند الطباعة غير صالح'}), 400
     data = load()
-    order = find_order_anywhere(data, order_id)
+    order = find_order_record_anywhere(data, order_id)
     if not order:
-        return jsonify({'ok': False, 'error': 'الفاتورة غير موجودة أو ملغاة'}), 404
+        return jsonify({'ok': False, 'error': 'الفاتورة غير موجودة'}), 404
+    if order.get('voided'):
+        return jsonify({'ok': False, 'error': 'الفاتورة ملغاة؛ لا يمكن إعادة طباعتها'}), 409
     if ticket_type == 'kitchen' and (order.get('kitchen_release') == 'later' or order.get('kitchen_status') == 'held'):
         return jsonify({'ok': False, 'error': 'لا يمكن إعادة طباعة تذكرة المطبخ قبل إطلاق الطلب للمطبخ'}), 409
     printer = data.get('settings', {}).get('printer', {})
@@ -7271,6 +7287,8 @@ def split_order(order_id):
     data = load(); payload = request.get_json(silent=True) or {}; item_indexes = payload.get('item_indexes', [])
     for o in data.get('orders', []):
         if str(o.get('id')) == str(order_id):
+            if is_pending_delivery_order(o):
+                return jsonify({'ok': False, 'error': 'لا يمكن تقسيم طلب توصيل غير مسدّد؛ سوِّ الطلب أولاً'}), 409
             if o.get('voided') or not item_indexes: return jsonify({'ok': False, 'error': 'لا يمكن تقسيم الفاتورة بهذه البيانات'}), 400
             if not isinstance(item_indexes, list) or any(not isinstance(i, int) for i in item_indexes):
                 return jsonify({'ok': False, 'error': 'فهرس الصنف غير صالح'}), 400

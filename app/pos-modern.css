@@ -517,6 +517,11 @@ body.caesar-page-index .reprint-order + .reprint-order { margin-top: 7px; }
 body.caesar-page-index .reprint-order-details { min-width: 0; display: grid; gap: 4px; }
 body.caesar-page-index .reprint-order-details strong { color: var(--q-ink); font-size: 13px; }
 body.caesar-page-index .reprint-order-details small { color: var(--q-muted); font-size: 10px; overflow-wrap: anywhere; }
+body.caesar-page-index .reprint-order.is-voided { border-color: color-mix(in srgb, var(--q-danger) 38%, var(--q-line)); background: color-mix(in srgb, var(--q-danger) 5%, var(--q-surface)); }
+body.caesar-page-index .reprint-order-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+body.caesar-page-index .reprint-order-badges span { width: fit-content; padding: 2px 7px; border-radius: 999px; font-size: 9px; font-weight: 900; }
+body.caesar-page-index .reprint-voided-badge { color: var(--q-danger); background: color-mix(in srgb, var(--q-danger) 12%, var(--q-surface)); }
+body.caesar-page-index .reprint-pending-badge { color: var(--q-warning); background: color-mix(in srgb, var(--q-warning) 12%, var(--q-surface)); }
 body.caesar-page-index .reprint-order-actions { display: flex; flex: 0 0 auto; gap: 6px; }
 body.caesar-page-index .reprint-action { min-height: 36px; padding: 0 10px; border: 1px solid var(--q-line); border-radius: 8px; color: var(--q-brand-strong); background: var(--q-brand-soft); font: inherit; font-size: 10px; font-weight: 800; }
 body.caesar-page-index .reprint-action:disabled { opacity: .6; }

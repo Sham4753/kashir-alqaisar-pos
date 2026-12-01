@@ -1,4 +1,5 @@
 import datetime
+import copy
 import importlib
 import unittest
 
@@ -71,6 +72,43 @@ class DeliverySettlementTests(unittest.TestCase):
         self.assertEqual([row['id'] for row in analytics['pending_delivery_orders']], [order_id])
         cashbook = self.client.get('/api/cashbook/summary').get_json()
         self.assertEqual(cashbook['cash_in'], 0)
+
+    def test_pending_delivery_cannot_be_split_and_order_and_cash_remain_unchanged(self):
+        self.login()
+        created = self.create_delivery()
+        self.assertEqual(created.status_code, 200)
+        order_id = created.get_json()['id']
+        before = server.load()
+        original_order = copy.deepcopy(next(row for row in before['orders'] if row['id'] == order_id))
+        original_movements = copy.deepcopy(before.get('cash_movements', []))
+
+        response = self.client.post(f'/api/orders/{order_id}/split', json={'item_indexes': [0]})
+
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('غير مسدّد', response.get_json()['error'])
+        after = server.load()
+        self.assertEqual(next(row for row in after['orders'] if row['id'] == order_id), original_order)
+        self.assertEqual(after.get('cash_movements', []), original_movements)
+
+    def test_pending_delivery_items_cannot_be_edited_and_order_and_cash_remain_unchanged(self):
+        self.login()
+        created = self.create_delivery()
+        self.assertEqual(created.status_code, 200)
+        order_id = created.get_json()['id']
+        before = server.load()
+        original_order = copy.deepcopy(next(row for row in before['orders'] if row['id'] == order_id))
+        original_movements = copy.deepcopy(before.get('cash_movements', []))
+
+        response = self.client.post(f'/api/orders/{order_id}/edit-items', json={
+            'username': 'manager', 'password': 'manager-pass',
+            'items': [{'product_id': 1, 'quantity': 1}], 'reason': 'محاولة تعديل معلّق'
+        })
+
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('غير مسدّد', response.get_json()['error'])
+        after = server.load()
+        self.assertEqual(next(row for row in after['orders'] if row['id'] == order_id), original_order)
+        self.assertEqual(after.get('cash_movements', []), original_movements)
 
     def test_settlement_is_once_only_and_archived_pending_survives_close_and_reload(self):
         self.login()
