@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -74,7 +74,8 @@ class DailyItemsReportTests(unittest.TestCase):
         data['orders'] = [
             {'id': 'ORD-0001', 'timestamp': stamp, 'items': [
                 {'name': 'فروجة', 'price': 50, 'quantity': 2},
-            ], 'total': 100},
+            ], 'total': 100, 'payment': 'شام كاش', 'sham_cash_amount': 100,
+                'sham_cash_reference': 'WALLET-100'},
             {'id': 'ORD-0003', 'timestamp': stamp, 'voided': True, 'items': [
                 {'name': 'كريسبي ملغى', 'price': 100, 'quantity': 4},
             ], 'total': 400},
@@ -125,10 +126,13 @@ class DailyItemsReportTests(unittest.TestCase):
         self.assertEqual(rows['كريسبي']['quantity'], 2)
         self.assertEqual(body['quantity_total'], 9)
         self.assertEqual(body['sales_total'], 605)
+        self.assertEqual(body['sales_total_base'], 605)
         self.assertEqual(body['purchases_total'], 100)
         self.assertEqual(body['payroll_total'], 40)
         self.assertEqual(body['other_expenses_total'], 20)
         self.assertEqual(body['net_total'], 445)
+        self.assertEqual(body['sham_cash_total'], 100)
+        self.assertNotIn('price', rows['كريسبي'])
         self.assertNotIn('كريسبي ملغى', rows)
         self.assertNotIn('تسديد دين', rows)
 
@@ -144,6 +148,37 @@ class DailyItemsReportTests(unittest.TestCase):
         self.assertEqual(report['other_expenses_total'], 0)
         self.assertEqual(report['sales_total'], 605)
         self.assertEqual(report['net_total'], 605)
+
+    def test_end_of_day_totals_use_paid_base_expenses_without_double_counting(self):
+        data = server.load()
+        data['expenses'] = [
+            {'id': 1, 'date': self.today, 'amount': 30, 'amount_base': 30,
+             'material_id': 7, 'category': 'مشتريات مواد'},
+            {'id': 2, 'date': self.today, 'amount': 12, 'amount_base': 12,
+             'employee_id': 4, 'category': 'راتب/سلفة'},
+            {'id': 3, 'date': self.today, 'amount': 8, 'amount_base': 8,
+             'category': 'مصروف تشغيلي'},
+            {'id': 4, 'date': self.today, 'amount': 500, 'amount_base': 500,
+             'category': 'مشتريات مواد', 'voided': True},
+        ]
+        data['cash_movements'] = [{'timestamp': self.today + 'T13:00:00', 'direction': 'in',
+                                   'reference_type': 'expense_void', 'amount': 500, 'amount_base': 500}]
+        server.save(data)
+        report = server.daily_items_report(server.load(), self.today)
+        self.assertEqual(report['sales_total_base'], 605)
+        self.assertEqual(report['purchases_total'], 30)
+        self.assertEqual(report['payroll_total'], 12)
+        self.assertEqual(report['other_expenses_total'], 8)
+        self.assertEqual(report['net_total'], 555)
+
+    def test_day_without_sales_or_expenses_has_zero_purchase_and_net(self):
+        tomorrow = (datetime.strptime(self.today, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        report = server.daily_items_report(server.load(), tomorrow)
+        self.assertEqual(report['sales_total_base'], 0)
+        self.assertEqual(report['purchases_total'], 0)
+        self.assertEqual(report['payroll_total'], 0)
+        self.assertEqual(report['other_expenses_total'], 0)
+        self.assertEqual(report['net_total'], 0)
 
     def test_daily_report_endpoints_are_manager_only(self):
         for role in ('cashier', 'supervisor'):
@@ -168,10 +203,12 @@ class DailyItemsReportTests(unittest.TestCase):
         self.assertTrue(body['ok'])
         self.assertEqual(body['print']['type'], 'daily_report')
         self.assertEqual(body['report']['sales_total'], 605)
+        self.assertEqual(body['report']['sales_total_base'], 605)
         self.assertEqual(body['report']['purchases_total'], 100)
         self.assertEqual(body['report']['payroll_total'], 40)
         self.assertEqual(body['report']['other_expenses_total'], 20)
         self.assertEqual(body['report']['net_total'], 445)
+        self.assertEqual(body['report']['sham_cash_total'], 100)
         self.assertEqual(submit.call_args.args[4], 80)
         document_text = submit.call_args.args[2]
         commands = [line[1:].split(server.RECEIPT_US) for line in document_text.splitlines()]
@@ -182,12 +219,15 @@ class DailyItemsReportTests(unittest.TestCase):
         self.assertEqual(printed_lines[2:5], [
             f"{int(item['quantity'])}  {item['name']}" for item in body['report']['items']
         ])
+        self.assertEqual(printed_lines[-6], 'شام كاش = 100 ل.س')
         self.assertEqual(printed_lines[-5:], [
             'المبيع = 605 ل.س', 'المشتريات = 100 ل.س', 'الرواتب = 40 ل.س',
             'مصاريف أخرى = 20 ل.س', 'الصافي = 445 ل.س',
         ])
+        self.assertLess(document_text.index('شام كاش'), document_text.index('المبيع'))
         self.assertNotIn('ORD-', document_text)
         self.assertNotIn('DAILY-REPORT', document_text)
+        self.assertNotIn('ROW', document_text)
         self.assertNotIn('السعر', document_text)
         self.assertNotIn('الفاتورة', document_text)
         saved = server.load()
