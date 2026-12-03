@@ -368,7 +368,7 @@ body.caesar-page-index .held-row-actions button.discard { color: var(--q-danger)
 body.caesar-page-index .payment-overlay { position: fixed; z-index: 110; inset: 0; display: none; place-items: center; padding: 14px; overflow-y: auto; background: color-mix(in srgb, var(--q-ink) 38%, transparent); }
 body.caesar-page-index .payment-overlay[hidden] { display: none !important; }
 body.caesar-page-index .payment-overlay.show { display: grid; }
-body.caesar-page-index .payment-card { display: grid; gap: 10px; width: min(430px, calc(100vw - 28px)); max-height: min(720px, 92vh); padding: 18px; overflow-y: auto; border: 1px solid var(--q-line); border-radius: 16px; color: var(--q-ink); background: var(--q-surface); box-shadow: var(--q-shadow); }
+body.caesar-page-index .payment-card { display: grid; gap: 10px; width: min(430px, calc(100vw - 28px)); max-height: min(720px, calc(100dvh - 28px)); padding: 18px; overflow-y: auto; border: 1px solid var(--q-line); border-radius: 16px; color: var(--q-ink); background: var(--q-surface); box-shadow: var(--q-shadow); }
 body.caesar-page-index .payment-card h3 { margin: 0; color: var(--q-ink); font-size: 17px; }
 body.caesar-page-index .payment-summary { display: grid; gap: 8px; padding: 12px; border: 1px solid var(--q-line); border-radius: 12px; background: var(--q-surface-muted); }
 body.caesar-page-index .payment-summary > div:not(.payment-adjustment-field) { display: flex; align-items: center; justify-content: space-between; gap: 10px; color: var(--q-muted); font-size: 11px; }
@@ -388,7 +388,7 @@ body.caesar-page-index .manager-approval-fields legend { padding: 0 5px; color: 
 body.caesar-page-index .manager-approval-fields label { color: var(--q-ink); font-size: 10px; font-weight: 800; }
 body.caesar-page-index .manager-approval-fields input { min-height: 44px; padding-inline: 9px; border: 1px solid var(--q-line-strong); border-radius: 8px; color: var(--q-ink); background: var(--q-surface); font: inherit; }
 body.caesar-page-index .payment-error { min-height: 16px; color: var(--q-danger); font-size: 10px; }
-body.caesar-page-index .payment-actions { display: flex; gap: 8px; }
+body.caesar-page-index .payment-actions { position: sticky; bottom: -18px; display: flex; gap: 8px; margin: 0 -18px -18px; padding: 8px 18px 18px; background: var(--q-surface); box-shadow: 0 -8px 14px -14px var(--q-ink); }
 body.caesar-page-index .payment-actions button { min-height: 48px; flex: 1; border: 0; border-radius: 9px; font: inherit; font-size: 11px; font-weight: 900; }
 body.caesar-page-index .payment-cancel { color: var(--q-ink); background: var(--q-surface-muted); }
 body.caesar-page-index .payment-confirm { color: var(--q-on-brand); background: var(--q-brand); }
@@ -639,6 +639,9 @@ body.caesar-page-index .mixed-payment-fields label { align-self: end; color: var
   body.caesar-page-index .pending-delivery-toggle { min-height: 42px; padding-inline: 10px; font-size: 10px; }
   body.caesar-page-index .pending-delivery-panel { inset-inline: 8px; inset-block-end: 132px; max-height: min(68dvh, 560px); padding: 10px; }
   body.caesar-page-index .pending-delivery-close { display: grid; }
+  body.caesar-page-index .payment-overlay { padding: 8px; }
+  body.caesar-page-index .payment-card { width: min(430px, calc(100vw - 16px)); max-height: calc(100dvh - 16px); gap: 8px; padding: 14px; }
+  body.caesar-page-index .payment-actions { bottom: -14px; margin: 0 -14px -14px; padding: 8px 14px max(14px, env(safe-area-inset-bottom)); }
 }
 
 /* Desktop/tablet delivery column; on tablets the cart remains the separate drawer. */

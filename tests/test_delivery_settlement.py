@@ -187,6 +187,35 @@ class DeliverySettlementTests(unittest.TestCase):
         self.assertEqual([(row['channel'], row['amount']) for row in movements],
                          [('cash', 12), ('card', 18)])
 
+    def test_delivery_settlement_accepts_sham_cash_without_cash_drawer_movement(self):
+        self.login()
+        created = self.create_delivery()
+        self.assertEqual(created.status_code, 200, created.get_json())
+        order_id = created.get_json()['id']
+        settled = self.client.post(f'/api/delivery/orders/{order_id}/settle', json={
+            'payment': 'شام كاش', 'cash_received': 0, 'sham_cash_reference': 'DELIVERY-WALLET-1',
+            'rounding_adjustment': 0,
+        })
+        self.assertEqual(settled.status_code, 200, settled.get_json())
+        order = self.client.get(f'/api/order/{order_id}').get_json()
+        self.assertEqual(order['payment'], 'شام كاش')
+        self.assertEqual(order['payment_status'], 'paid')
+        self.assertEqual(order['cash_amount'], 0)
+        self.assertEqual(order['sham_cash_amount'], 20)
+        self.assertEqual(order['sham_cash_reference'], 'DELIVERY-WALLET-1')
+        data = server.load()
+        self.assertEqual(data.get('cash_movements', []), [])
+        self.assertEqual(data['payment_movements'][-1]['channel'], 'wallet/sham_cash')
+        self.assertEqual(data['payment_movements'][-1]['amount'], 20)
+        shift = self.client.get('/api/shifts/current').get_json()
+        self.assertEqual(shift['sales'], 20)
+        self.assertEqual(shift['cash'], 0)
+        self.assertEqual(shift['sham_cash'], 20)
+        self.login('manager')
+        analytics = self.client.get('/api/analytics?period=daily').get_json()
+        self.assertEqual(analytics['total_sales'], 20)
+        self.assertEqual(analytics['total_sham_cash'], 20)
+
     def test_delivery_created_yesterday_is_reported_on_settlement_day(self):
         self.login()
         created = self.create_delivery()
