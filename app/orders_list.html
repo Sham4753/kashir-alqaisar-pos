@@ -175,7 +175,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 list.innerHTML = '<p class="text-gray-500 text-center py-4">لا توجد طلبات</p>';
             } else {
                 list.innerHTML = filtered.map((o, i) => {
-                    if (!o.voided) totalAmount += o.total || 0;
+                    if (!o.voided && o.payment_status !== 'pending_delivery') totalAmount += o.total || 0;
                     const items = (o.items || []).map((item, itemIdx) => `
                         <div class="text-sm text-gray-600 flex justify-between items-center">
                             <span>• ${esc(item.name)} ×${item.quantity || 1}</span>
@@ -200,11 +200,13 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                                 <span class="font-bold text-lg">#${esc(o.display_no || o.id || (i + 1))}</span>
                                 <span class="${typeClass} px-2 py-1 rounded text-xs font-bold mr-2">${typeIcon} ${esc(o.type)}</span>
                                 ${o.voided ? '<span class="bg-red-100 text-red-600 px-2 py-1 rounded text-xs font-bold mr-2"> ملغى</span>' : ''}
+                                ${o.payment_status === 'pending_delivery' ? '<span class="bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-bold mr-2">معلّق</span>' : ''}
                                 ${o.edited ? '<span class="bg-yellow-100 text-yellow-700 px-2 py-1 rounded text-xs font-bold mr-2"> معدّل</span>' : ''}
                             </div>
                             <span class="font-bold ${o.voided ? 'text-gray-400 line-through' : 'text-green-600'}">${formatPrice(o.total || 0)}</span>
                         </div>
                         <div class="text-xs text-gray-500 mb-2"> ${esc((o.date || o.timestamp || '').substring(0, 16))} <span dir="ltr" style="unicode-bidi:isolate;">${esc(o.display_no || o.id || '')}</span></div>
+                        ${(o.customer || o.customer_phone) ? `<div class="text-xs text-gray-600 mb-2">الزبون: ${esc(o.customer || '—')}${o.customer_phone ? ' · هاتف: '+esc(o.customer_phone) : ''}</div>` : ''}
                         ${items}
                         ${o.note ? `<div class="text-xs text-gray-400 mt-2"> ${esc(o.note)}</div>` : ''}
                         ${o.voided ? `<div class="text-xs text-red-500 mt-2">سبب الإلغاء: ${esc(o.void_reason || 'بدون سبب')}</div>` : ''}

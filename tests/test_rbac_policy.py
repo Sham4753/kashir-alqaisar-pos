@@ -68,6 +68,15 @@ class RbacPolicyTests(unittest.TestCase):
                 self.assertFalse(role_can_access(method, path, "cashier"))
                 self.assertEqual(allowed_roles_for_request(method, path), frozenset({"manager"}))
 
+    def test_cashier_can_settle_pending_delivery(self):
+        method, path = "POST", "/api/delivery/orders/ORD-123/settle"
+        self.assertTrue(role_can_access(method, path, "cashier"))
+        self.assertTrue(role_can_access(method, path, "supervisor"))
+        self.assertTrue(role_can_access(method, path, "manager"))
+        self.assertFalse(role_can_access(method, path, "waiter"))
+        self.assertEqual(allowed_roles_for_request(method, path),
+                         frozenset({"cashier", "supervisor", "manager"}))
+
     def test_unknown_write_is_closed_by_default(self):
         self.assertFalse(role_can_access("POST", "/api/new-future-route", "cashier"))
         self.assertTrue(role_can_access("POST", "/api/new-future-route", "manager"))

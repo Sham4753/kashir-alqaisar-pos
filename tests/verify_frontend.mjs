@@ -16,6 +16,8 @@ const analyticsPath = resolve(process.cwd(), 'app', 'analytics.html');
 const analytics = readFileSync(analyticsPath, 'utf8');
 const shiftPath = resolve(process.cwd(), 'app', 'shift.html');
 const shift = readFileSync(shiftPath, 'utf8');
+const analyticsHtml = analytics;
+const shiftHtml = shift;
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
 
 function requireText(value, text, message) {
@@ -55,7 +57,13 @@ for (const required of [
   'id="paymentAdjustment"',
   'id="paymentTotal"',
   'id="cashReceived"',
+  'id="paymentMethod"',
+  'id="mixedPaymentFields"',
   'id="changeDue"',
+  'id="customerName"',
+  'id="customerPhone"',
+  'id="pendingDeliveryList"',
+  'id="pendingDeliveryToggle"',
   'id="managerApprovalFields"',
   'id="confirmPaymentButton"',
   'id="printState" aria-live="polite"',
@@ -97,6 +105,7 @@ for (const route of [
   '/api/dashboard/counters',
   '/api/dashboard/daily',
   '/api/delivery/orders',
+  '/api/delivery/orders/',
   '/api/orders',
   '/api/held-orders'
 ]) requireText(html, route, `مسار API أساسي مفقود: ${route}`);
@@ -104,10 +113,17 @@ for (const source of [
   "payment:'نقدي'",
   "kitchen_release:'now'",
   'rounding_adjustment:adjustment',
-  'cash_received:cashReceived',
+  "payment:method",
+  "cash_received:method==='بطاقة'?0:cashReceived",
+  "payload.cash_amount=Number(paymentEl.cashAmount.value||0)",
+  "type:'ديليفري'",
+  "payment_status==='pending_delivery'",
+  "state.settlingOrder",
+  "openDeliverySettlement(order)",
+  "createPendingDelivery()",
   'function updatePaymentPreview(clearError=true)',
   'function openPayment()',
-  'money(total,true)',
+  'paymentMoney(total)',
   'updatePaymentPreview(false)',
   "paymentEl.approval.hidden=!needsManager",
   'state.cashierRoundingLimit',
@@ -128,6 +144,20 @@ for (const source of [
   "تعذر التحقق من حالة الطباعة",
   "راجع حالة الطابعة"
 ]) requireText(html, source, `سلوك تجاري أو عملة أو طباعة مفقود: ${source}`);
+for (const source of [
+  'id="pendingDeliveryPanel"',
+  'state.settlingOrder?\'تأكيد التسوية\':\'تأكيد الدفع\'',
+  "result.print?.kitchen",
+  'لم تتأكد طباعة تذكرة المطبخ'
+]) requireText(html, source, `واجهة التوصيل المعلقة أو الطباعة غير مكتملة: ${source}`);
+for (const [source, content] of [
+  ['id="pendingDeliveryReportBody"', analyticsHtml],
+  ['data.pending_delivery_orders || []', analyticsHtml],
+  ['id="pendingDeliveryShiftRows"', shiftHtml],
+  ['current.pending_delivery_orders||[]', shiftHtml],
+  ['مستبعدة من مبيعات الفترة والصندوق', analyticsHtml],
+  ['مستبعدة من مبيعات الوردية والنقد', shiftHtml]
+]) requireText(content, source, `قائمة المعلّق المنفصلة مفقودة: ${source}`);
 for (const css of ['.payment-overlay.show', '.payment-adjustment-field', '.payment-change-row', '.manager-approval-fields', '.payment-confirm:disabled']) {
   requireText(posCss, css, `تنسيق نافذة التحصيل مفقود: ${css}`);
 }
@@ -141,10 +171,14 @@ if (!html.includes('/pos-retry.js') || !retryScript.includes('/api/printer/order
   throw new Error('تدفق إعادة محاولة الإيصال غير مرتبط بالواجهة');
 }
 if (!html.includes('/pos-reprint.js') ||
-    !reprintScript.includes('/api/orders?scope=today&limit=50') ||
+    !reprintScript.includes("scope: 'today', limit: String(pageSize)") ||
+    !reprintScript.includes("offset: String(offset), include_voided: '1'") ||
+    !reprintScript.includes('Boolean(result.has_more)') ||
+    !reprintScript.includes("badge.textContent = 'ملغاة'") ||
+    !reprintScript.includes('action.disabled = isVoided') ||
     !reprintScript.includes("JSON.stringify({ type: kind })") ||
     !reprintScript.includes('/api/printer/orders/')) {
-  throw new Error('إعادة الطباعة اليدوية للإيصال وتذكرة المطبخ غير مرتبطة بواجهة الكاشير');
+  throw new Error('الترقيم الكامل للفواتير أو منع إعادة طباعة الملغاة غير مكتمل');
 }
 if ((html.match(/class="action-main"/g) || []).length !== 1 || html.includes('class="action-secondary"')) {
   throw new Error('يجب أن تحتوي شاشة الكاشير على زر إجراء أساسي واحد دون أزرار دفع مكررة');
@@ -176,6 +210,89 @@ for (const [, script] of scripts) new Function(script);
 new Function(retryScript);
 for (const [, script] of shift.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new Function(script);
 new Function(reprintScript);
+class FakeElement {
+  constructor(tagName = 'div') {
+    this.tagName = tagName;
+    this.children = [];
+    this.childNodes = this.children;
+    this.listeners = {};
+    this.dataset = {};
+    this.className = '';
+    this.textContent = '';
+    this.value = '';
+    this.disabled = false;
+    this.hidden = false;
+    this.attributes = {};
+    this.classList = {
+      add: (name) => { if (!this.className.split(/\s+/).includes(name)) this.className = `${this.className} ${name}`.trim(); },
+      remove: (name) => { this.className = this.className.split(/\s+/).filter((part) => part !== name).join(' '); },
+      toggle: (name, force) => {
+        const enabled = force === undefined ? !this.className.split(/\s+/).includes(name) : Boolean(force);
+        if (enabled) this.classList.add(name); else this.classList.remove(name);
+        return enabled;
+      }
+    };
+  }
+  addEventListener(name, handler) { this.listeners[name] = handler; }
+  append(...nodes) { this.children.push(...nodes); }
+  replaceChildren(...nodes) { this.children.splice(0, this.children.length, ...nodes); }
+  setAttribute(name, value) { this.attributes[name] = value; }
+  focus() {}
+}
+
+const reprintElements = Object.fromEntries(
+  ['cashierReprintButton', 'reprintOverlay', 'reprintCloseButton', 'reprintSearch', 'reprintOrdersList', 'reprintStatus']
+    .map((id) => [id, new FakeElement()])
+);
+const paginationRequests = [];
+const pages = [
+  { offset: 0, has_more: true, orders: [{ id: 'LIVE-1', display_no: '41', total: 10 }] },
+  { offset: 1, has_more: false, orders: [{ id: 'VOID-1', display_no: '42', total: 5, voided: true }] }
+];
+const reprintContext = {
+  document: {
+    getElementById: (id) => reprintElements[id],
+    createElement: (tagName) => new FakeElement(tagName),
+    addEventListener() {}
+  },
+  URLSearchParams,
+  fetch: async (url) => {
+    paginationRequests.push(String(url));
+    const parsed = new URL(String(url), 'http://pos.test');
+    const offset = Number(parsed.searchParams.get('offset'));
+    const result = pages[offset === 0 ? 0 : 1];
+    return { ok: true, json: async () => result };
+  }
+};
+runInNewContext(reprintScript, reprintContext);
+reprintElements.cashierReprintButton.listeners.click();
+await new Promise((resolve) => setTimeout(resolve, 10));
+if (paginationRequests.length !== 2 ||
+    !paginationRequests[0].includes('include_voided=1') ||
+    !paginationRequests[0].includes('offset=0') ||
+    !paginationRequests[1].includes('offset=1')) {
+  throw new Error('قائمة إعادة الطباعة لم تجلب جميع الصفحات بما فيها الفواتير الملغاة');
+}
+const renderedVoidRow = reprintElements.reprintOrdersList.children.find((row) => row.className.includes('is-voided'));
+const badgeRow = renderedVoidRow && renderedVoidRow.children[0].children.find((node) => node.className === 'reprint-order-badges');
+if (!renderedVoidRow || !badgeRow || !badgeRow.children.some((node) => node.textContent === 'ملغاة')) {
+  throw new Error('الفاتورة الملغاة لا تحمل شارة واضحة في قائمة إعادة الطباعة');
+}
+const voidButtons = renderedVoidRow.children[1].children;
+if (voidButtons.length !== 2 || voidButtons.some((button) => !button.disabled)) {
+  throw new Error('أزرار إعادة طباعة الفاتورة الملغاة غير معطلة');
+}
+reprintElements.reprintOrdersList.listeners.click({ target: { closest: () => voidButtons[0] } });
+if (paginationRequests.length !== 2) throw new Error('حاولت الواجهة إرسال طلب طباعة لفاتورة ملغاة');
+
+for (const page of [analyticsHtml, shiftHtml]) {
+  for (const [, script] of page.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new Function(script);
+}
+
+if (!currencyScript.includes('if (el.textContent !== targetSymbol)') ||
+    !currencyScript.includes('if (el.textContent !== labels[config.currency])')) {
+  throw new Error('مراقب العملة يجب ألا يعيد إنشاء تغييرات DOM عندما لا تتغير قيمة الرمز أو التسمية');
+}
 
 const currencyContext = {
   window: { dispatchEvent() {} },

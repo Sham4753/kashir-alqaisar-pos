@@ -63,8 +63,7 @@ body.caesar-page-index .secondary-action,
 body.caesar-page-index .action-secondary { background: var(--q-brand-soft) !important; border-color: var(--q-line-strong) !important; color: var(--q-brand-strong) !important; }
 body.caesar-page-index .cart-summary,
 body.caesar-page-index .summary { background: linear-gradient(135deg, var(--q-brand-strong), var(--q-brand)) !important; border-color: var(--q-warning) !important; }
-body.caesar-page-index .remove-cart-item,
-body.caesar-page-index .danger { background: var(--q-danger) !important; border-color: var(--q-danger) !important; color: #fff !important; }
+body.caesar-page-index .remove-cart-item { background: var(--q-danger) !important; border-color: var(--q-danger) !important; color: #fff !important; }
 
 /* Covers Tailwind opacity forms such as bg-emerald-50/60 and text-sky-700. */
 body.caesar-ui [class*="bg-blue-"],
@@ -109,7 +108,6 @@ body.caesar-ui :is(button,a)[class*="bg-orange-"] { background-color: var(--q-wa
 body.caesar-page-index .category-bar { background: var(--q-surface) !important; border-color: var(--q-line) !important; }
 body.caesar-page-index .category { background: var(--q-surface) !important; border-color: var(--q-line-strong) !important; color: var(--q-ink-soft) !important; }
 body.caesar-page-index .category:hover { background: var(--q-brand-soft) !important; border-color: var(--q-brand) !important; color: var(--q-brand-strong) !important; }
-body.caesar-page-index .category.active { background: var(--q-brand) !important; border-color: var(--q-brand) !important; color: #fff !important; }
 body.caesar-ui .mark,
 body.caesar-ui .q-appbar-brand-mark { background: linear-gradient(135deg, var(--q-brand), var(--q-warning)) !important; }
 body.caesar-ui .primary,

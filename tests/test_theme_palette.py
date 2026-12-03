@@ -25,6 +25,7 @@ class ThemePaletteTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.palette = (APP / 'palette-v3.css').read_text(encoding='utf-8')
+        cls.design = (APP / 'design-system.css').read_text(encoding='utf-8')
         cls.theme = (APP / 'theme.css').read_text(encoding='utf-8')
         cls.pos = (APP / 'pos-modern.css').read_text(encoding='utf-8')
         cls.index = (APP / 'index.html').read_text(encoding='utf-8')
@@ -77,8 +78,14 @@ class ThemePaletteTests(unittest.TestCase):
         self.assertIn('var(--q-surface)', self.pos)
         self.assertIn('var(--q-line)', self.pos)
 
+    def test_active_category_is_not_overridden_by_light_surface_rule(self):
+        self.assertIn('body.caesar-ui.light.caesar-page-index .category:not(.active)', self.design)
+        self.assertIn('body.caesar-page-index .category.active { background: var(--q-brand-soft)', self.palette)
+        self.assertNotIn('body.caesar-page-index .category.active { background: var(--q-brand) !important;', self.palette)
+
     def test_pos_cart_is_compact_single_total_and_adapts_to_a_bottom_sheet(self):
-        self.assertIn('minmax(340px, 390px)', self.pos)
+        self.assertIn('minmax(330px, 370px) minmax(280px, 320px)', self.pos)
+        self.assertIn('grid-template-areas: "main order delivery";', self.pos)
         self.assertIn('position: fixed;', self.pos)
         self.assertIn('body.caesar-page-index.cart-open .order-panel', self.pos)
         self.assertIn('body.caesar-page-index .mobile-cart-bar', self.pos)
