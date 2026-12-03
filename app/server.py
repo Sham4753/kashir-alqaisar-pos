@@ -4229,6 +4229,157 @@ def daily_items_report(data, report_date=None):
             **expenses, 'net_total': net_total, 'sham_cash_total': round_money(sham_cash_total)}
 
 
+def _closing_count_category_sales(data, orders, sales_total):
+    """يوزع إجمالي الطلب النهائي على أقسام المنيو بالتناسب، ويضبط أي باقي للسنتات."""
+    category_by_id = {}
+    categories_by_name = {}
+    for category, products in (data.get('menu', {}) or {}).items():
+        if not isinstance(products, list):
+            continue
+        category_name = str(category or '').strip() or 'غير مصنف'
+        for product in products:
+            if not isinstance(product, dict):
+                continue
+            if product.get('id') is not None:
+                category_by_id[str(product.get('id'))] = category_name
+            name = str(product.get('name') or '').strip()
+            if name:
+                categories_by_name.setdefault(name, set()).add(category_name)
+
+    totals = {}
+    cent = Decimal('0.01')
+    for order in orders:
+        target = Decimal(str(round_money(order.get('total', 0) or 0)))
+        gross_by_category = {}
+        for item in order.get('items', []) or []:
+            if not isinstance(item, dict):
+                continue
+            try:
+                price = Decimal(str(item.get('price', 0) or 0))
+                quantity = Decimal(str(item.get('quantity', item.get('qty', 1)) or 0))
+                if not price.is_finite() or not quantity.is_finite() or price < 0 or quantity <= 0:
+                    continue
+            except (InvalidOperation, TypeError, ValueError):
+                continue
+            name = str(item.get('name') or item.get('product_name') or '').strip()
+            product_id = item.get('product_id', item.get('id'))
+            category_name = category_by_id.get(str(product_id)) if product_id is not None else None
+            if not category_name and name and len(categories_by_name.get(name, set())) == 1:
+                category_name = next(iter(categories_by_name[name]))
+            category_name = category_name or 'غير مصنف'
+            gross_by_category[category_name] = gross_by_category.get(category_name, Decimal('0')) + price * quantity
+
+        gross_total = sum(gross_by_category.values(), Decimal('0'))
+        if gross_total <= 0:
+            continue
+        allocated = Decimal('0')
+        sorted_categories = sorted(gross_by_category.items(), key=lambda row: row[0].casefold())
+        for index, (category_name, gross) in enumerate(sorted_categories):
+            if index == len(sorted_categories) - 1:
+                share = target - allocated
+            else:
+                share = (target * gross / gross_total).quantize(cent, rounding=ROUND_HALF_UP)
+                allocated += share
+            totals[category_name] = totals.get(category_name, Decimal('0')) + share
+
+    rounded_totals = {name: round_money(value) for name, value in totals.items()}
+    section_adjustment = round_money(sales_total - sum_money(rounded_totals.values()))
+    rows = [{'name': name, 'amount': amount} for name, amount in rounded_totals.items() if amount != 0]
+    rows.sort(key=lambda row: (-row['amount'], row['name'].casefold()))
+    if len(rows) > 12:
+        leading, overflow = rows[:11], rows[11:]
+        other_amount = sum_money(row['amount'] for row in overflow)
+        existing = next((row for row in leading if row['name'] == 'أقسام أخرى'), None)
+        if existing:
+            existing['amount'] = round_money(existing['amount'] + other_amount)
+        elif other_amount:
+            leading.append({'name': 'أقسام أخرى', 'amount': other_amount})
+        rows = leading
+    return rows, section_adjustment
+
+
+def _daily_cashbook_summary(data, day):
+    """يعيد صافي حركات النقد المسجلة في دفتر الصندوق ليوم واحد، دون البطاقة أو المحفظة."""
+    rows = [movement for movement in financial_cash_movements(data, date_from=day, date_to=day)
+            if str(movement.get('timestamp') or '')[:10] == day
+            and movement.get('channel') == 'cash'
+            and movement.get('direction') in {'in', 'out'}]
+    cash_in = sum_money(cash_movement_amount_base(data, row) for row in rows if row.get('direction') == 'in')
+    cash_out = sum_money(cash_movement_amount_base(data, row) for row in rows if row.get('direction') == 'out')
+    return {'cash_in': cash_in, 'cash_out': cash_out,
+            'expected_cash': round_money(cash_in - cash_out), 'opening_cash': None}
+
+
+def closing_count_report(data, report_date=None):
+    """يبني تقرير جرد آخر النهار بالمبيعات الصافية والالتزامات ورصيد دفتر النقد."""
+    day = str(report_date or datetime.now().strftime('%Y-%m-%d'))
+    orders = _report_period_orders(data, 'daily', day, day)
+    sales_total = sum_money(order.get('total', 0) or 0 for order in orders)
+    sections, section_adjustment = _closing_count_category_sales(data, orders, sales_total)
+    channels = {
+        'cash': sum_money(order_payment_channels(order)['cash'] for order in orders),
+        'card': sum_money(order_payment_channels(order)['card'] for order in orders),
+        'sham_cash': sum_money(order_payment_channels(order)['wallet/sham_cash'] for order in orders),
+    }
+    expenses = _daily_expense_totals(data, day)
+    supplier_due = sum_money(row.get('due_total', 0) or 0 for row in supplier_summary(data))
+    # سجلات debts تُنشأ باسم العميل ومبلغ ما عليه؛ لذلك هي ديون لنا لا مستحقات علينا.
+    customer_debt = sum_money(
+        amount_in_base(data, max(0, round_money(as_money(debt.get('amount'), 0) - as_money(debt.get('paid'), 0))),
+                       debt.get('currency', 'SYP'), debt.get('exchange_rate')) or 0
+        for debt in data.get('debts', []) or [] if isinstance(debt, dict) and not debt.get('voided')
+    )
+    net_total = round_money(sales_total - expenses['purchases_total']
+                            - expenses['payroll_total'] - expenses['other_expenses_total'])
+    cashbook = _daily_cashbook_summary(data, day)
+    return {
+        'date': day, 'currency': 'SYP', 'sections': sections,
+        'section_adjustment': section_adjustment, 'total_sales': sales_total,
+        'channels': channels, 'expenses': expenses,
+        'supplier_due': supplier_due, 'customer_debt': customer_debt,
+        'net_total': net_total, **cashbook,
+    }
+
+
+def thermal_closing_count_structured(data, report):
+    """يبني تذكرة closing_count قصيرة بعرض 80mm مستخدمًا KV للاسم يمينًا والمبلغ يسارًا."""
+    def cmd(*parts):
+        return RECEIPT_RS + RECEIPT_US.join(
+            str(part).replace('\n', ' ').replace(RECEIPT_RS, '').replace(RECEIPT_US, '') for part in parts
+        )
+
+    def money(value):
+        amount = Decimal(str(round_money(value or 0)))
+        if amount == amount.to_integral_value():
+            return f'{int(amount):,}'
+        return f'{amount:,.2f}'.rstrip('0').rstrip('.')
+
+    lines = [cmd('C', 'جرد آخر النهار', 1), cmd('C', 'التاريخ: ' + str(report.get('date', ''))), cmd('RULE')]
+    for section in report.get('sections', []) or []:
+        lines.append(cmd('KV', str(section.get('name', '')), money(section.get('amount', 0))))
+    if round_money(report.get('section_adjustment', 0)):
+        lines.append(cmd('KV', 'خصم/تسوية', money(report.get('section_adjustment', 0))))
+    lines.extend([cmd('RULE'), cmd('KV', 'إجمالي المبيع', money(report.get('total_sales', 0)), 1)])
+    for label, key in (('نقد', 'cash'), ('بطاقة', 'card'), ('شام كاش', 'sham_cash')):
+        value = (report.get('channels', {}) or {}).get(key, 0)
+        if round_money(value):
+            lines.append(cmd('KV', label, money(value)))
+    lines.append(cmd('RULE'))
+    expenses = report.get('expenses', {}) or {}
+    for label, key in (('المشتريات', 'purchases_total'), ('الرواتب', 'payroll_total'),
+                       ('مصاريف أخرى', 'other_expenses_total')):
+        lines.append(cmd('KV', label, money(expenses.get(key, 0))))
+    for label, key in (('دين علينا (حتى الآن)', 'supplier_due'), ('ديون لنا (حتى الآن)', 'customer_debt')):
+        value = report.get(key, 0)
+        if round_money(value):
+            lines.append(cmd('KV', label, money(value)))
+    lines.append(cmd('KV', 'الصافي', money(report.get('net_total', 0)), 1))
+    if report.get('opening_cash') is not None:
+        lines.append(cmd('KV', 'الرصيد الافتتاحي', money(report.get('opening_cash'))))
+    lines.append(cmd('KV', 'في الصندوق (نقد)', money(report.get('expected_cash', 0)), 1))
+    return '\n'.join(lines)
+
+
 def thermal_daily_items_structured(data, report):
     """يبني تقرير 80mm المختصر المعتمد مع شام كاش قبل المجاميع الخمسة."""
     def cmd(*parts):
@@ -4299,6 +4450,39 @@ def print_daily_items_report():
     print_order = {'id': 'DAILY-REPORT-' + day, 'timestamp': day + 'T23:59:59',
                    'type': 'daily_report', 'daily_report': report}
     result = queue_thermal_print(data, print_order, 'daily_report', wait=True, manual=True)
+    save(data)
+    return jsonify({'ok': result.get('status') in {'queued', 'submitted', 'sent'},
+                    'report': report, 'print': result})
+
+
+@app.route('/api/reports/closing-count', methods=['GET'])
+def closing_count_report_api():
+    if not has_role('manager'):
+        return permission_error()
+    day = _daily_report_date(request.args.get('date'))
+    if not day:
+        return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
+    return jsonify({'ok': True, **closing_count_report(load(), day)})
+
+
+@app.route('/api/printer/closing-count/print', methods=['POST'])
+def print_closing_count_report():
+    if not has_role('manager'):
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    day = _daily_report_date(payload.get('date'))
+    if not day:
+        return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
+    data = load()
+    printer = data.get('settings', {}).get('printer', {})
+    is_network = printer.get('connection_mode') == 'network'
+    configured = bool(str(printer.get('network_host') or '').strip()) if is_network else bool(str(printer.get('printer_name') or '').strip())
+    if not configured:
+        return jsonify({'ok': False, 'error': 'حدد طابعة حرارية أو عنوان طابعة الشبكة أولاً'}), 400
+    report = closing_count_report(data, day)
+    print_order = {'id': 'CLOSING-COUNT-' + day, 'timestamp': day + 'T23:59:59',
+                   'type': 'closing_count', 'closing_count': report}
+    result = queue_thermal_print(data, print_order, 'closing_count', wait=True, manual=True)
     save(data)
     return jsonify({'ok': result.get('status') in {'queued', 'submitted', 'sent'},
                     'report': report, 'print': result})
@@ -5974,7 +6158,7 @@ PRINT_QUEUE = queue.Queue(maxsize=1000)
 def _dispatch_print_job(job):
     data, order, ticket_type, log_id = job
     printer = dict(data.get('settings', {}).get('printer', {}) or {})
-    if ticket_type == 'daily_report':
+    if ticket_type in {'daily_report', 'closing_count'}:
         printer['paper_width'] = 80
     if ticket_type == 'kitchen':
         # تذكرة العمل الداخلية لا تحمل أي صورة شعار/QR ولا تتكرر لنسخ العميل.
@@ -5989,13 +6173,15 @@ def _dispatch_print_job(job):
         document_text = thermal_receipt_structured(data, order)
     elif ticket_type == 'daily_report':
         document_text = thermal_daily_items_structured(data, order.get('daily_report', {}))
+    elif ticket_type == 'closing_count':
+        document_text = thermal_closing_count_structured(data, order.get('closing_count', {}))
     else:
         document_text = thermal_receipt_text(data, order, ticket_type)
     try:
         copies = max(1, min(3, int(printer.get('copies', 1) or 1)))
     except (TypeError, ValueError):
         copies = 1
-    if ticket_type in {'kitchen', 'daily_report'}:
+    if ticket_type in {'kitchen', 'daily_report', 'closing_count'}:
         copies = 1
     result = None
     for copy_number in range(copies):
@@ -6004,7 +6190,7 @@ def _dispatch_print_job(job):
         else:
             result = submit_silent_thermal_print(
                 printer_name, document_text, font_size, printer.get('paper_width', 80),
-                f"CAESAR {'Daily Report' if ticket_type == 'daily_report' else ('Kitchen' if ticket_type == 'kitchen' else 'Receipt')} {order.get('id', '')} ({copy_number + 1}/{copies})", printer
+                f"CAESAR {'Closing Count' if ticket_type == 'closing_count' else ('Daily Report' if ticket_type == 'daily_report' else ('Kitchen' if ticket_type == 'kitchen' else 'Receipt'))} {order.get('id', '')} ({copy_number + 1}/{copies})", printer
             )
         if not result.get('ok'):
             result['copies_sent'] = copy_number
@@ -6063,7 +6249,7 @@ def queue_thermal_print(data, order, ticket_type='receipt', wait=False, manual=F
         enabled = bool(printer.get('auto_print_receipt'))
     elif ticket_type == 'kitchen':
         enabled = bool(printer.get('auto_print_kitchen'))
-    elif ticket_type == 'daily_report':
+    elif ticket_type in {'daily_report', 'closing_count'}:
         enabled = bool(manual)
     else:
         return {'queued': False, 'status': 'invalid', 'type': ticket_type, 'message': 'نوع تذكرة الطباعة غير صالح'}
@@ -7350,7 +7536,9 @@ def close_shift_secure():
     if not has_role('manager'):
         return permission_error()
     data = load(); orders = _today_orders(data); payload = request.get_json(silent=True) or {}
-    expected_cash = sum_money(o.get('cash_amount', o.get('total', 0) if o.get('payment') not in {'بطاقة', 'شام كاش'} else 0) or 0 for o in orders)
+    shift_time = datetime.now()
+    cashbook = _daily_cashbook_summary(data, shift_time.strftime('%Y-%m-%d'))
+    expected_cash = cashbook['expected_cash']
     actual_cash = payload.get('actual_cash')
     actual_cash_value = None
     if actual_cash not in (None, ''):
@@ -7361,12 +7549,14 @@ def close_shift_secure():
             actual_cash = round_money(actual_cash_value)
         except (InvalidOperation, TypeError, ValueError):
             return jsonify({'ok': False, 'error': 'النقد الفعلي غير صالح'}), 400
-    shift = {'id': len(data.get('shifts', [])) + 1, 'date': datetime.now().strftime('%Y-%m-%d'),
-             'time': datetime.now().isoformat(), 'orders': len(orders),
+    shift = {'id': len(data.get('shifts', [])) + 1, 'date': shift_time.strftime('%Y-%m-%d'),
+             'time': shift_time.isoformat(), 'orders': len(orders),
              'pending_delivery_orders': _pending_delivery_rows(data),
              'sales': sum_money(o.get('total', 0) or 0 for o in orders),
              'rounding_adjustments': sum_money(o.get('rounding_adjustment', 0) or 0 for o in orders),
              'sham_cash': sum_money(order_payment_channels(o)['wallet/sham_cash'] for o in orders),
+             'cash_in': cashbook['cash_in'], 'cash_out': cashbook['cash_out'],
+             'opening_cash': cashbook['opening_cash'],
              'expected_cash': expected_cash, 'actual_cash': actual_cash,
              'difference': round_money(actual_cash_value - Decimal(str(expected_cash))) if actual_cash_value is not None else None,
              'closed_by': session.get('username', 'manager'), 'reason': str(payload.get('reason', ''))[:300]}

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>معاينة جرد آخر النهار — 80mm</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      background: #eeece8;
+      color: #171717;
+      font-family: Arial, "Noto Kufi Arabic", sans-serif;
+      padding: 18px 12px 24px;
+    }
+    .preview { width: min(100%, 390px); margin: 0 auto; }
+    .caption { margin: 0 auto 12px; text-align: center; color: #55514a; font-size: 12px; font-weight: 700; }
+    .paper {
+      width: 302px;
+      max-width: 100%;
+      margin: 0 auto;
+      padding: 13px 11px 16px;
+      background: #fff;
+      color: #000;
+      box-shadow: 0 5px 22px #17171724;
+      font: 11.5px/1.48 Arial, "Noto Kufi Arabic", sans-serif;
+      direction: rtl;
+    }
+    .title { margin: 0; text-align: center; font-size: 16px; line-height: 1.55; font-weight: 800; }
+    .date { margin: 0 0 7px; text-align: center; font-size: 11.5px; }
+    .rule { height: 0; margin: 5px 0; border-top: 1.5px solid #111; }
+    .kv { display: flex; flex-direction: row-reverse; direction: ltr; align-items: baseline; justify-content: space-between; gap: 5px; min-height: 20px; }
+    .label { direction: rtl; text-align: right; width: 57%; overflow-wrap: anywhere; }
+    .value { direction: ltr; text-align: left; width: 43%; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .strong { font-weight: 800; }
+    .bottom { margin-top: 1px; }
+    @media print {
+      body { padding: 0; background: #fff; }
+      .caption { display: none; }
+      .paper { margin: 0; box-shadow: none; width: 80mm; }
+    }
+  </style>
+</head>
+<body>
+  <main class="preview">
+    <p class="caption">معاينة تقرير 80mm — أرقام المثال المقدّمة</p>
+    <article class="paper" aria-label="تقرير جرد آخر النهار كما سيطبع">
+      <h1 class="title">جرد آخر النهار</h1>
+      <p class="date">2026-12-03</p>
+      <div class="rule"></div>
+      <div class="kv"><span class="label">الشاورما</span><span class="value">850,000</span></div>
+      <div class="kv"><span class="label">الغربي</span><span class="value">620,000</span></div>
+      <div class="kv"><span class="label">المشاوي</span><span class="value">410,000</span></div>
+      <div class="kv"><span class="label">مشروبات</span><span class="value">90,000</span></div>
+      <div class="rule"></div>
+      <div class="kv strong"><span class="label">إجمالي المبيع</span><span class="value">1,970,000</span></div>
+      <div class="kv"><span class="label">نقد</span><span class="value">1,300,000</span></div>
+      <div class="kv"><span class="label">بطاقة</span><span class="value">300,000</span></div>
+      <div class="kv"><span class="label">شام كاش</span><span class="value">370,000</span></div>
+      <div class="rule"></div>
+      <div class="kv"><span class="label">المشتريات</span><span class="value">400,000</span></div>
+      <div class="kv"><span class="label">الرواتب</span><span class="value">150,000</span></div>
+      <div class="kv"><span class="label">مصاريف أخرى</span><span class="value">50,000</span></div>
+      <div class="kv"><span class="label">دين علينا (حتى الآن)</span><span class="value">200,000</span></div>
+      <div class="kv"><span class="label">ديون لنا (حتى الآن)</span><span class="value">80,000</span></div>
+      <div class="kv strong"><span class="label">الصافي</span><span class="value">1,370,000</span></div>
+      <div class="kv strong bottom"><span class="label">في الصندوق (نقد)</span><span class="value">900,000</span></div>
+    </article>
+  </main>
+</body>
+</html>
