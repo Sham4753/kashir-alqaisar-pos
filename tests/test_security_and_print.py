@@ -471,11 +471,15 @@ class SecurityAndPrintTests(unittest.TestCase):
         server.save(data)
         self.login('cashier', 'cashier-pass')
         sale = self.client.post('/api/orders', json={
-            'items': [{'product_id': 1, 'quantity': 1}], 'payment': 'نقدي', 'type': 'سفري'
+            'items': [{'product_id': 1, 'quantity': 1}], 'payment': 'مختلط', 'cash_amount': 4,
+            'card_amount': 0, 'sham_cash_amount': 6, 'cash_received': 4,
+            'sham_cash_reference': 'DELETE-WALLET-TEST', 'type': 'سفري'
         })
         self.assertEqual(sale.status_code, 200)
         order_id = sale.get_json()['id']
         self.assertEqual(server.load()['inventory'][0]['stock'], 8)
+        self.assertEqual(len(server.load()['cash_movements']), 1)
+        self.assertEqual(len(server.load()['payment_movements']), 1)
 
         self.login('manager', 'manager-pass')
         response = self.client.delete('/api/orders/' + order_id, json={'confirmation': 'DELETE ' + order_id})
@@ -487,6 +491,7 @@ class SecurityAndPrintTests(unittest.TestCase):
         self.assertEqual(current['inventory'][0]['stock'], 10)
         self.assertEqual(current['inventory_movements'], [])
         self.assertEqual(current['cash_movements'], [])
+        self.assertEqual(current['payment_movements'], [])
         self.assertEqual(current['menu'], menu_before)
         self.assertEqual(current['settings']['printer'], printer_before)
         self.assertEqual(self.client.get('/api/orders?limit=10&offset=0').get_json()['total'], 0)

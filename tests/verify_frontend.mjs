@@ -114,8 +114,16 @@ for (const source of [
   "kitchen_release:'now'",
   'rounding_adjustment:adjustment',
   "payment:method",
-  "cash_received:method==='بطاقة'?0:cashReceived",
+  'cash_received:cashShareBase>0?cashReceived:0',
   "payload.cash_amount=Number(paymentEl.cashAmount.value||0)",
+  'const walletDisplay=Number(paymentEl.shamCashAmount.value||0)',
+  'payload.sham_cash_amount=0',
+  'payload.sham_cash_amount_base=',
+  'const displaySplitValid=',
+  'const hasWalletTender=method===\'شام كاش\'||(method===\'مختلط\'&&Number(paymentEl.shamCashAmount.value||0)>0)',
+  'if(hasWalletTender)payload.sham_cash_reference=',
+  'id="shamCashReference"',
+  'id="shamCashAmount"',
   "type:'ديليفري'",
   "payment_status==='pending_delivery'",
   "state.settlingOrder",
@@ -144,6 +152,9 @@ for (const source of [
   "تعذر التحقق من حالة الطباعة",
   "راجع حالة الطابعة"
 ]) requireText(html, source, `سلوك تجاري أو عملة أو طباعة مفقود: ${source}`);
+if (html.includes("if(method==='شام كاش')payload.sham_cash_amount=")) {
+  throw new Error('الدفع الكامل بشام كاش يجب أن يطابق إجمالي الخادم دون تحويل عكسي من عملة العرض');
+}
 for (const source of [
   'id="pendingDeliveryPanel"',
   'state.settlingOrder?\'تأكيد التسوية\':\'تأكيد الدفع\'',
@@ -158,7 +169,17 @@ for (const [source, content] of [
   ['مستبعدة من مبيعات الفترة والصندوق', analyticsHtml],
   ['مستبعدة من مبيعات الوردية والنقد', shiftHtml]
 ]) requireText(content, source, `قائمة المعلّق المنفصلة مفقودة: ${source}`);
-for (const css of ['.payment-overlay.show', '.payment-adjustment-field', '.payment-change-row', '.manager-approval-fields', '.payment-confirm:disabled']) {
+for (const [source, content] of [
+  ['id="totalShamCash"', analyticsHtml],
+  ['${formatPrice(row.sham_cash)}', analyticsHtml],
+  ["summary.sham_cash_sales || 0", analyticsHtml],
+  ['current.sham_cash', shiftHtml],
+  ['<option value="شام كاش">', html]
+]) requireText(content, source, `عرض قناة شام كاش مفقود: ${source}`);
+if ((analyticsHtml.match(/\['شام كاش', d\.total_sham_cash \|\| 0\]/g) || []).length !== 1) {
+  throw new Error('يجب أن يظهر صف شام كاش مرة واحدة فقط في تصدير التحليلات');
+}
+for (const css of ['.payment-overlay.show', '.payment-adjustment-field', '.payment-change-row', '.manager-approval-fields', '.payment-confirm:disabled', '.payment-actions { position: sticky;', 'max-height: calc(100dvh - 16px)']) {
   requireText(posCss, css, `تنسيق نافذة التحصيل مفقود: ${css}`);
 }
 if (!html.includes("data-type=\"ديليفري\"") || !html.includes("order.type==='ديليفري'?'توصيل'")) {

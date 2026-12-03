@@ -347,10 +347,10 @@ foreach ($CounterId in @('counterOrders', 'counterReady', 'counterSales')) {
 if (-not $BundledHtml.Contains('/api/dashboard/counters') -or -not $BundledCss.Contains('.counter-strip { display: flex;')) {
     throw "Bundled POS counter API binding or visibility fallback is missing from the built package."
 }
-if (-not $BundledCss.Contains('grid-template-columns: minmax(0, 1fr) minmax(340px, 390px);')) {
-    throw "Bundled POS desktop grid is stale; expected the two-track catalogue/order layout."
+if (-not $BundledCss.Contains('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px) minmax(280px, 320px);')) {
+    throw "Bundled POS desktop grid is stale; expected the current catalogue/order/delivery layout."
 }
-Write-Host "Built package contains the account-selection page and verified two-track POS layout."
+Write-Host "Built package contains the account-selection page and verified three-column POS layout."
 Write-Host "Built package contains all three visible POS counter cards."
 Write-Host "4/6 - Creating versioned customer and manual-update packages..."
 $VersionMatch = [regex]::Match((Get-Content -LiteralPath (Join-Path $App "server.py") -Raw -Encoding UTF8), 'CURRENT_VERSION\s*=\s*"([A-Za-z0-9._-]+)"')
