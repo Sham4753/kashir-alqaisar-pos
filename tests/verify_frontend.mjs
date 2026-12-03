@@ -208,6 +208,9 @@ if ((html.match(/class="action-main"/g) || []).length !== 1 || html.includes('cl
 requireText(analytics, 'id="printDailyItems80" onclick="printDailyItems80Report()"', 'زر تقرير آخر النهار غير مربوط بمعالج التقرير المختصر');
 requireText(analytics, "fetch('/api/printer/daily-report/print'", 'زر التحليلات لا يستدعي مسار طباعة التقرير المختصر');
 requireText(analytics, 'id="dailyItemsTotals"', 'معاينة الملخص المالي النهائي غير موجودة');
+requireText(analytics, 'id="printClosingCount80" onclick="printClosingCount80Report()"', 'زر طباعة الجرد المستقل غير موجود');
+requireText(analytics, "fetch('/api/printer/closing-count/print'", 'زر الجرد لا يستدعي مسار الطباعة المستقل');
+requireText(analytics, 'id="closingCountPreview"', 'معاينة الجرد المستقل غير موجودة');
 const dailyPreview = analytics.split('id="dailyItemsPreview"')[1]?.split('</section>')[0] || '';
 if (!dailyPreview || dailyPreview.includes('<table') || dailyPreview.includes('سعر الوحدة')) {
   throw new Error('يجب أن تكون معاينة التقرير سطور أصناف وملخصًا بلا جدول أسعار');
@@ -223,8 +226,15 @@ requireText(shift, 'id="printDailyReportButton"', 'زر تقرير آخر الن
 requireText(shift, "$('printDailyReportButton').hidden=me.role!=='manager'", 'زر تقرير الوردية يجب أن يظهر للمدير فقط');
 requireText(shift, "if(me?.role!=='manager')return", 'معالج تقرير الوردية لا يتحقق من دور المدير');
 requireText(shift, "json('/api/printer/daily-report/print'", 'زر الوردية لا يستدعي مسار طباعة التقرير المختصر');
+requireText(shift, 'id="printClosingCountButton"', 'زر طباعة الجرد المستقل غير موجود في صفحة الوردية');
+requireText(shift, "button.hidden=!response.ok||user.role!=='manager'", 'زر الجرد في الوردية يجب أن يظهر للمدير فقط');
+requireText(shift, "json('/api/printer/closing-count/print'", 'زر الجرد في الوردية لا يستدعي مسار الطباعة الجديد');
 if ((shift.match(/\/api\/printer\/daily-report\/print/g) || []).length !== 1 || shift.includes('window.print')) {
   throw new Error('صفحة الوردية يجب أن تستخدم مسار التقرير المختصر دون طباعة عامة');
+}
+if ((analytics.match(/\/api\/printer\/closing-count\/print/g) || []).length !== 1 ||
+    (shift.match(/\/api\/printer\/closing-count\/print/g) || []).length !== 1) {
+  throw new Error('يجب أن تستدعي كل واجهة مسار طباعة الجرد المستقل مرة واحدة');
 }
 
 for (const [, script] of scripts) new Function(script);
