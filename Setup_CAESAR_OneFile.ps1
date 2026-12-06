@@ -63,7 +63,7 @@ if (-not $PosHtml.Contains('/api/dashboard/counters') -or -not $PosCss.Contains(
     throw "POS counter loading/visibility checks are missing; refusing to build an incomplete interface."
 }
 # The final UI layer is part of the offline application, not an optional CDN.
-$Phase4Assets = @('icons.js', 'phase4.css', 'phase4-pos.css')
+$Phase4Assets = @('icons.js', 'phase4.css', 'phase4-pos.css', 'phase4-operations.css')
 foreach ($Asset in $Phase4Assets) {
     if (-not (Test-Path -LiteralPath (Join-Path $App $Asset) -PathType Leaf)) {
         throw "Phase 4 offline UI asset is missing: $Asset"

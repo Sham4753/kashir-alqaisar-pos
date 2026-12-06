@@ -1,0 +1,1208 @@
+/* Phase 4 · Operations workspaces
+ * Load after legacy sheets through phase4.css.
+ * Palette / navigation / desktop 88px right gutter belong to the shared shell.
+ * Screen-only: do not change thermal receipts or window.print() output.
+ */
+@media screen {
+  /* Shared operational rhythm. No blanket display rule on controls: visibility
+     remains owned by hidden, .hidden, permissions and the existing scripts. */
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-waiting_screen,
+    .caesar-page-orders_list, .caesar-page-shift, .caesar-page-tables,
+    .caesar-page-mobile, .caesar-page-delivery, .caesar-page-attendance) {
+    min-width: 0;
+    overflow-x: clip;
+    color: var(--q-ink) !important;
+    background: var(--q-bg) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-waiting_screen,
+    .caesar-page-orders_list, .caesar-page-shift, .caesar-page-tables,
+    .caesar-page-mobile, .caesar-page-delivery, .caesar-page-attendance)
+    :is(main, .container, section, article, .grid, .flex) {
+    min-width: 0;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-waiting_screen,
+    .caesar-page-orders_list, .caesar-page-shift, .caesar-page-tables,
+    .caesar-page-mobile, .caesar-page-delivery, .caesar-page-attendance)
+    :is(h1, h2, h3, p, small, b, strong, td) {
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-shift,
+    .caesar-page-delivery, .caesar-page-attendance) main > header {
+    gap: 16px !important;
+    margin-bottom: 22px;
+    border-radius: 18px !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-waiting_screen,
+    .caesar-page-shift, .caesar-page-delivery, .caesar-page-attendance)
+    main > header::before {
+    width: 4px;
+    background: var(--q-brand) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-shift,
+    .caesar-page-delivery, .caesar-page-attendance) main > header h1 {
+    font-size: clamp(23px, 2.1vw, 30px) !important;
+    line-height: 1.4;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-shift,
+    .caesar-page-delivery, .caesar-page-attendance) main > section.bg-white {
+    padding: 22px;
+    border: 1px solid var(--q-line);
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-orders_list,
+    .caesar-page-shift, .caesar-page-tables, .caesar-page-mobile,
+    .caesar-page-delivery, .caesar-page-attendance)
+    :is(main, .container, .dine-actions) :is(button, input, select, .dine-action) {
+    min-height: 46px;
+    max-width: 100%;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-orders_list,
+    .caesar-page-shift, .caesar-page-tables, .caesar-page-mobile,
+    .caesar-page-delivery, .caesar-page-attendance) :is(input, select) {
+    min-width: 0;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-orders_list,
+    .caesar-page-shift, .caesar-page-delivery, .caesar-page-attendance)
+    :is(main, .container) a[class*="bg-"]:not([hidden]):not(.hidden),
+  html body.caesar-page-tables .dine-action:not([hidden]):not(.hidden) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 10px 16px;
+    border: 1px solid var(--q-line);
+    border-radius: 12px !important;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  /* Explicit token foreground prevents legacy text-white from becoming
+     orange text on an orange action, particularly in the night theme. */
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-orders_list,
+    .caesar-page-shift, .caesar-page-tables, .caesar-page-mobile,
+    .caesar-page-delivery, .caesar-page-attendance)
+    :is(main, .container, .dine-actions)
+    :is(button, a):is([class*="bg-blue-"], [class*="bg-indigo-"],
+      [class*="bg-emerald-"], [class*="bg-green-"], .dine-primary, .continue) {
+    background: var(--q-brand) !important;
+    border-color: var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-orders_list,
+    .caesar-page-shift, .caesar-page-tables, .caesar-page-mobile,
+    .caesar-page-delivery, .caesar-page-attendance)
+    :is(main, .container, .dine-actions)
+    :is(button, a):is([class*="bg-slate-"], [class*="bg-gray-"],
+      .dine-muted, .move, .bg-white) {
+    background: var(--q-surface-muted) !important;
+    border-color: var(--q-line-strong) !important;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-orders_list,
+    .caesar-page-shift, .caesar-page-tables, .caesar-page-mobile,
+    .caesar-page-delivery, .caesar-page-attendance)
+    :is(main, .container) :is(button, a):focus-visible {
+    outline: 3px solid var(--q-brand) !important;
+    outline-offset: 3px;
+  }
+
+  /* Kitchen: station rail, high-legibility ticket hierarchy, generous actions. */
+  html body.caesar-page-kitchen #stationFilters {
+    gap: 8px;
+    margin-bottom: 20px;
+    padding: 10px;
+    border: 1px solid var(--q-line);
+    border-radius: 15px;
+    background: var(--q-surface);
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-kitchen #stationFilters button {
+    min-height: 46px;
+    padding: 10px 18px;
+    border-radius: 11px !important;
+    background: var(--q-surface) !important;
+    border-color: var(--q-line) !important;
+    color: var(--q-ink) !important;
+    font-size: 15px;
+  }
+
+  html body.caesar-page-kitchen #stationFilters button.bg-indigo-600 {
+    background: var(--q-brand) !important;
+    border-color: var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+    box-shadow: var(--q-shadow-soft);
+  }
+
+  html body.caesar-page-kitchen main > header > .flex {
+    gap: 8px;
+  }
+
+  html body.caesar-page-kitchen main > header label {
+    padding: 6px 10px;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+    border-color: var(--q-line) !important;
+  }
+
+  html body.caesar-page-kitchen #lateThreshold {
+    min-height: 44px;
+    padding-inline: 8px !important;
+    border: 0 !important;
+    background: var(--q-surface-muted) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px !important;
+    align-items: start;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid > article {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid var(--q-line-strong) !important;
+    border-top: 5px solid var(--q-brand) !important;
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid > article.border-rose-400 {
+    border-color: var(--q-danger) !important;
+    border-top-width: 5px !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid > article.bg-slate-50 {
+    border-top-color: var(--q-line-strong) !important;
+    background: var(--q-surface-soft) !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid > article > .items-start {
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid > article > .items-start > div:first-child > b {
+    display: block;
+    color: var(--q-ink) !important;
+    font-size: clamp(27px, 2.2vw, 34px);
+    font-weight: 900;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid > article > .items-start > div:first-child > .text-xs {
+    margin-top: 7px;
+    font-size: 14px;
+    line-height: 1.75;
+    color: var(--q-muted) !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .rounded-full {
+    padding: 6px 10px;
+    border: 1px solid var(--q-line);
+    border-radius: 9px !important;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: normal;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .bg-rose-600 {
+    background: var(--q-danger) !important;
+    border-color: var(--q-danger) !important;
+    color: var(--q-on-danger) !important;
+    animation: none;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .space-y-2 {
+    margin-bottom: 18px;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .space-y-2 > div {
+    padding: 13px 14px;
+    border: 0 !important;
+    border-radius: 11px !important;
+    background: var(--q-surface-muted) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .space-y-2 > div + div {
+    margin-top: 9px;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .space-y-2 .flex > span {
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1.6;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .space-y-2 .flex > b {
+    flex: 0 0 auto;
+    font-size: 24px;
+    line-height: 1.5;
+    color: var(--q-ink) !important;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid .space-y-2 .text-xs {
+    margin-top: 7px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--q-line-strong);
+    color: var(--q-ink) !important;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.7;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid article > .flex:last-child {
+    margin-top: auto;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid article > .flex:last-child button {
+    min-height: 52px;
+    padding: 11px 14px;
+    background: var(--q-brand) !important;
+    border: 1px solid var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+    font-size: 17px;
+    line-height: 1.5;
+  }
+
+  html body.caesar-page-kitchen #kitchenGrid > .col-span-full,
+  html body.caesar-page-waiting_screen #readyGrid > .col-span-full {
+    padding: 56px 22px;
+    border: 1px dashed var(--q-line-strong) !important;
+    background: var(--q-surface) !important;
+    color: var(--q-muted) !important;
+    font-size: 20px;
+    line-height: 1.8;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-kitchen #readyAlert {
+    border: 1px solid var(--q-brand) !important;
+    border-inline-start: 5px solid var(--q-brand) !important;
+    background: var(--q-brand-soft) !important;
+    color: var(--q-ink) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-page-kitchen #readyAlert :is(b, p) {
+    color: var(--q-ink) !important;
+    font-size: 16px;
+  }
+
+  /* Customer waiting display: numbers carry the visual priority. */
+  html body.caesar-page-waiting_screen main > header {
+    margin-bottom: 26px;
+    gap: 18px;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-waiting_screen main > header h1 {
+    font-size: clamp(28px, 3vw, 42px) !important;
+    line-height: 1.4;
+  }
+
+  html body.caesar-page-waiting_screen #clock {
+    color: var(--q-ink);
+    font-size: clamp(23px, 2.6vw, 34px);
+    line-height: 1.4;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-waiting_screen main > header a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--q-muted) !important;
+    font-size: 14px;
+  }
+
+  html body.caesar-page-waiting_screen #readyGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-waiting_screen #readyGrid > article {
+    min-height: 242px;
+    padding: 26px 20px;
+    border: 1px solid var(--q-line-strong) !important;
+    border-top: 6px solid var(--q-brand) !important;
+    border-radius: 20px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-page-waiting_screen #readyGrid > article > .text-sm:first-child {
+    color: var(--q-muted) !important;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+
+  html body.caesar-page-waiting_screen #readyGrid > article > .text-5xl {
+    margin-top: 14px;
+    color: var(--q-ink) !important;
+    font-size: clamp(68px, 6.5vw, 104px);
+    line-height: 1.15;
+    font-weight: 900;
+    letter-spacing: -.03em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-waiting_screen #readyGrid > article > .text-xl {
+    margin-top: 18px;
+    color: var(--q-ink) !important;
+    font-size: 22px;
+    line-height: 1.6;
+  }
+
+  html body.caesar-page-waiting_screen #readyGrid > article > .text-slate-300 {
+    color: var(--q-muted) !important;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+
+  /* Orders: clear filter workspace, scannable invoice cards, retained actions. */
+  html body.caesar-page-orders_list > .container {
+    padding-bottom: 78px;
+  }
+
+  html body.caesar-page-orders_list > .container > .flex:first-child {
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    padding: 18px 22px;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-orders_list > .container > .flex:first-child h1 {
+    font-size: clamp(24px, 2.2vw, 30px);
+    line-height: 1.4;
+  }
+
+  html body.caesar-page-orders_list > .container > .bg-white {
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--q-line);
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-page-orders_list > .container > .bg-white > h2 {
+    font-size: 18px;
+    margin-bottom: 16px;
+  }
+
+  html body.caesar-page-orders_list > .container > .bg-white > .flex {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  html body.caesar-page-orders_list :is(#dateFrom, #dateTo) {
+    width: 0;
+    min-width: 115px;
+    max-width: 100%;
+    flex: 1 1 115px;
+    font-size: 14px;
+  }
+
+  html body.caesar-page-orders_list #ordersList {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+    max-height: none;
+    overflow: visible;
+    margin-top: 18px;
+  }
+
+  html body.caesar-page-orders_list #ordersList > * {
+    margin: 0;
+    min-width: 0;
+  }
+
+  html body.caesar-page-orders_list #ordersList > div {
+    padding: 18px;
+    background: var(--q-surface) !important;
+    border: 1px solid var(--q-line-strong) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-orders_list #ordersList > div > .flex {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+  }
+
+  html body.caesar-page-orders_list #ordersList > div > .items-start {
+    padding-bottom: 12px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid var(--q-line);
+  }
+
+  html body.caesar-page-orders_list #ordersList > div > .items-start > div {
+    flex: 1 1 180px;
+    line-height: 2;
+  }
+
+  html body.caesar-page-orders_list #ordersList .text-lg {
+    font-size: 23px;
+    line-height: 1.4;
+    color: var(--q-ink) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-orders_list #ordersList .items-start > .font-bold {
+    color: var(--q-ink) !important;
+    font-size: 18px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-orders_list #ordersList .text-xs {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  html body.caesar-page-orders_list #ordersList .text-sm {
+    font-size: 15px;
+    line-height: 1.8;
+  }
+
+  html body.caesar-page-orders_list #ordersList button {
+    min-height: 44px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+  html body.caesar-page-orders_list #ordersList button.text-blue-500 {
+    flex: 0 0 auto;
+    border: 1px solid var(--q-line) !important;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-orders_list :is(#totalAmount, #totalCount) {
+    color: var(--q-ink) !important;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.8;
+  }
+
+  html body.caesar-page-orders_list #totalAmount {
+    padding-top: 8px;
+    font-size: 21px;
+  }
+
+  html body.caesar-page-orders_list #totalCount {
+    font-size: 14px;
+    color: var(--q-muted) !important;
+  }
+
+  html body.caesar-page-orders_list #orderMaintenance {
+    padding: 20px;
+    border: 1px solid var(--q-line-strong) !important;
+    border-inline-start: 4px solid var(--q-warning) !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    border-radius: 16px !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-orders_list #orderMaintenance :is(h2, p) {
+    color: var(--q-ink) !important;
+    line-height: 1.85;
+  }
+
+  /* Shift: readable financial KPIs and internally scrolling ledgers. */
+  html body.caesar-page-shift main > section.grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 12px !important;
+    margin-bottom: 22px;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-shift main > section.grid > article {
+    padding: 20px 16px;
+    min-height: 122px;
+    border: 1px solid var(--q-line);
+    border-radius: 16px !important;
+    background: var(--q-surface) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-shift main > section.grid > article > small {
+    display: block;
+    color: var(--q-muted) !important;
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.65;
+  }
+
+  html body.caesar-page-shift main > section.grid > article > strong {
+    margin-top: 12px;
+    color: var(--q-ink) !important;
+    font-size: clamp(22px, 1.9vw, 30px);
+    font-weight: 900;
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-shift main > section.grid > article:nth-child(2) {
+    border-top: 4px solid var(--q-brand);
+  }
+
+  html body.caesar-page-shift main > section.grid #who {
+    font-size: 21px;
+  }
+
+  html body.caesar-page-shift :is(#pendingDeliveryShift, #resetSection) {
+    padding: 22px;
+    border: 1px solid var(--q-line-strong) !important;
+    border-inline-start: 4px solid var(--q-brand) !important;
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-shift :is(#pendingDeliveryShift, #resetSection) :is(h2, p) {
+    color: var(--q-ink) !important;
+    line-height: 1.85;
+  }
+
+  html body.caesar-page-shift #pendingDeliveryShiftCount {
+    min-width: 36px;
+    padding: 5px 12px;
+    border-radius: 9px !important;
+    background: var(--q-brand-soft) !important;
+    color: var(--q-ink) !important;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-shift :is(#msg, #resetMsg, #dailyReportStatus) {
+    color: var(--q-ink) !important;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  html body.caesar-page-shift #resetButton {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.6;
+  }
+
+  html body.caesar-ui:is(.caesar-page-shift, .caesar-page-attendance) .overflow-x-auto {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    border: 1px solid var(--q-line);
+    border-radius: 12px !important;
+    box-shadow: none !important;
+    scrollbar-width: thin;
+    scrollbar-color: var(--q-line-strong) var(--q-surface);
+  }
+
+  html body.caesar-ui:is(.caesar-page-shift, .caesar-page-attendance) main table {
+    display: table;
+    min-width: 660px;
+    width: 100%;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible;
+    white-space: normal;
+    background: var(--q-surface) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-ui:is(.caesar-page-shift, .caesar-page-attendance) main table thead {
+    background: var(--q-surface-muted) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-shift, .caesar-page-attendance) main table :is(th, td) {
+    padding: 14px 16px !important;
+    color: var(--q-ink) !important;
+    font-size: 14px;
+    line-height: 1.7;
+    vertical-align: middle;
+  }
+
+  html body.caesar-ui:is(.caesar-page-shift, .caesar-page-attendance) main table th {
+    color: var(--q-muted) !important;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+
+  html body.caesar-page-shift #pendingDeliveryShift table {
+    min-width: 650px;
+  }
+
+  /* Dining room: status is preserved in words, borders and restrained chips. */
+  html body.caesar-page-tables .dine-head {
+    gap: 18px;
+    margin-bottom: 22px;
+    padding: 20px 22px;
+    border: 1px solid var(--q-line);
+    border-inline-start: 4px solid var(--q-brand);
+    border-radius: 18px !important;
+    background: var(--q-surface);
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-tables .dine-head h1 {
+    font-size: clamp(24px, 2.2vw, 30px);
+    line-height: 1.4;
+  }
+
+  html body.caesar-page-tables .dine-stats {
+    gap: 14px;
+    margin-bottom: 22px;
+    border: 0;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-tables .dine-stat {
+    min-height: 112px;
+    padding: 18px;
+    border-radius: 16px !important;
+    background: var(--q-surface) !important;
+  }
+
+  html body.caesar-page-tables .dine-stat span {
+    font-size: 14px;
+    color: var(--q-muted) !important;
+  }
+
+  html body.caesar-page-tables .dine-stat b {
+    font-size: 32px;
+    color: var(--q-ink) !important;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-tables #tablesGrid {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+    gap: 18px;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-tables #tablesGrid > .table-card {
+    min-height: 270px;
+    padding: 20px;
+    border-top: 4px solid var(--q-line-strong) !important;
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+  }
+
+  html body.caesar-page-tables #tablesGrid > .table-card.busy {
+    border-top-color: var(--q-brand) !important;
+  }
+
+  html body.caesar-page-tables #tablesGrid > .table-card.ready {
+    border-top-color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-tables .table-number {
+    font-size: 24px;
+    line-height: 1.4;
+  }
+
+  html body.caesar-page-tables .table-meta {
+    margin-top: 7px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--q-muted) !important;
+  }
+
+  html body.caesar-page-tables .status-pill {
+    flex: 0 0 auto;
+    padding: 7px 10px;
+    border: 1px solid var(--q-line);
+    border-radius: 9px;
+    font-size: 13px;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-tables .status-busy {
+    background: var(--q-brand-soft) !important;
+    border-color: var(--q-brand) !important;
+  }
+
+  html body.caesar-page-tables .session-box {
+    min-height: 88px;
+    margin-top: 18px;
+    padding: 13px 14px;
+    background: var(--q-surface-muted) !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-tables .session-box b {
+    color: var(--q-ink) !important;
+    font-size: 15px;
+  }
+
+  html body.caesar-page-tables .session-box small {
+    color: var(--q-muted) !important;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  html body.caesar-page-tables .table-card-actions {
+    gap: 9px;
+    margin-top: 16px;
+  }
+
+  html body.caesar-page-tables .table-card-actions :is(button, a) {
+    min-height: 46px;
+    padding: 9px 10px;
+    font-size: 14px;
+    line-height: 1.6;
+    text-align: center;
+  }
+
+  html body.caesar-page-tables #tablesGrid > .empty-state {
+    padding: 60px 22px;
+    font-size: 17px;
+    line-height: 1.85;
+  }
+
+  /* Delivery and attendance: the same compact operations workspace. */
+  html body.caesar-page-delivery #drivers {
+    gap: 8px;
+    margin-top: 18px;
+  }
+
+  html body.caesar-page-delivery #drivers > span.rounded-full {
+    padding: 8px 12px;
+    border: 1px solid var(--q-line);
+    border-radius: 10px !important;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+    font-size: 14px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-delivery #orders {
+    gap: 16px;
+    align-items: start;
+  }
+
+  html body.caesar-page-delivery #orders > article {
+    padding: 20px;
+    border: 1px solid var(--q-line-strong) !important;
+    border-top: 4px solid var(--q-brand) !important;
+    border-radius: 16px !important;
+    background: var(--q-surface) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-delivery #orders > article > .flex {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--q-line);
+  }
+
+  html body.caesar-page-delivery #orders > article b {
+    font-size: 21px;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-delivery #orders > article :is(p, .text-xs) {
+    color: var(--q-muted) !important;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  html body.caesar-page-delivery #orders > article > button {
+    margin-top: 14px;
+    min-height: 48px;
+    font-size: 15px;
+  }
+
+  html body.caesar-page-attendance main > section:first-of-type {
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 14px !important;
+  }
+
+  /* Mobile hub retains feature visibility and native install prompting. */
+  html body.caesar-page-mobile > main {
+    max-width: 720px !important;
+  }
+
+  html body.caesar-page-mobile > .hero {
+    margin: 22px auto 0;
+    max-width: 720px;
+    padding: 26px;
+    border: 1px solid var(--q-line) !important;
+    border-inline-start: 5px solid var(--q-brand) !important;
+    border-radius: 20px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-mobile > .hero > div {
+    max-width: none;
+  }
+
+  html body.caesar-page-mobile .hero h1 {
+    font-size: 30px;
+    line-height: 1.5;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-mobile .hero p {
+    color: var(--q-muted) !important;
+    font-size: 14px;
+  }
+
+  html body.caesar-page-mobile > main > .grid {
+    gap: 14px !important;
+  }
+
+  html body.caesar-page-mobile #networkBox {
+    padding: 18px;
+    margin-bottom: 20px;
+    border: 1px solid var(--q-line) !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    font-size: 14px;
+    line-height: 1.9;
+    box-shadow: none !important;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-mobile #networkBox code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-mobile .card:not([hidden]):not(.hidden) {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    min-height: 104px;
+    padding: 20px;
+    border: 1px solid var(--q-line) !important;
+    border-radius: 17px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-page-mobile .card h2 {
+    font-size: 20px;
+    color: var(--q-ink) !important;
+    line-height: 1.5;
+  }
+
+  html body.caesar-page-mobile .icon {
+    flex: 0 0 52px;
+    width: 52px;
+    height: 52px;
+    border: 1px solid var(--q-line);
+    background: var(--q-brand-soft) !important;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-mobile main > a.bg-slate-900 {
+    min-height: 54px;
+    padding: 12px 16px;
+    background: var(--q-brand) !important;
+    border-color: var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+    font-size: 16px;
+    text-align: center;
+  }
+
+  html body.caesar-page-mobile #installApp {
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 1px solid var(--q-line-strong) !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    font-size: 15px;
+  }
+
+  /* Toasts remain live status messages; never force them to display. */
+  html body.caesar-ui:is(.caesar-page-orders_list, .caesar-page-tables,
+    .caesar-page-delivery, .caesar-page-attendance) #toast {
+    z-index: 1100;
+    max-width: min(480px, calc(100vw - 32px));
+    padding: 14px 18px;
+    border: 1px solid var(--q-line-strong);
+    border-radius: 13px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: var(--q-shadow) !important;
+    font-size: 15px;
+    line-height: 1.8;
+    overflow-wrap: anywhere;
+  }
+
+  @media (min-width: 1000px) {
+    html body.caesar-page-orders_list > .container {
+      display: grid;
+      grid-template-columns: 292px minmax(0, 1fr);
+      grid-template-rows: auto auto minmax(0, 1fr);
+      grid-template-areas: "head head" "filters orders" "maintenance orders";
+      gap: 20px;
+      align-items: start;
+    }
+
+    html body.caesar-page-orders_list > .container > .flex:first-child {
+      grid-area: head;
+      margin-bottom: 0;
+    }
+
+    html body.caesar-page-orders_list > .container > .bg-white:nth-of-type(2) {
+      grid-area: filters;
+      margin-bottom: 0;
+    }
+
+    html body.caesar-page-orders_list > .container > .bg-white:nth-of-type(3) {
+      grid-area: orders;
+    }
+
+    html body.caesar-page-orders_list #orderMaintenance {
+      grid-area: maintenance;
+      margin-bottom: 0;
+    }
+
+    html body.caesar-page-orders_list :is(#dateFrom, #dateTo) {
+      flex-basis: 100%;
+      width: 100%;
+    }
+  }
+
+  @media (min-width: 1240px) {
+    html body.caesar-page-orders_list #ordersList {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 1179px) {
+    html body.caesar-page-kitchen #kitchenGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    html body.caesar-page-shift main > section.grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-shift,
+      .caesar-page-delivery, .caesar-page-attendance) main > header {
+      align-items: stretch;
+      gap: 14px !important;
+    }
+
+    html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-shift,
+      .caesar-page-delivery, .caesar-page-attendance) main > header > .flex {
+      width: 100%;
+    }
+
+    html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-shift,
+      .caesar-page-delivery, .caesar-page-attendance) main > header h1 {
+      font-size: 24px !important;
+    }
+
+    html body.caesar-page-kitchen main > header > .flex > :is(button, a, label) {
+      flex: 1 1 145px;
+      justify-content: center;
+      min-height: 46px;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    html body.caesar-page-kitchen #lateThreshold {
+      min-height: 44px;
+    }
+
+    html body.caesar-page-kitchen #stationFilters {
+      flex-wrap: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: thin;
+    }
+
+    html body.caesar-page-kitchen #stationFilters button {
+      flex: 0 0 auto;
+      white-space: nowrap;
+    }
+
+    html body.caesar-page-kitchen #kitchenGrid,
+    html body.caesar-page-waiting_screen #readyGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px !important;
+    }
+
+    html body.caesar-page-kitchen #kitchenGrid > article {
+      padding: 18px;
+    }
+
+    html body.caesar-page-kitchen #kitchenGrid .space-y-2 .flex > span {
+      font-size: 20px;
+    }
+
+    html body.caesar-page-kitchen #readyAlert > .flex {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    html body.caesar-page-waiting_screen main > header {
+      flex-wrap: wrap;
+      align-items: start;
+      gap: 12px !important;
+    }
+
+    html body.caesar-page-waiting_screen main > header h1 {
+      font-size: 29px !important;
+    }
+
+    html body.caesar-page-waiting_screen #readyGrid > article {
+      min-height: 220px;
+      padding: 25px 18px;
+    }
+
+    html body.caesar-page-waiting_screen #readyGrid > article > .text-5xl {
+      font-size: 82px;
+    }
+
+    html body.caesar-page-orders_list > .container {
+      padding-inline: 12px;
+    }
+
+    html body.caesar-page-orders_list > .container > .bg-white {
+      padding: 18px;
+    }
+
+    html body.caesar-page-orders_list #ordersList > div {
+      padding: 16px;
+    }
+
+    html body.caesar-page-shift main > section.grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px !important;
+    }
+
+    html body.caesar-page-shift main > section.grid > article {
+      min-height: 114px;
+      padding: 16px 13px;
+    }
+
+    html body.caesar-page-shift main > section.grid > article > strong {
+      font-size: 23px;
+    }
+
+    html body.caesar-page-shift :is(#pendingDeliveryShift, #resetSection) {
+      padding: 18px;
+    }
+
+    html body.caesar-page-shift #pendingDeliveryShift > .flex {
+      align-items: start;
+    }
+
+    html body.caesar-page-shift main > section.bg-white > .grid,
+    html body.caesar-page-delivery main > section.bg-white > .grid,
+    html body.caesar-page-attendance main > section:first-of-type {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px !important;
+    }
+
+    html body.caesar-page-tables .dine-head {
+      padding: 18px;
+    }
+
+    html body.caesar-page-tables .dine-actions {
+      gap: 9px;
+    }
+
+    html body.caesar-page-tables .dine-stats {
+      gap: 10px;
+    }
+
+    html body.caesar-page-tables .dine-stat {
+      padding: 15px;
+    }
+
+    html body.caesar-page-tables #tablesGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    html body.caesar-page-mobile > .hero {
+      margin: 14px 14px 0;
+      padding: 22px 18px;
+    }
+
+    html body.caesar-page-mobile .card:not([hidden]):not(.hidden) {
+      gap: 14px;
+      padding: 18px;
+    }
+
+    html body.caesar-page-mobile .card h2 {
+      font-size: 19px;
+    }
+
+    html body.caesar-ui:is(.caesar-page-orders_list, .caesar-page-tables,
+      .caesar-page-delivery, .caesar-page-attendance) #toast {
+      bottom: 74px;
+    }
+  }
+
+  /* Explicit safeguard after all layout rules; do not reveal restricted,
+     feature-disabled or install-prompt controls. */
+  html body.caesar-ui:is(.caesar-page-kitchen, .caesar-page-waiting_screen,
+    .caesar-page-orders_list, .caesar-page-shift, .caesar-page-tables,
+    .caesar-page-mobile, .caesar-page-delivery, .caesar-page-attendance)
+    :is([hidden], .hidden) {
+    display: none !important;
+  }
+}
