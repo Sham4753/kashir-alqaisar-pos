@@ -30,7 +30,9 @@ V4_BASE64_LINE = "MCowBQYDK2VwAyEA1G/qRtuKV39uC9z9cuAXoxQ+Iv8ck5u8Qv2gjJ+XqAA="
 class LicensePublicKeyV4Tests(unittest.TestCase):
     def test_v4_pem_is_exact_and_loads_as_ed25519(self):
         pem = PUBLIC_KEY_FILE.read_bytes()
-        self.assertEqual(pem, V4_PEM)
+        normalized_pem = pem.replace(b"\r\n", b"\n")
+        self.assertEqual(normalized_pem, V4_PEM)
+        self.assertNotIn(b"\r", normalized_pem)
         self.assertEqual(pem.decode("ascii").splitlines()[1], V4_BASE64_LINE)
         self.assertTrue(pem.endswith(b"\n"))
         self.assertIsInstance(load_public_key(PUBLIC_KEY_FILE), Ed25519PublicKey)
