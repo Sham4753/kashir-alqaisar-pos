@@ -111,4 +111,12 @@ html body.caesar-ui.q-has-appbar .q-appbar .q-appbar-brand { color: var(--q-rail
 @media (prefers-reduced-motion: reduce) {
   html body.caesar-ui *, html body.caesar-ui *::before, html body.caesar-ui *::after { transition: none !important; animation-duration: .01ms !important; }
 }
+
+/* Navigation descendants must not inherit legacy orange-on-orange SVG or
+   low-contrast brand text after the shell becomes black. */
+html body.caesar-ui.q-has-appbar > nav.q-appbar a.q-appbar-link:not(.active):not(:hover) { color: var(--q-rail-muted) !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar a.q-appbar-link :is(span,svg,path,rect,circle,line,polyline,polygon) { color: inherit !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar .q-appbar-brand-mark { color: var(--q-on-brand) !important; background: var(--q-brand) !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar .q-appbar-brand-mark :is(svg,path,rect,circle,line,polyline,polygon) { color: var(--q-on-brand) !important; stroke: currentColor !important; }
 }
