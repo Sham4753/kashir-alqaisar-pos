@@ -80,7 +80,7 @@ html body.caesar-page-index :is(.pending-delivery-meta,.pending-delivery-elapsed
 html body.caesar-page-index .pending-delivery-total { font-size: 20px; }
 html body.caesar-page-index .pending-delivery-settle { min-height: 48px; font-size: 13px; }
 html body.caesar-page-index :is(.payment-overlay,.held-overlay,.lock-screen) { background: color-mix(in srgb,var(--q-rail-bg) 65%,transparent); }
-html body.caesar-page-index .payment-card { width: min(540px,calc(100vw - 28px)); gap: 12px; padding: 22px; border-radius: 22px !important; }
+html body.caesar-page-index .payment-card { scroll-padding-block: 16px 116px; width: min(540px,calc(100vw - 28px)); gap: 12px; padding: 22px; border-radius: 22px !important; }
 html body.caesar-page-index .payment-card h3 { font-size: 24px; }
 html body.caesar-page-index .payment-summary { padding: 15px; gap: 12px; }
 html body.caesar-page-index .payment-summary > div:not(.payment-adjustment-field) { font-size: 14px; }
