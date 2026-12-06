@@ -1,6 +1,7 @@
-@import url("./phase4-pos.css?v=20261206-phase4");
-@import url("./phase4-operations.css?v=20261206-phase4");
-@import url("./phase4-admin.css?v=20261206-phase4");
+@import url("./phase4-pos.css?v=20261206-phase4") screen;
+@import url("./phase4-operations.css?v=20261206-phase4") screen;
+@import url("./phase4-admin.css?v=20261206-phase4") screen;
+@media screen {
 /* Phase 4A: final offline presentation layer. Colors live in palette-v3.css. */
 html body.caesar-ui { margin: 0; font-size: 15px; line-height: 1.55; }
 html body.caesar-ui [hidden] { display: none !important; }
@@ -93,7 +94,8 @@ html body.caesar-ui .q-appbar a.q-appbar-link { font-size: 12px !important; }
   html body.caesar-ui .q-appbar { background: var(--q-rail-bg) !important; border: 0 !important; margin: 0 !important; border-radius: 0 !important; padding: 8px !important; }
   html body.caesar-ui .q-appbar a { color: var(--q-rail-text) !important; }
   html body.caesar-ui .q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
-  html body.caesar-page-index .sidebar { background: var(--q-rail-bg) !important; }
+  html body.caesar-page-index .sidebar { background: var(--q-rail-bg) !important; transform: translateX(105%); }
+  html body.caesar-page-index.nav-open .sidebar { transform: translateX(0); }
   html body.caesar-page-index .sidebar :is(.nav a,.nav-label,.nav-group-title,.brand-copy strong,.brand-copy small,.operator-copy strong,.operator-copy span,.sidebar-footnote) { color: var(--q-rail-text) !important; }
   html body.caesar-page-index .sidebar .nav-icon { color: var(--q-rail-accent) !important; background: transparent !important; }
   html body.caesar-page-index .sidebar .nav a:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
@@ -106,4 +108,5 @@ html body.caesar-ui .q-appbar a.q-appbar-link { font-size: 12px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   html body.caesar-ui *, html body.caesar-ui *::before, html body.caesar-ui *::after { transition: none !important; animation-duration: .01ms !important; }
+}
 }
