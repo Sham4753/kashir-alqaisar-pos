@@ -1,0 +1,72 @@
+name: Full regression (Linux and Windows)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Full tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      CAESAR_VAULT_DIR: ${{ github.workspace }}/.ci-regression-test-vault
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install native test dependencies (not bundled Windows DLLs)
+        run: python -m pip install Flask==3.1.3 waitress==3.0.2 Pillow==12.3.0 reportlab==4.4.3 cryptography==45.0.7 arabic-reshaper==3.0.0 python-bidi==0.6.7 pytest==9.2.0
+      - name: Full application unittest suite
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee application-unittest.log
+      - name: Full updater unittest suite
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tools/tests -v 2>&1 | tee updater-unittest.log
+      - name: All pytest tests (including standalone functions and subtests)
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -o 'pythonpath=. tests app' tests tools/tests -v --junitxml=regression-results.xml 2>&1 | tee pytest.log
+      - name: Frontend verification
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          node tests/verify_frontend.mjs 2>&1 | tee frontend.log
+          git diff --check
+      - name: Retain full test evidence only (no application data)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-${{ matrix.os }}
+          path: |
+            application-unittest.log
+            updater-unittest.log
+            pytest.log
+            frontend.log
+            regression-results.xml
+          if-no-files-found: error
+          retention-days: 14
