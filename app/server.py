@@ -12,7 +12,6 @@ APP_SOURCE_PATH = os.path.dirname(os.path.abspath(__file__))
 if APP_SOURCE_PATH not in sys.path:
     sys.path.insert(0, APP_SOURCE_PATH)
 from license_crypto import LICENSE_ALGORITHM, license_number_for as _license_number_for, normalize_machine_id as _normalize_license_machine_id, verify_license_signature
-from license_crypto import license_error, LICENSE_MACHINE_MISMATCH
 from flask import Flask, request, jsonify, send_from_directory, send_file, session, redirect, Response
 from io import BytesIO
 from permissions import (
@@ -25,6 +24,7 @@ from permissions import (
     is_daily_operational_write,
     page_allowed,
 )
+from license_crypto import license_error, LICENSE_MACHINE_MISMATCH
 
 try:
     from reportlab.lib.pagesizes import A4
