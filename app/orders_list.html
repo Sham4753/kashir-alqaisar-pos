@@ -12,6 +12,18 @@
   <link rel="stylesheet" href="theme.css?v=20261031-orange-v2">
   <script src="/icons.js?v=20261206-phase4"></script>
   <link rel="stylesheet" href="/phase4.css?v=20261206-phase4">
+    <style>
+        @media print {
+            @page { size: A4; margin: 12mm; }
+            body:not(.manager-invoice-print) { display: none !important; }
+            nav, .orders-page-header, .orders-filter-panel, #orderMaintenance,
+            .orders-print-controls, #loadMoreOrders, #toast, #ordersList button,
+            #dailySummaryPrintStatus { display: none !important; }
+            body, .container { background: white !important; max-width: none !important; padding: 0 !important; }
+            #ordersList { max-height: none !important; overflow: visible !important; }
+            #ordersList > div { break-inside: avoid; }
+        }
+    </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
 <nav class="q-appbar" aria-label="التنقل الرئيسي">
@@ -28,13 +40,13 @@
     <div class="container mx-auto px-4 py-6 max-w-lg">
 
         <!-- Header -->
-        <div class="flex items-center justify-between mb-6">
+        <div class="orders-page-header flex items-center justify-between mb-6">
             <h1 class="text-2xl font-bold text-gray-800"> قائمة الطلبات</h1>
             <a href="index.html" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 text-sm">↩ رجوع</a>
         </div>
 
         <!-- بحث وفلترة -->
-        <div class="bg-white rounded-xl shadow-md p-6 space-y-5 mb-6">
+        <div class="orders-filter-panel bg-white rounded-xl shadow-md p-6 space-y-5 mb-6">
             <h2 class="text-lg font-bold text-gray-700"> بحث وفلترة</h2>
             <input type="text" id="searchBox" oninput="renderOrders()" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder=" بحث برقم الطلب، المنتج، أو النوع...">
             <div class="flex gap-2">
@@ -58,11 +70,13 @@
 
         <!-- الطلبات -->
         <div class="bg-white rounded-xl shadow-md p-6 space-y-5">
-            <div class="flex justify-between items-center">
+            <div class="orders-print-controls flex flex-wrap gap-2 justify-between items-center">
                 <h2 class="text-lg font-bold text-gray-700"> الطلبات</h2>
-                <button onclick="printOrders()" class="bg-blue-500 text-white px-3 py-2 rounded-lg hover:bg-blue-600 text-sm"> طباعة</button>
+                <button id="invoiceListPrintButton" type="button" onclick="printOrders()" hidden disabled class="bg-blue-500 text-white px-3 py-2 rounded-lg hover:bg-blue-600 text-sm">طباعة قائمة الفواتير (A4)</button>
+                <button id="dailySummaryPrintButton" type="button" onclick="printDailySummary()" hidden disabled class="bg-orange-600 text-white px-4 py-3 rounded-lg hover:bg-orange-700 text-sm font-bold">طباعة ملخص اليوم (80mm)</button>
                 <button onclick="exportOrdersCSV()" class="bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 text-sm"> Excel</button>
             </div>
+            <p id="dailySummaryPrintStatus" role="status" aria-live="polite" class="text-sm text-gray-700"></p>
             <div id="ordersList" class="space-y-3 max-h-96 overflow-y-auto"></div>
             <div class="flex justify-center">
                 <button id="loadMoreOrders" onclick="loadOrders(false)" class="hidden bg-slate-100 text-slate-700 px-4 py-2 rounded-lg hover:bg-slate-200 text-sm font-bold">تحميل طلبات إضافية</button>
@@ -382,8 +396,71 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             }
         }
 
-        function printOrders() {
-            window.print();
+        function syncPrintPermissions() {
+            for (const id of ['invoiceListPrintButton', 'dailySummaryPrintButton']) {
+                const button = document.getElementById(id);
+                button.hidden = currentRole !== 'manager';
+                button.disabled = currentRole !== 'manager';
+            }
+        }
+
+        async function verifyPrintManager() {
+            if (currentRole !== 'manager') return false;
+            try {
+                const response = await fetch('/api/auth/me', { cache: 'no-store' });
+                const info = await response.json();
+                currentRole = response.ok ? info.role || '' : '';
+            } catch (_) {
+                currentRole = '';
+            }
+            syncPrintPermissions();
+            return currentRole === 'manager';
+        }
+
+        async function printOrders() {
+            if (!await verifyPrintManager()) return showToast('طباعة قائمة الفواتير متاحة للمدير فقط.');
+            if (!lastFilteredOrders.length) return showToast('لا توجد فواتير معروضة للطباعة.');
+            if (!confirm('ستُطبع قائمة الفواتير المعروضة والمحملة فقط على ورق A4، وليست ملخص اليوم الحراري. اختر طابعة A4 من نافذة الطباعة؛ لا تستخدم الطابعة الحرارية. هل تريد المتابعة؟')) return;
+            document.body.classList.add('manager-invoice-print');
+            try {
+                window.print();
+            } finally {
+                document.body.classList.remove('manager-invoice-print');
+            }
+        }
+
+        function selectedDailyReportDate() {
+            const from = document.getElementById('dateFrom').value;
+            const to = document.getElementById('dateTo').value;
+            if (from && to && from !== to) throw new Error('اختر يومًا واحدًا في حقلي التاريخ لطباعة ملخصه؛ لا يمكن طباعة فترة كتقرير يوم واحد.');
+            if (from || to) return from || to;
+            const now = new Date();
+            return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        }
+
+        async function printDailySummary() {
+            const button = document.getElementById('dailySummaryPrintButton');
+            if (button.disabled) return;
+            const status = document.getElementById('dailySummaryPrintStatus');
+            // Set before the first await so a double click cannot enqueue two jobs.
+            button.disabled = true;
+            try {
+                if (!await verifyPrintManager()) throw new Error('طباعة ملخص اليوم متاحة للمدير فقط.');
+                button.disabled = true;
+                const day = selectedDailyReportDate();
+                status.textContent = 'جارٍ إرسال ملخص ' + day + ' إلى طابعة 80mm…';
+                const response = await fetch('/api/printer/daily-report/print', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date: day })
+                });
+                const result = await response.json();
+                if (!response.ok || !result.ok) throw new Error(result.error || result.print?.message || 'تعذرت طباعة ملخص اليوم.');
+                status.textContent = 'تم إرسال ملخص ' + day + ' فقط إلى الطابعة، دون فواتير منفردة.';
+            } catch (error) {
+                status.textContent = error.message || 'تعذرت طباعة ملخص اليوم.';
+            } finally {
+                button.disabled = currentRole !== 'manager';
+            }
         }
 
         function downloadCSV(filename, rows) {
@@ -429,6 +506,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 currentRole = '';
             }
             document.getElementById('orderMaintenance').hidden = currentRole !== 'manager';
+            syncPrintPermissions();
             await loadOrders();
         }
         initializeOrdersPage();

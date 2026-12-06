@@ -1,0 +1,41 @@
+{
+  "feature": "pr-a",
+  "base": "d4f1c51d166883270f67ddaccac6488b1abaeb59",
+  "markup_added": {
+    "orders_list.html": [
+      [
+        "button",
+        [
+          [
+            "id",
+            "invoiceListPrintButton"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "dailySummaryPrintButton"
+          ]
+        ]
+      ],
+      [
+        "p",
+        [
+          [
+            "id",
+            "dailySummaryPrintStatus"
+          ]
+        ]
+      ]
+    ]
+  },
+  "api_added": {
+    "orders_list.html": {
+      "/api/auth/me": 1,
+      "/api/printer/daily-report/print": 1
+    }
+  }
+}
