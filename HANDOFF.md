@@ -13,7 +13,8 @@
 
 - التغيير على الفرع `hotfix-license-v4` المنشأ مباشرة من `main` عند `c9f1a6b3bbda5c1b947a707ba7ac72d081ed4503`، ومنفصل عن فروع المراحل. لا يُدمج إلى `main` قبل مراجعة المالك وموافقته الصريحة.
 - استُبدل `app/license_public_key.pem` بالمفتاح العام v4؛ SHA256 للملف هو `F9F567173188854755138528E019A7100C5C3EF0F560B589B9BD820DF9B0711F`. يضيف `tests/test_license_public_key_v4.py` فحوص PEM/Ed25519، قبول توقيع بمفتاح مؤقت ورفض توقيع مفتاح آخر، وقبول الترخيص الذي زوّده المالك؛ لا يتضمن الاختبار أي مفتاح خاص.
-- فحوص Linux: unittest **162 ناجحًا**، pytest **171 ناجحًا و296 subtests**، اختبارات `tools/tests` **9 ناجحة**، و`node tests/verify_frontend.mjs` و`git diff --check` ناجحان. بناء حزمة Windows لم يُنفذ محليًا لعدم توفر مخرجات OneFolder المبنية على Windows.
+- فحوص Linux: unittest **162 ناجحًا**، pytest **171 ناجحًا و296 subtests**، اختبارات `tools/tests` **9 ناجحة**، و`node tests/verify_frontend.mjs` و`git diff --check` ناجحان. Windows CI [على PR #28](https://github.com/Sham4753/kashir-alqaisar-pos/actions/runs/47607373354) نجح، بما فيه الاختبارات وفحص الواجهة وبناء الحزمة وفحوصها. عُدّل اختبار المفتاح بعد أن أظهر التشغيل الأول فرق CRLF/LF من Windows checkout؛ المقارنة تقبل النهايتين وتطابق محتوى PEM بعد التطبيع.
+- [PR #28](https://github.com/Sham4753/kashir-alqaisar-pos/pull/28) مفتوح للمراجعة إلى `main` ولم يُدمج. لم تُسلّم حزمة تحديث رسمية: Windows CI بنى حزمة اختبار بمفتاح مؤقت ثم حذفها، وهذه البيئة لا تحتوي مخرجات OneFolder الأصلية المطلوبة لبناء ZIP العميل.
 
 ## الحالة التشغيلية التي أبلغ عنها المالك
 
