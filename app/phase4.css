@@ -1,0 +1,122 @@
+@import url("./phase4-pos.css?v=20261206-phase4") screen;
+@import url("./phase4-operations.css?v=20261206-phase4") screen;
+@import url("./phase4-admin.css?v=20261206-phase4") screen;
+@media screen {
+/* Phase 4A: final offline presentation layer. Colors live in palette-v3.css. */
+html body.caesar-ui { margin: 0; font-size: 15px; line-height: 1.55; }
+html body.caesar-ui [hidden] { display: none !important; }
+html body.caesar-ui :is(main, .container, .page, section, article, .flex, .grid) { min-width: 0; }
+html body.caesar-ui :is(h1,h2,h3,h4) { line-height: 1.4; }
+html body.caesar-ui :is(button,a)[class*="bg-blue"],
+html body.caesar-ui :is(button,a)[class*="bg-indigo"],
+html body.caesar-ui :is(button,a)[class*="bg-sky"],
+html body.caesar-ui :is(button,a)[class*="bg-purple"],
+html body.caesar-ui :is(button,a)[class*="bg-violet"],
+html body.caesar-ui :is(button,a)[class*="bg-teal"],
+html body.caesar-ui :is(button,a)[class*="bg-green"],
+html body.caesar-ui :is(button,a)[class*="bg-emerald"],
+html body.caesar-ui :is(.q-button-primary,.primary,.dine-primary,.action-main,.payment-confirm,.add,.pending-delivery-settle,.open-cart-button) {
+  background: var(--q-brand) !important; border-color: var(--q-brand) !important; color: var(--q-on-brand) !important;
+}
+html body.caesar-ui :is(button,a)[class*="bg-red"],
+html body.caesar-ui :is(button,a)[class*="bg-rose"],
+html body.caesar-ui .q-button-danger { background: var(--q-danger) !important; color: var(--q-on-danger) !important; border-color: var(--q-danger) !important; }
+html body.caesar-ui :is(button,a)[class*="bg-amber"],
+html body.caesar-ui :is(button,a)[class*="bg-orange"] { background: var(--q-warning) !important; color: var(--q-on-warning) !important; border-color: var(--q-warning) !important; }
+html body.caesar-ui :is(.secondary,.q-button-secondary) { color: var(--q-ink) !important; background: var(--q-surface-muted) !important; border: 1px solid var(--q-line-strong) !important; }
+html body.caesar-ui :is(button,a)[class*="bg-gray"],
+html body.caesar-ui :is(button,a)[class*="bg-slate"] { background: var(--q-surface-muted) !important; color: var(--q-ink) !important; border-color: var(--q-line-strong) !important; }
+html body.caesar-ui :is(.q-line-icon,.pos-icon,button > svg,a > svg,.nav-icon svg,.rail-icon svg) {
+  width: 20px !important; height: 20px !important; flex: 0 0 20px;
+  display: inline-block; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round;
+}
+html body.caesar-ui button { min-height: 44px; line-height: 1.4; }
+html body.caesar-ui :is(input,select,textarea) { max-width: 100%; }
+html body.caesar-ui :is(input[type=checkbox],input[type=radio]) { min-height: 0 !important; width: 18px; height: 18px; accent-color: var(--q-brand); }
+html body.caesar-ui :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline: 3px solid var(--q-brand-strong) !important; outline-offset: 3px; }
+html body.caesar-ui .q-theme-toggle { width: 44px !important; height: 44px !important; border-radius: 14px !important; z-index: 88; color: var(--q-brand-strong) !important; }
+html body.caesar-ui:not(.caesar-page-index) { padding-bottom: 78px; }
+html body.caesar-ui.q-has-appbar .q-appbar-brand-mark { color: var(--q-on-brand) !important; background: var(--q-brand) !important; }
+html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link { font-size: 12px !important; }
+html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link span { color: inherit !important; }
+html body.caesar-ui.q-has-appbar .q-appbar .q-appbar-brand { color: var(--q-rail-text) !important; background: transparent !important; }
+
+/* Fixed, high-contrast black navigation on large screens, in either theme. */
+@media (min-width: 1081px) {
+  html body.caesar-ui.q-has-appbar { padding-inline-start: 88px; }
+  html body.caesar-ui.q-has-appbar .q-appbar {
+    position: fixed !important; z-index: 60; inset-block: 0; inset-inline-start: 0;
+    width: 88px; height: 100dvh; max-width: none; margin: 0 !important; padding: 14px 6px !important;
+    display: flex; flex-direction: column; align-items: center; gap: 16px;
+    overflow-y: auto; overflow-x: hidden; border: 0 !important; border-radius: 0 !important;
+    background: var(--q-rail-bg) !important; color: var(--q-rail-text) !important;
+  }
+  html body.caesar-ui.q-has-appbar .q-appbar-brand { margin: 0; flex-direction: column; gap: 6px; color: var(--q-rail-text) !important; font-size: 10px; }
+  html body.caesar-ui.q-has-appbar .q-appbar-brand > span:last-child { display: none; }
+  html body.caesar-ui.q-has-appbar .q-appbar-brand > svg { display: none; }
+  html body.caesar-ui.q-has-appbar .q-appbar-brand-mark { width: 44px; height: 44px; }
+  html body.caesar-ui.q-has-appbar .q-appbar-links { width: 100%; display: flex; flex-direction: column; overflow: visible; gap: 8px; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link {
+    display: flex; flex-direction: column; justify-content: center; gap: 5px;
+    width: 100%; min-height: 64px !important; padding: 7px 2px !important;
+    font-size: 10px !important; white-space: normal; text-align: center;
+    color: var(--q-rail-muted) !important; border: 0 !important; background: transparent !important;
+  }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link svg { width: 23px !important; height: 23px !important; margin: 0; }
+  html body.caesar-ui.q-has-appbar .q-appbar .q-appbar-status { margin-top: auto; padding: 6px 2px; background: transparent !important; color: var(--q-rail-muted) !important; font-size: 9px; white-space: normal; text-align: center; }
+  html body.caesar-page-index .app { padding-right: 88px; }
+  html body.caesar-page-index .sidebar {
+    inset-inline-start: 0; inset-inline-end: auto; width: 88px; padding: 12px 5px;
+    transform: none; pointer-events: auto; background: var(--q-rail-bg) !important; border: 0 !important; box-shadow: none;
+  }
+  html body.caesar-page-index .sidebar .brand { justify-content: center; padding: 0 0 12px; }
+  html body.caesar-page-index .sidebar :is(.brand-copy,.nav-label,.nav-group-title,.sidebar-bottom) { display: none; }
+  html body.caesar-page-index .sidebar .nav { gap: 6px; }
+  html body.caesar-page-index .sidebar .nav-group { gap: 5px; }
+  html body.caesar-page-index .sidebar .nav a { flex-direction: column; justify-content: center; gap: 3px; padding: 6px 2px; min-height: 60px; font-size: 9px; text-align: center; line-height: 1.4; color: var(--q-rail-muted) !important; }
+  html body.caesar-page-index .sidebar .nav a:is(.active,:hover) { background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; color: var(--q-rail-accent) !important; border-color: transparent !important; }
+  html body.caesar-page-index .sidebar .nav-icon { background: transparent !important; color: inherit !important; }
+  html body.caesar-page-index .sidebar .nav-scrim { display: none; }
+  html body.caesar-page-index .menu-toggle { display: none; }
+  html body.caesar-page-index .cashier-rail {
+    position: fixed; z-index: 60; top: 0; right: 0; bottom: 0; width: 88px; height: 100dvh;
+    margin: 0; padding: 18px 6px; display: flex; flex-direction: column; justify-content: flex-start;
+    gap: 10px; border: 0; border-radius: 0; background: var(--q-rail-bg) !important; overflow-y: auto;
+  }
+  html body.caesar-page-index .cashier-rail :is(a,button) { flex: 0 0 auto; flex-direction: column; gap: 7px; min-width: 0; min-height: 72px; padding: 7px 3px; color: var(--q-rail-muted) !important; font-size: 11px; background: transparent; }
+  html body.caesar-page-index .cashier-rail a:is(:hover,[aria-current=page]) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
+  html body.caesar-page-index .cashier-rail .rail-lock { margin-top: auto; color: var(--q-rail-accent) !important; }
+  html body.caesar-page-index .cashier-rail .rail-icon { width: 26px; height: 26px; }
+  html body.caesar-page-index .cashier-rail svg { width: 25px !important; height: 25px !important; }
+  html body.caesar-page-index .cashier-rail .rail-count { inset-block-start: 2px; inset-inline-start: 8px; }
+  html body.caesar-page-index.nav-open .nav-scrim { display: none !important; }
+}
+@media (max-width: 1080px) {
+  html body.caesar-ui.q-has-appbar .q-appbar { background: var(--q-rail-bg) !important; border: 0 !important; margin: 0 !important; border-radius: 0 !important; padding: 8px !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar a { color: var(--q-rail-text) !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
+  html body.caesar-page-index .sidebar { background: var(--q-rail-bg) !important; transform: translateX(105%); }
+  html body.caesar-page-index.nav-open .sidebar { transform: translateX(0); }
+  html body.caesar-page-index .sidebar :is(.nav a,.nav-label,.nav-group-title,.brand-copy strong,.brand-copy small,.operator-copy strong,.operator-copy span,.sidebar-footnote) { color: var(--q-rail-text) !important; }
+  html body.caesar-page-index .sidebar .nav-icon { color: var(--q-rail-accent) !important; background: transparent !important; }
+  html body.caesar-page-index .sidebar .nav a:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
+}
+@media (max-width: 600px) {
+  html body.caesar-ui:not(.caesar-page-index) > :is(main,.container,.page) { max-width: 100%; padding-inline: 12px !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar-links { flex: 1; min-width: 0; overflow-x: auto; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link { flex: 0 0 auto; min-width: 44px; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link > svg { margin: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html body.caesar-ui *, html body.caesar-ui *::before, html body.caesar-ui *::after { transition: none !important; animation-duration: .01ms !important; }
+}
+
+/* Navigation descendants must not inherit legacy orange-on-orange SVG or
+   low-contrast brand text after the shell becomes black. */
+html body.caesar-ui.q-has-appbar > nav.q-appbar a.q-appbar-link:not(.active):not(:hover) { color: var(--q-rail-muted) !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar a.q-appbar-link :is(span,svg,path,rect,circle,line,polyline,polygon) { color: inherit !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar .q-appbar-brand-mark { color: var(--q-on-brand) !important; background: var(--q-brand) !important; }
+html body.caesar-ui.q-has-appbar > nav.q-appbar .q-appbar-brand-mark :is(svg,path,rect,circle,line,polyline,polygon) { color: var(--q-on-brand) !important; stroke: currentColor !important; }
+}

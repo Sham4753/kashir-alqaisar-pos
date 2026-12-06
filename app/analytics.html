@@ -17,11 +17,13 @@
             .report-action-button { flex: 1 1 46%; min-height: 54px; }
         }
     </style>
-    <script defer src="design-system.js"></script>
+    <script defer src="design-system.js?v=20261206-phase4"></script>
     <script defer src="currency-manager.js"></script>
   <link rel="stylesheet" href="design-system.css?v=20261031-orange-v2">
   <link rel="stylesheet" href="palette-v3.css?v=20261031-orange-v2">
   <link rel="stylesheet" href="theme.css?v=20261031-orange-v2">
+  <script src="/icons.js?v=20261206-phase4"></script>
+  <link rel="stylesheet" href="/phase4.css?v=20261206-phase4">
 </head>
 <body class="bg-gray-100 min-h-screen">
 <nav class="q-appbar" aria-label="التنقل الرئيسي">
@@ -43,6 +45,7 @@
             <div class="flex gap-2">
                 <button onclick="prepareDailyReport()" class="report-action-button bg-indigo-600 text-white px-3 py-2 rounded-lg hover:bg-indigo-700 text-sm"> تقرير اليوم</button>
                 <button id="printDailyItems80" onclick="printDailyItems80Report()" class="report-action-button bg-slate-800 text-white px-3 py-2 rounded-lg hover:bg-slate-900 text-sm"> طباعة تقرير آخر النهار (80mm)</button>
+                <button id="printClosingCount80" onclick="printClosingCount80Report()" class="report-action-button bg-amber-700 text-white px-3 py-2 rounded-lg hover:bg-amber-800 text-sm">طباعة الجرد</button>
                 <button id="exportExcelTop" onclick="exportSelectedExcel()" class="report-action-button bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 text-sm">⬇ Excel حسب التاريخ</button>
                 <button id="exportPdfTop" onclick="exportSelectedPdf()" class="report-action-button bg-slate-700 text-white px-3 py-2 rounded-lg hover:bg-slate-800 text-sm">⬇ PDF حسب التاريخ</button>
                 <a href="index.html" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 text-sm">↩ رجوع</a>
@@ -102,6 +105,11 @@
             <div id="dailyItemsTotals" class="mt-3 space-y-1 text-left font-bold text-slate-800"></div>
         </section>
 
+        <section id="closingCountPreview" class="hidden bg-white rounded-xl shadow-md p-5 mb-6" aria-live="polite">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3"><h2 class="text-lg font-bold text-gray-800">معاينة جرد آخر النهار</h2><span id="closingCountDate" class="text-sm text-gray-500"></span></div>
+            <div id="closingCountRows" class="space-y-1"></div>
+        </section>
+
         <!-- النتائج -->
         <div id="results" class="hidden bg-white rounded-xl shadow-md p-6 space-y-5 mb-6">
             <div id="printHeader" class="hidden print:block mb-4 text-center border-b border-gray-300 pb-3">
@@ -136,7 +144,17 @@
                     <div class="text-sm text-sky-600"> بطاقة</div>
                     <div class="text-xl font-bold text-sky-800" id="totalCard">-</div>
                 </div>
+                <div class="bg-violet-50 p-3 rounded-lg border border-violet-200">
+                    <div class="text-sm text-violet-600"> شام كاش</div>
+                    <div class="text-xl font-bold text-violet-800" id="totalShamCash">-</div>
+                </div>
             </div>
+
+            <section id="pendingDeliveryReport" class="hidden rounded-xl border border-amber-200 bg-amber-50 p-4" aria-live="polite">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold text-amber-950">طلبات التوصيل المعلّقة حاليًا</h3><span id="pendingDeliveryReportCount" class="rounded-full bg-amber-200 px-3 py-1 text-sm font-bold text-amber-950">0</span></div>
+                <p class="mb-3 text-sm text-amber-900">هذه الطلبات غير مدفوعة ومستبعدة من مبيعات الفترة والصندوق حتى تسويتها.</p>
+                <div class="overflow-x-auto rounded-lg border border-amber-200 bg-white"><table class="w-full text-right text-sm"><thead class="bg-amber-100"><tr><th class="p-2">الطلب</th><th class="p-2">الزبون</th><th class="p-2">السائق</th><th class="p-2">الأصناف</th><th class="p-2">المبلغ</th></tr></thead><tbody id="pendingDeliveryReportBody"></tbody></table></div>
+            </section>
 
             <!-- مؤشرات مالية مرتبطة بالمخزون والمشتريات -->
             <div class="border-t border-gray-200 pt-4">
@@ -167,7 +185,7 @@
                 </div>
                 <div class="overflow-x-auto border rounded-lg">
                     <table class="w-full text-sm text-right">
-                        <thead class="bg-slate-100"><tr><th class="p-2">الكاشير قيصر</th><th class="p-2">الفواتير</th><th class="p-2">المبيعات</th><th class="p-2">نقد</th><th class="p-2">بطاقة</th><th class="p-2">الخصومات</th><th class="p-2">متوسط الفاتورة</th></tr></thead>
+                        <thead class="bg-slate-100"><tr><th class="p-2">الكاشير قيصر</th><th class="p-2">الفواتير</th><th class="p-2">المبيعات</th><th class="p-2">نقد</th><th class="p-2">بطاقة</th><th class="p-2">شام كاش</th><th class="p-2">الخصومات</th><th class="p-2">متوسط الفاتورة</th></tr></thead>
                         <tbody id="cashierSalesBody"></tbody>
                     </table>
                 </div>
@@ -203,7 +221,7 @@
             <div class="w-full max-w-3xl max-h-[88vh] overflow-y-auto rounded-2xl bg-white shadow-2xl p-5">
                 <div class="flex items-start justify-between gap-4 border-b border-slate-200 pb-4"><div><h2 id="excelPreviewTitle" class="text-lg font-black text-slate-800">معاينة نتائج Excel</h2><p id="excelPreviewMeta" class="mt-1 text-xs text-slate-500">جارِ تحضير المعاينة…</p></div><button onclick="closeExcelPreview()" class="rounded-lg px-3 py-2 text-slate-500 hover:bg-slate-100" aria-label="إغلاق">حذف</button></div>
                 <div id="excelPreviewBody" class="py-4"><p class="text-center text-slate-500">جارِ تحميل البيانات…</p></div>
-                        <div class="border-t border-slate-200 pt-4"><div class="mb-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]"><input id="printLogPrinterFilter" type="search" class="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-700 focus:ring-2 focus:ring-slate-200" placeholder="ابحث باسم الطابعة في سجل الطباعة"><select id="printLogDocumentType" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">كل المستندات</option><option value="receipt">إيصال العميل</option><option value="kitchen">تذكرة المطبخ</option><option value="daily_report">تقرير الأصناف اليومي</option></select><select id="printLogPrinterSort" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="timestamp_desc">الأحدث أولاً</option><option value="printer_asc">الطابعة: أ إلى ي</option><option value="printer_desc">الطابعة: ي إلى أ</option></select></div><div class="flex flex-wrap gap-2"><button onclick="exportExcel()" class="flex-1 rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700"> تصدير هذه النتائج إلى Excel</button><button id="exportPrintLog" onclick="exportPrintLog()" class="rounded-xl bg-slate-800 px-4 py-3 font-bold text-white hover:bg-slate-900"> تصدير سجل الطباعة</button><button onclick="closeExcelPreview()" class="rounded-xl bg-slate-100 px-4 py-3 font-bold text-slate-700 hover:bg-slate-200">رجوع</button></div></div>
+                        <div class="border-t border-slate-200 pt-4"><div class="mb-3 grid gap-2 sm:grid-cols-[1fr_auto_auto]"><input id="printLogPrinterFilter" type="search" class="rounded-xl border border-slate-300 px-3 py-2 text-sm outline-none focus:border-slate-700 focus:ring-2 focus:ring-slate-200" placeholder="ابحث باسم الطابعة في سجل الطباعة"><select id="printLogDocumentType" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="">كل المستندات</option><option value="receipt">إيصال العميل</option><option value="kitchen">تذكرة المطبخ</option><option value="daily_report">تقرير الأصناف اليومي</option><option value="closing_count">جرد آخر النهار</option></select><select id="printLogPrinterSort" class="rounded-xl border border-slate-300 px-3 py-2 text-sm"><option value="timestamp_desc">الأحدث أولاً</option><option value="printer_asc">الطابعة: أ إلى ي</option><option value="printer_desc">الطابعة: ي إلى أ</option></select></div><div class="flex flex-wrap gap-2"><button onclick="exportExcel()" class="flex-1 rounded-xl bg-emerald-600 px-4 py-3 font-bold text-white hover:bg-emerald-700"> تصدير هذه النتائج إلى Excel</button><button id="exportPrintLog" onclick="exportPrintLog()" class="rounded-xl bg-slate-800 px-4 py-3 font-bold text-white hover:bg-slate-900"> تصدير سجل الطباعة</button><button onclick="closeExcelPreview()" class="rounded-xl bg-slate-100 px-4 py-3 font-bold text-slate-700 hover:bg-slate-200">رجوع</button></div></div>
             </div>
         </div>
     </div>
@@ -331,7 +349,7 @@
                 const summary = data.summary || {};
                 document.getElementById('cashbookPeriodSummary').textContent = 'الصندوق: ' + formatPrice(summary.cash_balance || 0) + ' · البطاقات: ' + formatPrice(summary.card_balance || 0);
             } catch (error) {
-                body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-red-500">تعذر تحميل تقرير الكاشير قيصرات</td></tr>';
+                body.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-red-500">تعذر تحميل تقرير الكاشير قيصرات</td></tr>';
                 document.getElementById('cashbookPeriodSummary').textContent = '';
             }
         }
@@ -339,10 +357,10 @@
         function renderCashierSales(rows) {
             const body = document.getElementById('cashierSalesBody');
             if (!rows.length) {
-                body.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-gray-400">لا توجد فواتير ضمن الفترة المحددة</td></tr>';
+                body.innerHTML = '<tr><td colspan="8" class="p-4 text-center text-gray-400">لا توجد فواتير ضمن الفترة المحددة</td></tr>';
                 return;
             }
-            body.innerHTML = rows.map(row => `<tr class="border-t hover:bg-gray-50"><td class="p-2 font-bold">${escapeHtml(row.cashier)}</td><td class="p-2">${row.orders}</td><td class="p-2 font-bold">${formatPrice(row.sales)}</td><td class="p-2 text-emerald-700">${formatPrice(row.cash)}</td><td class="p-2 text-sky-700">${formatPrice(row.card)}</td><td class="p-2 text-orange-700">${formatPrice(row.discounts)}</td><td class="p-2">${formatPrice(row.average_order)}</td></tr>`).join('');
+            body.innerHTML = rows.map(row => `<tr class="border-t hover:bg-gray-50"><td class="p-2 font-bold">${escapeHtml(row.cashier)}</td><td class="p-2">${row.orders}</td><td class="p-2 font-bold">${formatPrice(row.sales)}</td><td class="p-2 text-emerald-700">${formatPrice(row.cash)}</td><td class="p-2 text-sky-700">${formatPrice(row.card)}</td><td class="p-2 text-violet-700">${formatPrice(row.sham_cash)}</td><td class="p-2 text-orange-700">${formatPrice(row.discounts)}</td><td class="p-2">${formatPrice(row.average_order)}</td></tr>`).join('');
         }
 
         let lastReportData = null;
@@ -358,12 +376,14 @@
         function showResults(data) {
             lastReportData = data;
             document.getElementById('results').classList.remove('hidden');
+            renderPendingDeliveryReport(data.pending_delivery_orders || []);
             document.getElementById('totalSales').textContent = formatPrice(data.total_sales||0);
             document.getElementById('totalExpenses').textContent = formatPrice(data.total_expenses||0);
             document.getElementById('netProfit').textContent = formatPrice(data.net_profit||0);
             document.getElementById('totalDebts').textContent = formatPrice(data.total_debts||0);
             document.getElementById('totalCash').textContent = formatPrice(data.total_cash||0);
             document.getElementById('totalCard').textContent = formatPrice(data.total_card||0);
+            document.getElementById('totalShamCash').textContent = formatPrice(data.total_sham_cash||0);
             document.getElementById('totalOrders').textContent = data.total_orders || 0;
             document.getElementById('costOfGoodsSold').textContent = formatPrice(data.cost_of_goods_sold || 0);
             document.getElementById('grossProfit').textContent = formatPrice(data.gross_profit || 0);
@@ -415,6 +435,23 @@
                     </div>`;
                 }).join('');
             }
+        }
+
+        function renderPendingDeliveryReport(rows) {
+            const section = document.getElementById('pendingDeliveryReport');
+            const body = document.getElementById('pendingDeliveryReportBody');
+            const list = Array.isArray(rows) ? rows : [];
+            document.getElementById('pendingDeliveryReportCount').textContent = String(list.length);
+            section.classList.remove('hidden');
+            if (!list.length) {
+                body.innerHTML = '<tr><td colspan="5" class="p-4 text-center text-gray-500">لا توجد طلبات توصيل معلّقة حالياً</td></tr>';
+                return;
+            }
+            body.innerHTML = list.map(order => {
+                const items = (order.items || []).map(item => `${escapeHtml(item.name || 'صنف')} × ${Number(item.quantity || item.qty || 1)}`).join('، ');
+                const customer = `${escapeHtml(order.customer || '—')}${order.customer_phone ? ' · ' + escapeHtml(order.customer_phone) : ''}`;
+                return `<tr class="border-t"><td class="p-2 font-bold">${escapeHtml(order.display_no || order.id)}</td><td class="p-2">${customer}</td><td class="p-2">${escapeHtml(order.driver_name || 'لم يعيّن بعد')}</td><td class="p-2">${items || '—'}</td><td class="p-2 font-bold">${formatPrice(order.total || 0)}</td></tr>`;
+            }).join('');
         }
 
         function escapeHtml(value) {
@@ -531,6 +568,54 @@
             }
         }
 
+        async function printClosingCount80Report() {
+            const button = document.getElementById('printClosingCount80');
+            const day = todayIso();
+            button.disabled = true;
+            const originalText = button.textContent;
+            button.textContent = 'جارِ تجهيز الجرد…';
+            try {
+                const response = await fetch('/api/printer/closing-count/print', {
+                    method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ date: day })
+                });
+                const result = await response.json();
+                if (result.report) renderClosingCountPreview(result.report);
+                if (!response.ok || !result.ok) throw new Error(result.error || result.print?.message || 'تعذر طباعة الجرد');
+                showToast('تم إرسال جرد آخر النهار إلى طابعة 80mm');
+            } catch (error) {
+                showToast(' ' + (error.message || 'تعذر طباعة الجرد'));
+            } finally {
+                button.disabled = false;
+                button.textContent = originalText;
+            }
+        }
+
+        function renderClosingCountPreview(report) {
+            const syp = value => Number(value || 0).toLocaleString('ar-SY', { maximumFractionDigits: 2 }) + ' ل.س';
+            document.getElementById('closingCountDate').textContent = 'التاريخ: ' + (report.date || '');
+            const lines = [];
+            (report.sections || []).forEach(row => lines.push([row.name, row.amount, false]));
+            if (Number(report.section_adjustment || 0)) lines.push(['خصم/تسوية', report.section_adjustment, false]);
+            lines.push(['إجمالي المبيع', report.total_sales, true]);
+            [['نقد', 'cash'], ['بطاقة', 'card'], ['شام كاش', 'sham_cash']].forEach(([label, key]) => {
+                const amount = Number(report.channels?.[key] || 0);
+                if (amount) lines.push([label, amount, false]);
+            });
+            lines.push(['المشتريات', report.expenses?.purchases_total, false]);
+            lines.push(['الرواتب', report.expenses?.payroll_total, false]);
+            lines.push(['مصاريف أخرى', report.expenses?.other_expenses_total, false]);
+            if (Number(report.supplier_due || 0)) lines.push(['دين علينا (حتى الآن)', report.supplier_due, false]);
+            if (Number(report.customer_debt || 0)) lines.push(['ديون لنا (حتى الآن)', report.customer_debt, false]);
+            lines.push(['الصافي', report.net_total, true]);
+            if (report.opening_cash != null && Number(report.opening_cash)) lines.push(['الرصيد الافتتاحي', report.opening_cash, false]);
+            lines.push(['في الصندوق (نقد)', report.expected_cash, true]);
+            document.getElementById('closingCountRows').innerHTML = lines.map(([label, amount, strong]) =>
+                `<div class="flex items-center justify-between gap-3 border-b border-dashed border-slate-200 py-1 ${strong ? 'font-black text-slate-900' : 'text-slate-700'}"><span>${escapeHtml(label)}</span><span dir="ltr" class="text-left tabular-nums">${syp(amount)}</span></div>`
+            ).join('');
+            document.getElementById('closingCountPreview').classList.remove('hidden');
+        }
+
         async function ensureSelectedReport() {
             const params = reportParams().toString();
             if (!lastReportData || lastReportParams !== params) await loadReport();
@@ -608,6 +693,7 @@
                 ['الديون المتبقية', d.total_debts || 0],
                 ['كاش بالدرج', d.total_cash || 0],
                 ['بطاقة', d.total_card || 0],
+                ['شام كاش', d.total_sham_cash || 0],
                 ['عدد الطلبات', d.total_orders || 0],
                 [],
                 ['المنتج', 'الكمية المباعة', 'الإجمالي']
@@ -641,7 +727,7 @@
                 const from = document.getElementById('dateFrom').value || 'بداية السجل';
                 const to = document.getElementById('dateTo').value || 'اليوم';
                 document.getElementById('excelPreviewMeta').textContent = `الكاشير قيصر: ${cashier} · من ${from} إلى ${to} · ${summary.orders || 0} فاتورة`;
-                const rows = (data.cashier_summary || []).slice(0, 6).map(row => `<tr class="border-t"><td class="p-2 font-bold">${escapeHtml(row.cashier)}</td><td class="p-2">${row.orders}</td><td class="p-2 font-bold">${formatPrice(row.sales)}</td><td class="p-2">${formatPrice(row.cash)}</td><td class="p-2">${formatPrice(row.card)}</td></tr>`).join('') || '<tr><td colspan="5" class="p-4 text-center text-slate-500">لا توجد مبيعات ضمن المرشحات المحددة</td></tr>';
+                const rows = (data.cashier_summary || []).slice(0, 6).map(row => `<tr class="border-t"><td class="p-2 font-bold">${escapeHtml(row.cashier)}</td><td class="p-2">${row.orders}</td><td class="p-2 font-bold">${formatPrice(row.sales)}</td><td class="p-2">${formatPrice(row.cash)}</td><td class="p-2">${formatPrice(row.card)}</td><td class="p-2">${formatPrice(row.sham_cash)}</td></tr>`).join('') || '<tr><td colspan="6" class="p-4 text-center text-slate-500">لا توجد مبيعات ضمن المرشحات المحددة</td></tr>';
                 const productTotals = {};
                 (data.orders || []).forEach(order => (order.items || []).forEach(item => {
                     const key = item.name || 'صنف غير مسمى';
@@ -654,7 +740,7 @@
                 const topItemsHtml = topItems.length ? topItems.map((item, index) => `<li class="flex items-center justify-between gap-3 rounded-lg bg-slate-50 px-3 py-2 text-xs"><span><b class="ml-1 text-emerald-700">${index + 1}.</b>${escapeHtml(item.name)}</span><span>${item.quantity} قطعة · <b>${formatPrice(item.total)}</b></span></li>`).join('') : '<li class="text-xs text-slate-500">لا توجد أصناف ضمن هذه النتائج.</li>';
                 previewOrders = data.orders || [];
                 previewPaymentFilter = 'all'; previewAmountSort = 'desc'; previewDocumentFilter = 'all'; previewPrintStatusFilter = 'all';
-                body.innerHTML = `<div class="grid grid-cols-2 gap-3 md:grid-cols-4"><div class="rounded-xl bg-emerald-50 p-3"><div class="text-xs text-emerald-700">إجمالي الإيرادات</div><div class="mt-1 font-black text-emerald-800">${formatPrice(summary.sales || 0)}</div></div><div class="rounded-xl bg-sky-50 p-3"><div class="text-xs text-sky-700">الفواتير</div><div class="mt-1 font-black text-sky-800">${summary.orders || 0}</div></div><div class="rounded-xl bg-amber-50 p-3"><div class="text-xs text-amber-700">نقد داخل</div><div class="mt-1 font-black text-amber-800">${formatPrice(summary.cash_in || 0)}</div></div><div class="rounded-xl bg-violet-50 p-3"><div class="text-xs text-violet-700">بطاقات</div><div class="mt-1 font-black text-violet-800">${formatPrice(summary.card_in || 0)}</div></div></div><div class="mt-5 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4"><div class="flex items-center justify-between gap-3"><h3 class="font-black text-emerald-900"> أكثر العناصر مبيعًا</h3><span class="text-xs text-emerald-700">ضمن النتائج المحددة</span></div><ol class="mt-3 grid gap-2 md:grid-cols-3">${topItemsHtml}</ol></div><h3 class="mt-5 font-black text-slate-800">أداء الكاشير قيصر ضمن التصدير</h3><div class="mt-2 overflow-x-auto rounded-xl border"><table class="w-full text-right text-sm"><thead class="bg-slate-100"><tr><th class="p-2">الكاشير قيصر</th><th class="p-2">الفواتير</th><th class="p-2">المبيعات</th><th class="p-2">نقد</th><th class="p-2">بطاقة</th></tr></thead><tbody>${rows}</tbody></table></div><div class="mt-5 flex flex-wrap items-center justify-between gap-3"><h3 class="font-black text-slate-800">ابحث داخل الفواتير</h3><span id="excelPreviewSearchCount" class="text-xs text-slate-500"></span></div><div class="relative mt-2"><input id="excelPreviewSearch" oninput="filterPreviewInvoices(this.value)" type="search" class="w-full rounded-xl border border-slate-300 py-3 pr-10 pl-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="رقم الطلب، الكاشير قيصر، الصنف، الدفع أو المبلغ"><span class="absolute right-3 top-3 text-slate-400">⌕</span></div><div class="mt-3 flex flex-wrap gap-2"><span class="self-center text-xs font-bold text-slate-600">الدفع:</span><button type="button" data-preview-payment="all" onclick="setPreviewPaymentFilter('all')" class="rounded-lg border px-3 py-2 text-xs font-bold">الكل</button><button type="button" data-preview-payment="cash" onclick="setPreviewPaymentFilter('cash')" class="rounded-lg border px-3 py-2 text-xs font-bold">نقدي فقط</button><button type="button" data-preview-payment="card" onclick="setPreviewPaymentFilter('card')" class="rounded-lg border px-3 py-2 text-xs font-bold">بطاقة فقط</button><button type="button" data-preview-payment="mixed" onclick="setPreviewPaymentFilter('mixed')" class="rounded-lg border px-3 py-2 text-xs font-bold">مختلط فقط</button><span class="mx-1 hidden h-7 border-r border-slate-200 sm:block"></span><span class="self-center text-xs font-bold text-slate-600">المبلغ:</span><button type="button" id="previewSortAsc" onclick="setPreviewAmountSort('asc')" class="rounded-lg border px-3 py-2 text-xs font-bold">الأقل أولًا ↑</button><button type="button" id="previewSortDesc" onclick="setPreviewAmountSort('desc')" class="rounded-lg border px-3 py-2 text-xs font-bold">الأعلى أولًا ↓</button></div><ul id="excelPreviewInvoices" class="mt-2 rounded-xl border border-slate-200 px-3"></ul>`;
+                body.innerHTML = `<div class="grid grid-cols-2 gap-3 md:grid-cols-5"><div class="rounded-xl bg-emerald-50 p-3"><div class="text-xs text-emerald-700">إجمالي الإيرادات</div><div class="mt-1 font-black text-emerald-800">${formatPrice(summary.sales || 0)}</div></div><div class="rounded-xl bg-sky-50 p-3"><div class="text-xs text-sky-700">الفواتير</div><div class="mt-1 font-black text-sky-800">${summary.orders || 0}</div></div><div class="rounded-xl bg-amber-50 p-3"><div class="text-xs text-amber-700">نقد داخل</div><div class="mt-1 font-black text-amber-800">${formatPrice(summary.cash_in || 0)}</div></div><div class="rounded-xl bg-violet-50 p-3"><div class="text-xs text-violet-700">بطاقات</div><div class="mt-1 font-black text-violet-800">${formatPrice(summary.card_in || 0)}</div></div><div class="rounded-xl bg-fuchsia-50 p-3"><div class="text-xs text-fuchsia-700">شام كاش</div><div class="mt-1 font-black text-fuchsia-800">${formatPrice(summary.sham_cash_sales || 0)}</div></div></div><div class="mt-5 rounded-xl border border-emerald-100 bg-emerald-50/60 p-4"><div class="flex items-center justify-between gap-3"><h3 class="font-black text-emerald-900"> أكثر العناصر مبيعًا</h3><span class="text-xs text-emerald-700">ضمن النتائج المحددة</span></div><ol class="mt-3 grid gap-2 md:grid-cols-3">${topItemsHtml}</ol></div><h3 class="mt-5 font-black text-slate-800">أداء الكاشير قيصر ضمن التصدير</h3><div class="mt-2 overflow-x-auto rounded-xl border"><table class="w-full text-right text-sm"><thead class="bg-slate-100"><tr><th class="p-2">الكاشير قيصر</th><th class="p-2">الفواتير</th><th class="p-2">المبيعات</th><th class="p-2">نقد</th><th class="p-2">بطاقة</th><th class="p-2">شام كاش</th></tr></thead><tbody>${rows}</tbody></table></div><div class="mt-5 flex flex-wrap items-center justify-between gap-3"><h3 class="font-black text-slate-800">ابحث داخل الفواتير</h3><span id="excelPreviewSearchCount" class="text-xs text-slate-500"></span></div><div class="relative mt-2"><input id="excelPreviewSearch" oninput="filterPreviewInvoices(this.value)" type="search" class="w-full rounded-xl border border-slate-300 py-3 pr-10 pl-3 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100" placeholder="رقم الطلب، الكاشير قيصر، الصنف، الدفع أو المبلغ"><span class="absolute right-3 top-3 text-slate-400">⌕</span></div><div class="mt-3 flex flex-wrap gap-2"><span class="self-center text-xs font-bold text-slate-600">الدفع:</span><button type="button" data-preview-payment="all" onclick="setPreviewPaymentFilter('all')" class="rounded-lg border px-3 py-2 text-xs font-bold">الكل</button><button type="button" data-preview-payment="cash" onclick="setPreviewPaymentFilter('cash')" class="rounded-lg border px-3 py-2 text-xs font-bold">نقدي فقط</button><button type="button" data-preview-payment="card" onclick="setPreviewPaymentFilter('card')" class="rounded-lg border px-3 py-2 text-xs font-bold">بطاقة فقط</button><button type="button" data-preview-payment="mixed" onclick="setPreviewPaymentFilter('mixed')" class="rounded-lg border px-3 py-2 text-xs font-bold">مختلط فقط</button><button type="button" data-preview-payment="sham_cash" onclick="setPreviewPaymentFilter('sham_cash')" class="rounded-lg border px-3 py-2 text-xs font-bold">شام كاش فقط</button><span class="mx-1 hidden h-7 border-r border-slate-200 sm:block"></span><span class="self-center text-xs font-bold text-slate-600">المبلغ:</span><button type="button" id="previewSortAsc" onclick="setPreviewAmountSort('asc')" class="rounded-lg border px-3 py-2 text-xs font-bold">الأقل أولًا ↑</button><button type="button" id="previewSortDesc" onclick="setPreviewAmountSort('desc')" class="rounded-lg border px-3 py-2 text-xs font-bold">الأعلى أولًا ↓</button></div><ul id="excelPreviewInvoices" class="mt-2 rounded-xl border border-slate-200 px-3"></ul>`;
                 document.getElementById('excelPreviewInvoices').insertAdjacentHTML('beforebegin', `<div class="mt-3 flex flex-wrap gap-2"><span class="self-center text-xs font-bold text-slate-600">المستند:</span><button type="button" data-preview-document="all" onclick="setPreviewDocumentFilter('all')" class="rounded-lg border px-3 py-2 text-xs font-bold">الكل</button><button type="button" data-preview-document="receipt" onclick="setPreviewDocumentFilter('receipt')" class="rounded-lg border px-3 py-2 text-xs font-bold">إيصال العميل</button><button type="button" data-preview-document="kitchen" onclick="setPreviewDocumentFilter('kitchen')" class="rounded-lg border px-3 py-2 text-xs font-bold">تذكرة المطبخ</button><span class="mx-1 hidden h-7 border-r border-slate-200 sm:block"></span><span class="self-center text-xs font-bold text-slate-600">حالة الطباعة:</span><button type="button" data-preview-status="all" onclick="setPreviewPrintStatusFilter('all')" class="rounded-lg border px-3 py-2 text-xs font-bold">الكل</button><button type="button" data-preview-status="sent" onclick="setPreviewPrintStatusFilter('sent')" class="rounded-lg border px-3 py-2 text-xs font-bold">ناجح</button><button type="button" data-preview-status="failed" onclick="setPreviewPrintStatusFilter('failed')" class="rounded-lg border px-3 py-2 text-xs font-bold">فاشل</button><button type="button" data-preview-status="skipped" onclick="setPreviewPrintStatusFilter('skipped')" class="rounded-lg border px-3 py-2 text-xs font-bold">لم يُنفذ</button><button type="button" data-preview-status="disabled" onclick="setPreviewPrintStatusFilter('disabled')" class="rounded-lg border px-3 py-2 text-xs font-bold">غير مفعّل</button></div>`);
                 updatePreviewControlStyles();
                 filterPreviewInvoices('');
@@ -677,7 +763,7 @@
                 const savedPrint = order.print_status || {};
                 const documentJob = previewDocumentFilter === 'all' ? null : savedPrint[previewDocumentFilter];
                 const matchesDocument = previewDocumentFilter === 'all' || Boolean(documentJob);
-                const matchesPayment = previewPaymentFilter === 'all' || (previewPaymentFilter === 'cash' && (payment === 'نقدي' || payment === 'نقد')) || (previewPaymentFilter === 'card' && payment === 'بطاقة') || (previewPaymentFilter === 'mixed' && payment === 'مختلط');
+                const matchesPayment = previewPaymentFilter === 'all' || (previewPaymentFilter === 'cash' && (payment === 'نقدي' || payment === 'نقد')) || (previewPaymentFilter === 'card' && payment === 'بطاقة') || (previewPaymentFilter === 'mixed' && payment === 'مختلط') || (previewPaymentFilter === 'sham_cash' && (payment === 'شام كاش' || Number(order.sham_cash_amount||0)>0));
                 const statuses = typeof savedPrint === 'object' ? Object.values(savedPrint).map(job => job?.status) : [];
                 const matchesStatus = previewPrintStatusFilter === 'all' || (previewDocumentFilter !== 'all' ? documentJob?.status === previewPrintStatusFilter : statuses.includes(previewPrintStatusFilter));
                 return matchesPayment && matchesDocument && matchesStatus && (!normalized || searchable.includes(normalized));
@@ -688,7 +774,7 @@
             count.textContent = `${matches.length} من ${previewOrders.length} فاتورة`;
             target.innerHTML = matches.slice(0, 50).map(order => {
                 const items = (order.items || []).map(item => `${escapeHtml(item.name || '')} × ${item.quantity ?? item.qty ?? 1}`).join('، ');
-                return `<li class="border-t py-2 text-xs first:border-t-0"><div class="flex justify-between gap-3"><span><b>${escapeHtml(order.display_no || order.id || '')}</b> · ${escapeHtml(order.cashier_name || 'غير معروف')}</span><b>${formatPrice(order.total || 0)}</b></div><div class="mt-1 text-slate-500">${escapeHtml(order.payment || '')}${items ? ' · ' + items : ''}</div><div class="mt-2 flex flex-wrap gap-1.5">${previewPrintStatusBadges(order)}</div></li>`;
+                return `<li class="border-t py-2 text-xs first:border-t-0"><div class="flex justify-between gap-3"><span><b>${escapeHtml(order.display_no || order.id || '')}</b> · ${escapeHtml(order.cashier_name || 'غير معروف')}</span><b>${formatPrice(order.total || 0)}</b></div><div class="mt-1 text-slate-500">${escapeHtml(order.payment || '')}${Number(order.sham_cash_amount||0)>0?' · شام كاش '+formatPrice(order.sham_cash_amount):''}${order.sham_cash_reference?' · المرجع '+escapeHtml(order.sham_cash_reference):''}${items ? ' · ' + items : ''}</div><div class="mt-2 flex flex-wrap gap-1.5">${previewPrintStatusBadges(order)}</div></li>`;
             }).join('') || '<li class="py-4 text-center text-xs text-slate-500">لا توجد فاتورة تطابق البحث.</li>';
         }
 

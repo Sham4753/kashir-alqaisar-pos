@@ -62,6 +62,16 @@ foreach ($CounterId in @('counterOrders', 'counterReady', 'counterSales')) {
 if (-not $PosHtml.Contains('/api/dashboard/counters') -or -not $PosCss.Contains('.counter-strip { display: flex;')) {
     throw "POS counter loading/visibility checks are missing; refusing to build an incomplete interface."
 }
+# The final UI layer is part of the offline application, not an optional CDN.
+$Phase4Assets = @('icons.js', 'phase4.css', 'phase4-pos.css', 'phase4-operations.css', 'phase4-admin.css')
+foreach ($Asset in $Phase4Assets) {
+    if (-not (Test-Path -LiteralPath (Join-Path $App $Asset) -PathType Leaf)) {
+        throw "Phase 4 offline UI asset is missing: $Asset"
+    }
+}
+if (-not $PosHtml.Contains('/phase4.css?v=20261206-phase4') -or -not $PosHtml.Contains('/icons.js?v=20261206-phase4')) {
+    throw "POS is not loading the approved Phase 4 offline design assets."
+}
 Write-Host "POS counter markup, API binding, and visibility fallback verified."
 
 # Run a native command without treating ordinary stderr warnings as terminating
@@ -347,10 +357,23 @@ foreach ($CounterId in @('counterOrders', 'counterReady', 'counterSales')) {
 if (-not $BundledHtml.Contains('/api/dashboard/counters') -or -not $BundledCss.Contains('.counter-strip { display: flex;')) {
     throw "Bundled POS counter API binding or visibility fallback is missing from the built package."
 }
-if (-not $BundledCss.Contains('grid-template-columns: minmax(0, 1fr) minmax(340px, 390px);')) {
-    throw "Bundled POS desktop grid is stale; expected the two-track catalogue/order layout."
+if (-not $BundledCss.Contains('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px) minmax(280px, 320px);')) {
+    throw "Bundled POS desktop grid is stale; expected the current catalogue/order/delivery layout."
 }
-Write-Host "Built package contains the account-selection page and verified two-track POS layout."
+foreach ($Asset in $Phase4Assets) {
+    $SourceAsset = Join-Path $App $Asset
+    $BundledAsset = Join-Path $BundledAppDir $Asset
+    if (-not (Test-Path -LiteralPath $BundledAsset -PathType Leaf)) {
+        throw "Bundled offline UI asset is missing: $Asset"
+    }
+    if ((Get-FileHash -LiteralPath $SourceAsset -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $BundledAsset -Algorithm SHA256).Hash) {
+        throw "Bundled offline UI asset is stale: $Asset"
+    }
+}
+if (-not $BundledHtml.Contains('/phase4.css?v=20261206-phase4') -or -not $BundledHtml.Contains('/icons.js?v=20261206-phase4')) {
+    throw "Bundled POS does not load the approved Phase 4 offline design assets."
+}
+Write-Host "Built package contains the account-selection page, verified three-column POS layout and Phase 4 offline design."
 Write-Host "Built package contains all three visible POS counter cards."
 Write-Host "4/6 - Creating versioned customer and manual-update packages..."
 $VersionMatch = [regex]::Match((Get-Content -LiteralPath (Join-Path $App "server.py") -Raw -Encoding UTF8), 'CURRENT_VERSION\s*=\s*"([A-Za-z0-9._-]+)"')

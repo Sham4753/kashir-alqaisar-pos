@@ -12,8 +12,8 @@ class PosLayoutTests(unittest.TestCase):
     def test_desktop_uses_catalog_and_compact_cart_columns(self):
         rules = re.findall(r'body\.caesar-page-index \.app \{([^}]*)\}', CSS)
         desktop = rules[0]
-        self.assertIn('grid-template-columns: minmax(0, 1fr) minmax(340px, 390px);', desktop)
-        self.assertIn('grid-template-areas: "main order";', desktop)
+        self.assertIn('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px) minmax(280px, 320px);', desktop)
+        self.assertIn('grid-template-areas: "main order delivery";', desktop)
         self.assertNotIn('!important', desktop)
 
     def test_tablet_and_mobile_use_fixed_cart_drawer_and_bottom_trigger(self):
@@ -26,6 +26,42 @@ class PosLayoutTests(unittest.TestCase):
         self.assertIn('aria-controls="orderPanel"', HTML)
         self.assertIn('id="cartScrim"', HTML)
         self.assertIn('id="closeCartButton"', HTML)
+
+    def test_delivery_panel_is_a_persistent_column_on_desktop_and_tablet(self):
+        self.assertIn('grid-area: delivery;', CSS)
+        self.assertIn('grid-template-areas: "main delivery";', CSS)
+        tablet = CSS.split('@media (min-width: 601px) and (max-width: 1080px) {', 1)[1].split('@media (max-width: 600px)', 1)[0]
+        self.assertIn('position: relative;', tablet)
+        self.assertIn('opacity: 1;', tablet)
+        self.assertIn('visibility: visible;', tablet)
+        self.assertIn('body.caesar-page-index .pending-delivery-toggle { display: none; }', tablet)
+        self.assertIn('function syncPendingDeliveryAccessibility()', HTML)
+        self.assertIn("window.matchMedia('(max-width: 600px)')", HTML)
+
+    def test_delivery_drawer_and_toggle_are_limited_to_mobile(self):
+        mobile = re.findall(r'@media \(max-width: 600px\) \{([\s\S]*?)\n\}', CSS)[-1]
+        self.assertIn('position: fixed;', mobile)
+        self.assertIn('visibility: hidden;', mobile)
+        self.assertIn('body.caesar-page-index.pending-delivery-open .pending-delivery-panel', mobile)
+        self.assertIn('body.caesar-page-index .pending-delivery-toggle { display: inline-flex; }', mobile)
+        self.assertIn('body.caesar-page-index:is(.cart-open, .pending-delivery-open) .pending-delivery-toggle { display: none; }', mobile)
+        self.assertIn('id="pendingDeliveryToggle"', HTML)
+        self.assertIn('id="pendingDeliveryClose"', HTML)
+
+    def test_cashier_tools_category_all_search_and_theme_status_remain_visible(self):
+        for button in ('clearButton', 'undoButton', 'holdButton', 'heldOrdersButton'):
+            self.assertIn(f'id="{button}"', HTML)
+        self.assertIn('.order-tools .icon-button svg { display: block;', CSS)
+        self.assertIn('.icon-button.danger { color: var(--q-danger) !important;', CSS)
+        self.assertIn('label.textContent=category', HTML)
+        self.assertIn('.category > span:not(.category-icon)', CSS)
+        self.assertIn('placeholder="بحث"', HTML)
+        self.assertIn('padding-inline: 40px 34px !important;', CSS)
+        self.assertIn('input[type="search"]::placeholder { color: var(--q-muted) !important;', CSS)
+        self.assertIn('padding-inline: 38px 12px !important;', CSS)
+        self.assertIn('direction: rtl; text-align: right;', CSS)
+        self.assertIn('body.caesar-page-index .top-actions .connection-chip {\n  position: static;', CSS)
+        self.assertIn('body.caesar-page-index .top-actions { padding-inline-start: 54px; }', CSS)
 
     def test_cashier_rail_has_only_required_shortcuts_and_delivery_badge(self):
         rail = re.search(r'<nav class="cashier-rail"[\s\S]*?</nav>', HTML).group(0)
@@ -69,6 +105,8 @@ class PosLayoutTests(unittest.TestCase):
         self.assertIn("api('/api/delivery/orders')", HTML)
         self.assertIn('refreshDeliveryBadge()', HTML)
         self.assertIn('function syncCartAccessibility()', HTML)
+        self.assertIn("document.body.classList.toggle('is-cashier',role==='cashier');syncPendingDeliveryAccessibility()", HTML)
+        self.assertIn('const panel=document.getElementById(\'pendingDeliveryPanel\'),toggle=', HTML)
         self.assertIn("window.addEventListener('resize',syncCartAccessibility)", HTML)
         self.assertIn('aria-hidden="true"', HTML)
         self.assertIn('margin: 0;', CSS)

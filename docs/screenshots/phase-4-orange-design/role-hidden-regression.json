@@ -1,0 +1,5350 @@
+[
+  {
+    "id": "index--default--light--1366x768",
+    "page": "index.html",
+    "theme": "light",
+    "viewport": "1366x768",
+    "state": "default",
+    "role": "cashier",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "document": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "bodyScrollWidth": 1366
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "none",
+          "rendered": false
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 264.42,
+            "width": 552,
+            "height": 48,
+            "right": 570,
+            "bottom": 312.42
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 324.42,
+            "width": 552,
+            "height": 52,
+            "right": 570,
+            "bottom": 376.42
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 897,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 941,
+            "bottom": 121.98
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 846,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 890,
+            "bottom": 121.98
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 795,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 839,
+            "bottom": 121.98
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 744,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 788,
+            "bottom": 121.98
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": true,
+          "rect": {
+            "x": 604,
+            "y": 690,
+            "width": 337,
+            "height": 62,
+            "right": 941,
+            "bottom": 752
+          },
+          "accessible_name": "دفع نقدي"
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "السلة والدفع0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "طلبات معلّقة 3"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1284,
+            "y": 678,
+            "width": 76,
+            "height": 72,
+            "right": 1360,
+            "bottom": 750
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 316.3,
+            "y": 82.94,
+            "width": 126.48,
+            "height": 44,
+            "right": 442.78,
+            "bottom": 126.94
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "light",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الداكن",
+          "rect": {
+            "x": 16,
+            "y": 16,
+            "width": 44,
+            "height": 46,
+            "right": 60,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 1052
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  },
+  {
+    "id": "index--manager--light--1366x768",
+    "page": "index.html",
+    "theme": "light",
+    "viewport": "1366x768",
+    "state": "manager",
+    "role": "manager",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "document": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "bodyScrollWidth": 1366
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 264.42,
+            "width": 852,
+            "height": 48,
+            "right": 870,
+            "bottom": 312.42
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 324.42,
+            "width": 852,
+            "height": 52,
+            "right": 870,
+            "bottom": 376.42
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1217,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1261,
+            "bottom": 121.98
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1166,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1210,
+            "bottom": 121.98
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1115,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1159,
+            "bottom": 121.98
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1064,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1108,
+            "bottom": 121.98
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": true,
+          "rect": {
+            "x": 904,
+            "y": 690,
+            "width": 357,
+            "height": 62,
+            "right": 1261,
+            "bottom": 752
+          },
+          "accessible_name": "دفع نقدي"
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "السلة والدفع0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "طلبات معلّقة 0"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 515.3,
+            "y": 82.94,
+            "width": 123.67,
+            "height": 44,
+            "right": 638.97,
+            "bottom": 126.94
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "light",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الداكن",
+          "rect": {
+            "x": 16,
+            "y": 16,
+            "width": 44,
+            "height": 46,
+            "right": 60,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 837
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  },
+  {
+    "id": "index--default--light--390x844",
+    "page": "index.html",
+    "theme": "light",
+    "viewport": "390x844",
+    "state": "default",
+    "role": "cashier",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "document": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4)",
+          "rect": {
+            "x": -30.83,
+            "y": 382.31,
+            "width": 109.33,
+            "height": 46,
+            "right": 78.5,
+            "bottom": 428.31
+          },
+          "scrollWidth": 107,
+          "clientWidth": 107
+        },
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4) > span:nth-of-type(2)",
+          "rect": {
+            "x": -17.83,
+            "y": 395.23,
+            "width": 55.33,
+            "height": 20.14,
+            "right": 37.5,
+            "bottom": 415.38
+          },
+          "scrollWidth": 55,
+          "clientWidth": 55
+        }
+      ],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "true",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 319.31,
+            "width": 366,
+            "height": 48,
+            "right": 378,
+            "bottom": 367.31
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 379.31,
+            "width": 366,
+            "height": 52,
+            "right": 378,
+            "bottom": 431.31
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 281,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 325,
+            "bottom": 999.6
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 229,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 273,
+            "bottom": 999.6
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 177,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 221,
+            "bottom": 999.6
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 125,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 169,
+            "bottom": 999.6
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": true,
+          "rect": {
+            "x": 13,
+            "y": 1585.29,
+            "width": 364,
+            "height": 62,
+            "right": 377,
+            "bottom": 1647.29
+          },
+          "accessible_name": ""
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 10,
+            "y": 787.5,
+            "width": 154,
+            "height": 48,
+            "right": 164,
+            "bottom": 835.5
+          },
+          "accessible_name": "السلة والدفع\n0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 333,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 377,
+            "bottom": 999.6
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 720,
+            "width": 128.41,
+            "height": 44,
+            "right": 140.41,
+            "bottom": 764
+          },
+          "accessible_name": "طلبات معلّقة\n3"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 393,
+            "y": 21,
+            "width": 44,
+            "height": 48,
+            "right": 437,
+            "bottom": 69
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 142.48,
+            "width": 48,
+            "height": 58,
+            "right": 66,
+            "bottom": 200.48
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 126.3,
+            "y": 74.48,
+            "width": 126.48,
+            "height": 44,
+            "right": 252.78,
+            "bottom": 118.48
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "light",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الداكن",
+          "rect": {
+            "x": 12,
+            "y": 14,
+            "width": 44,
+            "height": 48,
+            "right": 56,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 515
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  },
+  {
+    "id": "index--manager--light--390x844",
+    "page": "index.html",
+    "theme": "light",
+    "viewport": "390x844",
+    "state": "manager",
+    "role": "manager",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "document": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4)",
+          "rect": {
+            "x": -30.83,
+            "y": 356.31,
+            "width": 109.33,
+            "height": 46,
+            "right": 78.5,
+            "bottom": 402.31
+          },
+          "scrollWidth": 107,
+          "clientWidth": 107
+        },
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4) > span:nth-of-type(2)",
+          "rect": {
+            "x": -17.83,
+            "y": 369.23,
+            "width": 55.33,
+            "height": 20.14,
+            "right": 37.5,
+            "bottom": 389.38
+          },
+          "scrollWidth": 55,
+          "clientWidth": 55
+        }
+      ],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 293.31,
+            "width": 366,
+            "height": 48,
+            "right": 378,
+            "bottom": 341.31
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 353.31,
+            "width": 366,
+            "height": 52,
+            "right": 378,
+            "bottom": 405.31
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 281,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 325,
+            "bottom": 999.6
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 229,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 273,
+            "bottom": 999.6
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 177,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 221,
+            "bottom": 999.6
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 125,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 169,
+            "bottom": 999.6
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": true,
+          "rect": {
+            "x": 13,
+            "y": 1585.29,
+            "width": 364,
+            "height": 62,
+            "right": 377,
+            "bottom": 1647.29
+          },
+          "accessible_name": ""
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 10,
+            "y": 787.5,
+            "width": 154,
+            "height": 48,
+            "right": 164,
+            "bottom": 835.5
+          },
+          "accessible_name": "السلة والدفع\n0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 333,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 377,
+            "bottom": 999.6
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "طلبات معلّقة 0"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 266.33,
+            "y": 125.48,
+            "width": 111.67,
+            "height": 44,
+            "right": 378,
+            "bottom": 169.48
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "light",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الداكن",
+          "rect": {
+            "x": 12,
+            "y": 14,
+            "width": 44,
+            "height": 48,
+            "right": 56,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 894
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  },
+  {
+    "id": "index--default--dark--1366x768",
+    "page": "index.html",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "state": "default",
+    "role": "cashier",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "document": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "bodyScrollWidth": 1366
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "none",
+          "rendered": false
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 264.42,
+            "width": 552,
+            "height": 48,
+            "right": 570,
+            "bottom": 312.42
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 324.42,
+            "width": 552,
+            "height": 52,
+            "right": 570,
+            "bottom": 376.42
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 897,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 941,
+            "bottom": 121.98
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 846,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 890,
+            "bottom": 121.98
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 795,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 839,
+            "bottom": 121.98
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 744,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 788,
+            "bottom": 121.98
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": true,
+          "rect": {
+            "x": 604,
+            "y": 690,
+            "width": 337,
+            "height": 62,
+            "right": 941,
+            "bottom": 752
+          },
+          "accessible_name": "دفع نقدي"
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "السلة والدفع0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "طلبات معلّقة 3"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1284,
+            "y": 678,
+            "width": 76,
+            "height": 72,
+            "right": 1360,
+            "bottom": 750
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 316.3,
+            "y": 82.94,
+            "width": 126.48,
+            "height": 44,
+            "right": 442.78,
+            "bottom": 126.94
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "dark",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الفاتح",
+          "rect": {
+            "x": 16,
+            "y": 16,
+            "width": 44,
+            "height": 46,
+            "right": 60,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 1052
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  },
+  {
+    "id": "index--manager--dark--1366x768",
+    "page": "index.html",
+    "theme": "dark",
+    "viewport": "1366x768",
+    "state": "manager",
+    "role": "manager",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 1366,
+        "height": 768
+      },
+      "document": {
+        "scrollWidth": 1366,
+        "clientWidth": 1366,
+        "bodyScrollWidth": 1366
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 264.42,
+            "width": 852,
+            "height": 48,
+            "right": 870,
+            "bottom": 312.42
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 324.42,
+            "width": 852,
+            "height": 52,
+            "right": 870,
+            "bottom": 376.42
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1217,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1261,
+            "bottom": 121.98
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1166,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1210,
+            "bottom": 121.98
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1115,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1159,
+            "bottom": 121.98
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 1064,
+            "y": 75.98,
+            "width": 44,
+            "height": 46,
+            "right": 1108,
+            "bottom": 121.98
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": true,
+          "rect": {
+            "x": 904,
+            "y": 690,
+            "width": 357,
+            "height": 62,
+            "right": 1261,
+            "bottom": 752
+          },
+          "accessible_name": "دفع نقدي"
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "السلة والدفع0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "طلبات معلّقة 0"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 515.3,
+            "y": 82.94,
+            "width": 123.67,
+            "height": 44,
+            "right": 638.97,
+            "bottom": 126.94
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "dark",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الفاتح",
+          "rect": {
+            "x": 16,
+            "y": 16,
+            "width": 44,
+            "height": 46,
+            "right": 60,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 837
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  },
+  {
+    "id": "index--default--dark--390x844",
+    "page": "index.html",
+    "theme": "dark",
+    "viewport": "390x844",
+    "state": "default",
+    "role": "cashier",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "document": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4)",
+          "rect": {
+            "x": -30.83,
+            "y": 382.31,
+            "width": 109.33,
+            "height": 46,
+            "right": 78.5,
+            "bottom": 428.31
+          },
+          "scrollWidth": 107,
+          "clientWidth": 107
+        },
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4) > span:nth-of-type(2)",
+          "rect": {
+            "x": -17.83,
+            "y": 395.23,
+            "width": 55.33,
+            "height": 20.14,
+            "right": 37.5,
+            "bottom": 415.38
+          },
+          "scrollWidth": 55,
+          "clientWidth": 55
+        }
+      ],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "true",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": true
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 319.31,
+            "width": 366,
+            "height": 48,
+            "right": 378,
+            "bottom": 367.31
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 379.31,
+            "width": 366,
+            "height": 52,
+            "right": 378,
+            "bottom": 431.31
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 281,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 325,
+            "bottom": 999.6
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 229,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 273,
+            "bottom": 999.6
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 177,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 221,
+            "bottom": 999.6
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 125,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 169,
+            "bottom": 999.6
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": true,
+          "rect": {
+            "x": 13,
+            "y": 1585.29,
+            "width": 364,
+            "height": 62,
+            "right": 377,
+            "bottom": 1647.29
+          },
+          "accessible_name": ""
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 10,
+            "y": 787.5,
+            "width": 154,
+            "height": 48,
+            "right": 164,
+            "bottom": 835.5
+          },
+          "accessible_name": "السلة والدفع\n0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 333,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 377,
+            "bottom": 999.6
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 720,
+            "width": 128.41,
+            "height": 44,
+            "right": 140.41,
+            "bottom": 764
+          },
+          "accessible_name": "طلبات معلّقة\n3"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 393,
+            "y": 21,
+            "width": 44,
+            "height": 48,
+            "right": 437,
+            "bottom": 69
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 18,
+            "y": 142.48,
+            "width": 48,
+            "height": 58,
+            "right": 66,
+            "bottom": 200.48
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 126.3,
+            "y": 74.48,
+            "width": 126.48,
+            "height": 44,
+            "right": 252.78,
+            "bottom": 118.48
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "dark",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الفاتح",
+          "rect": {
+            "x": 12,
+            "y": 14,
+            "width": 44,
+            "height": 48,
+            "right": 56,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 515
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/delivery/orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  },
+  {
+    "id": "index--manager--dark--390x844",
+    "page": "index.html",
+    "theme": "dark",
+    "viewport": "390x844",
+    "state": "manager",
+    "role": "manager",
+    "status": "smoke-checked",
+    "screenshot": null,
+    "findings": [],
+    "readiness_notes": [],
+    "layout": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "document": {
+        "scrollWidth": 390,
+        "clientWidth": 390,
+        "bodyScrollWidth": 390
+      },
+      "horizontal_overflow": false,
+      "overflow_elements": [
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4)",
+          "rect": {
+            "x": -30.83,
+            "y": 356.31,
+            "width": 109.33,
+            "height": 46,
+            "right": 78.5,
+            "bottom": 402.31
+          },
+          "scrollWidth": 107,
+          "clientWidth": 107
+        },
+        {
+          "selector": "#categoryBar > button.category.category-tone-3:nth-of-type(4) > span:nth-of-type(2)",
+          "rect": {
+            "x": -17.83,
+            "y": 369.23,
+            "width": 55.33,
+            "height": 20.14,
+            "right": 37.5,
+            "bottom": 389.38
+          },
+          "scrollWidth": 55,
+          "clientWidth": 55
+        }
+      ],
+      "menu_status_theme_overlap": [],
+      "hidden_element_leaks": [],
+      "role_visibility": [
+        {
+          "selector": "#sidebarNav",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(3) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(1)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(5) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(1)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(2)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(3)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(4)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(5)",
+          "requirement": "manager",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#sidebarNav > nav.nav > section.nav-group:nth-of-type(6) > a:nth-of-type(6)",
+          "requirement": "management",
+          "hidden": false,
+          "aria_hidden": "false",
+          "display": "flex",
+          "rendered": false
+        },
+        {
+          "selector": "#cashierReprintButton",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "html > body.caesar-ui.caesar-page-index > div.app:nth-of-type(1) > main.main > nav.cashier-rail",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryPanel",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        },
+        {
+          "selector": "#pendingDeliveryToggle",
+          "requirement": "cashier",
+          "hidden": true,
+          "aria_hidden": "true",
+          "display": "none",
+          "rendered": false
+        }
+      ],
+      "controls": {
+        "searchInput": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 293.31,
+            "width": 366,
+            "height": 48,
+            "right": 378,
+            "bottom": 341.31
+          },
+          "accessible_name": "البحث عن منتج"
+        },
+        "categoryBar": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 12,
+            "y": 353.31,
+            "width": 366,
+            "height": 52,
+            "right": 378,
+            "bottom": 405.31
+          },
+          "accessible_name": "أقسام المنتجات"
+        },
+        "clearButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 281,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 325,
+            "bottom": 999.6
+          },
+          "accessible_name": "مسح السلة"
+        },
+        "undoButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 229,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 273,
+            "bottom": 999.6
+          },
+          "accessible_name": "تراجع"
+        },
+        "holdButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 177,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 221,
+            "bottom": 999.6
+          },
+          "accessible_name": "تعليق الطلب"
+        },
+        "heldOrdersButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 125,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 169,
+            "bottom": 999.6
+          },
+          "accessible_name": "الطلبات المعلّقة"
+        },
+        "checkoutButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": true,
+          "rect": {
+            "x": 13,
+            "y": 1585.29,
+            "width": 364,
+            "height": 62,
+            "right": 377,
+            "bottom": 1647.29
+          },
+          "accessible_name": ""
+        },
+        "openCartButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 10,
+            "y": 787.5,
+            "width": 154,
+            "height": 48,
+            "right": 164,
+            "bottom": 835.5
+          },
+          "accessible_name": "السلة والدفع\n0"
+        },
+        "closeCartButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": false,
+          "disabled": false,
+          "rect": {
+            "x": 333,
+            "y": 951.6,
+            "width": 44,
+            "height": 48,
+            "right": 377,
+            "bottom": 999.6
+          },
+          "accessible_name": "إغلاق السلة"
+        },
+        "pendingDeliveryToggle": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "طلبات معلّقة 0"
+        },
+        "pendingDeliveryClose": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إغلاق اللوحة"
+        },
+        "paymentMethod": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "نقديبطاقةشام كاشمختلط"
+        },
+        "paymentAdjustment": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashReceived": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "cardAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashAmount": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "shamCashReference": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": ""
+        },
+        "confirmPaymentButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "تأكيد الدفع"
+        },
+        "paymentCancelButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إلغاء"
+        },
+        "cashierLockButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "lockButton": {
+          "exists": true,
+          "visible": true,
+          "rendered": true,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 266.33,
+            "y": 125.48,
+            "width": 111.67,
+            "height": 44,
+            "right": 378,
+            "bottom": 169.48
+          },
+          "accessible_name": "قفل الشاشة"
+        },
+        "cashierReprintButton": {
+          "exists": true,
+          "visible": false,
+          "rendered": false,
+          "fully_in_viewport": true,
+          "disabled": false,
+          "rect": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0,
+            "right": 0,
+            "bottom": 0
+          },
+          "accessible_name": "إعادة الطباعة"
+        }
+      },
+      "theme": {
+        "class": "dark",
+        "button": {
+          "visible": true,
+          "title": "تفعيل الوضع الفاتح",
+          "rect": {
+            "x": 12,
+            "y": 14,
+            "width": 44,
+            "height": 48,
+            "right": 56,
+            "bottom": 62
+          }
+        }
+      },
+      "body_text_length": 894
+    },
+    "events": {
+      "api_requests": [
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/currency",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/auth/me",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/cashier-rounding-limit",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/dashboard/counters",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/sync/status",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/menu",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/restaurant/identity",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/settings/features",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        },
+        {
+          "path": "/api/held-orders",
+          "query": "",
+          "method": "GET",
+          "status": 200
+        }
+      ],
+      "unhandled_api": [],
+      "blocked_mutations": [],
+      "blocked_external": [],
+      "replaced_images": [],
+      "http_errors": [],
+      "console_errors": [],
+      "page_errors": [],
+      "dialogs": []
+    },
+    "print_attempts": []
+  }
+]

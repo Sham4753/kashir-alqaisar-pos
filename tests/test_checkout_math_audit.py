@@ -1,5 +1,6 @@
 """فحص حسابات الفاتورة: خصم، تقريب، دفع مختلط، إلغاء، عملات. يطبع نتائج الفحص صراحةً."""
 import unittest
+import zipfile
 import test_security_and_print as fx
 
 server = fx.server
@@ -67,6 +68,167 @@ class CheckoutMathAudit(unittest.TestCase):
         it = [{'product_id': 1, 'quantity': 3}]
         self.assertEqual(self.post(items=it, payment='مختلط', cash_amount=10, card_amount=19.99).status_code, 400)
         self.assertEqual(self.post(items=it, payment='مختلط', cash_amount=10, card_amount=20).status_code, 200)
+
+    def test_full_sham_cash_is_not_cash_and_persists_in_payment_ledger_and_reports(self):
+        self.f.login('cashier', 'cashier-pass')
+        response = self.post(items=[{'product_id': 1, 'quantity': 1}], payment='شام كاش',
+                             sham_cash_reference='SHAM-TEST-1', cash_received=0)
+        self.assertEqual(response.status_code, 200, response.get_json())
+        order = self.c.get(f"/api/order/{response.get_json()['id']}").get_json()
+        self.assertEqual(order['total'], 10)
+        self.assertEqual(order['cash_amount'], 0)
+        self.assertEqual(order['card_amount'], 0)
+        self.assertEqual(order['sham_cash_amount'], 10)
+        self.assertEqual(order['cash_received'], 0)
+        self.assertEqual(order['change_due'], 0)
+        self.assertEqual(order['sham_cash_reference'], 'SHAM-TEST-1')
+        data = server.load()
+        for receipt in (server.thermal_receipt_text(data, order), server.thermal_receipt_structured(data, order)):
+            self.assertIn('شام كاش', receipt)
+            self.assertIn('SHAM-TEST-1', receipt)
+            self.assertNotIn('المبلغ المستلم', receipt)
+            self.assertNotIn('الباقي', receipt)
+
+        persisted = server.load()
+        self.assertEqual(len(persisted['payment_movements']), 1)
+        self.assertEqual(persisted['payment_movements'][0]['channel'], 'wallet/sham_cash')
+        self.assertEqual(persisted['payment_movements'][0]['amount_base'], 10)
+        self.assertEqual(persisted.get('cash_movements', []), [])
+        shift = self.c.get('/api/shifts/current').get_json()
+        self.assertEqual((shift['sales'], shift['cash'], shift['card'], shift['sham_cash']), (10, 0, 0, 10))
+
+        self.f.login('manager', 'manager-pass')
+        analytics = self.c.get('/api/analytics?period=daily').get_json()
+        self.assertEqual(analytics['total_sales'], 10)
+        self.assertEqual(analytics['total_cash'], 0)
+        self.assertEqual(analytics['total_card'], 0)
+        self.assertEqual(analytics['total_sham_cash'], 10)
+        financial = server.financial_report_payload(server.load(), 'daily')
+        self.assertEqual(financial['summary']['sales'], 10)
+        self.assertEqual(financial['summary']['cash_in'], 0)
+        self.assertEqual(financial['summary']['sham_cash_sales'], 10)
+        self.assertEqual(financial['cashier_summary'][0]['sham_cash'], 10)
+        self.assertEqual(financial['paymentbook'][0]['channel'], 'wallet/sham_cash')
+        workbook = zipfile.ZipFile(server.create_financial_xlsx(financial))
+        payment_sheet = workbook.read('xl/worksheets/sheet5.xml').decode('utf-8')
+        invoice_sheet = workbook.read('xl/worksheets/sheet3.xml').decode('utf-8')
+        self.assertIn('wallet/sham_cash', payment_sheet)
+        self.assertIn('SHAM-TEST-1', invoice_sheet)
+        closed = self.c.post('/api/shifts/close', json={'reason': 'تحقق شام كاش'}).get_json()['shift']
+        self.assertEqual(closed['expected_cash'], 0)
+        self.assertEqual(closed['sham_cash'], 10)
+
+    def test_mixed_cash_wallet_and_card_wallet_split_channels_and_exact_sales(self):
+        self.f.login('cashier', 'cashier-pass')
+        items = [{'product_id': 1, 'quantity': 3}]
+        cash_wallet = self.post(items=items, payment='مختلط', cash_amount=10, card_amount=0,
+                                sham_cash_amount=20, sham_cash_reference='CASH-WALLET', cash_received=10)
+        card_wallet = self.post(items=items, payment='مختلط', cash_amount=0, card_amount=10,
+                                sham_cash_amount=20, sham_cash_reference='CARD-WALLET', cash_received=0)
+        self.assertEqual(cash_wallet.status_code, 200, cash_wallet.get_json())
+        self.assertEqual(card_wallet.status_code, 200, card_wallet.get_json())
+        data = server.load()
+        self.assertEqual([(row['channel'], row['amount']) for row in data['cash_movements']],
+                         [('cash', 10), ('card', 10)])
+        wallet_rows = [row for row in data['payment_movements'] if row['direction'] == 'in']
+        self.assertEqual([row['amount'] for row in wallet_rows], [20, 20])
+        for result in (cash_wallet, card_wallet):
+            order = self.c.get(f"/api/order/{result.get_json()['id']}").get_json()
+            self.assertEqual(order['cash_amount'] + order['card_amount'] + order['sham_cash_amount'], order['total'])
+            self.assertEqual(order['change_due'], 0)
+        self.f.login('manager', 'manager-pass')
+        analytics = self.c.get('/api/analytics?period=daily').get_json()
+        self.assertEqual(analytics['total_sales'], 60)
+        self.assertEqual(analytics['total_cash'], 10)
+        self.assertEqual(analytics['total_card'], 10)
+        self.assertEqual(analytics['total_sham_cash'], 40)
+        self.assertEqual(analytics['total_cash'] + analytics['total_card'] + analytics['total_sham_cash'],
+                         analytics['total_sales'])
+        closed = self.c.post('/api/shifts/close', json={'reason': 'تحقق مختلط'}).get_json()['shift']
+        self.assertEqual(closed['expected_cash'], 10)
+        self.assertEqual(closed['sham_cash'], 40)
+
+    def test_mixed_foreign_currency_uses_exact_base_wallet_remainder(self):
+        self.f.login('manager', 'manager-pass')
+        data = server.load()
+        data['settings'].update(currency='USD', usd_rate=15000)
+        server.save(data)
+        response = self.post(items=[{'product_id': 3, 'quantity': 1}], payment='مختلط',
+                             cash_amount=1, card_amount=0, sham_cash_amount_base=20000,
+                             cash_received=1, sham_cash_reference='FX-WALLET')
+        self.assertEqual(response.status_code, 200, response.get_json())
+        order = self.c.get(f"/api/order/{response.get_json()['id']}").get_json()
+        self.assertEqual(order['total'], 35000)
+        self.assertEqual(order['cash_amount'], 15000)
+        self.assertEqual(order['sham_cash_amount'], 20000)
+        self.assertEqual(order['cash_amount'] + order['sham_cash_amount'], order['total'])
+
+        mismatch = self.post(items=[{'product_id': 3, 'quantity': 1}], payment='مختلط',
+                             cash_amount=1, card_amount=0, sham_cash_amount=1.33, cash_received=1)
+        self.assertEqual(mismatch.status_code, 400)
+
+    def test_wallet_split_and_item_edit_keep_payment_allocation_and_record_deltas(self):
+        self.f.login('cashier', 'cashier-pass')
+        created = self.post(items=[{'product_id': 1, 'quantity': 1},
+                                   {'product_id': 2, 'quantity': 1, 'modifiers': [{'name': 'جبنة'}]}],
+                            payment='مختلط', cash_amount=7.22, card_amount=0, sham_cash_amount=7.22,
+                            cash_received=7.22, sham_cash_reference='SPLIT-REF')
+        self.assertEqual(created.status_code, 200, created.get_json())
+        order_id = created.get_json()['id']
+        split = self.c.post(f'/api/orders/{order_id}/split', json={'item_indexes': [0]})
+        self.assertEqual(split.status_code, 200, split.get_json())
+        original = split.get_json()['original_order']
+        moved = split.get_json()['new_order']
+        self.assertEqual(server.round_money(original['cash_amount'] + moved['cash_amount']), 7.22)
+        self.assertEqual(server.round_money(original['sham_cash_amount'] + moved['sham_cash_amount']), 7.22)
+        self.assertEqual(original['cash_amount'] + original['sham_cash_amount'], original['total'])
+        self.assertEqual(moved['cash_amount'] + moved['sham_cash_amount'], moved['total'])
+        net_wallet = sum(row['amount'] if row['direction'] == 'in' else -row['amount']
+                         for row in server.load()['payment_movements'])
+        self.assertEqual(server.round_money(net_wallet), 7.22)
+
+        sham_only = self.post(items=[{'product_id': 1, 'quantity': 1}], payment='شام كاش',
+                              sham_cash_reference='EDIT-REF')
+        self.assertEqual(sham_only.status_code, 200)
+        edit_id = sham_only.get_json()['id']
+        cash_before_edit = list(server.load()['cash_movements'])
+        edited = self.c.post(f'/api/orders/{edit_id}/edit-items', json={
+            'username': 'manager', 'password': 'manager-pass', 'reason': 'زيادة كمية شام كاش',
+            'items': [{'product_id': 1, 'quantity': 2}],
+        })
+        self.assertEqual(edited.status_code, 200, edited.get_json())
+        saved = self.c.get(f'/api/order/{edit_id}').get_json()
+        self.assertEqual(saved['total'], 20)
+        self.assertEqual(saved['sham_cash_amount'], 20)
+        self.assertEqual(server.load()['cash_movements'], cash_before_edit)
+
+    def test_legacy_payment_channel_fallback_and_wallet_refund_require_manager(self):
+        self.assertEqual(server.order_payment_channels({'total': 12, 'payment': 'نقدي'})['cash'], 12)
+        self.assertEqual(server.order_payment_channels({'total': 12, 'payment': 'بطاقة'})['card'], 12)
+        self.assertEqual(server.order_payment_channels({'total': 12, 'payment': 'شام كاش'})['wallet/sham_cash'], 12)
+
+        self.f.login('cashier', 'cashier-pass')
+        created = self.post(items=[{'product_id': 1, 'quantity': 1}], payment='شام كاش')
+        order_id = created.get_json()['id']
+        denied = self.c.post(f'/api/orders/{order_id}/void', json={'reason': 'استرجاع محفظة'})
+        self.assertEqual(denied.status_code, 403)
+        self.f.login('manager', 'manager-pass')
+        before_cash = list(server.load().get('cash_movements', []))
+        voided = self.c.post(f'/api/orders/{order_id}/void', json={'reason': 'استرجاع محفظة'})
+        self.assertEqual(voided.status_code, 200, voided.get_json())
+        data = server.load()
+        self.assertEqual(data.get('cash_movements', []), before_cash)
+        self.assertEqual(data['payment_movements'][-1]['direction'], 'out')
+        self.assertEqual(data['payment_movements'][-1]['channel'], 'wallet/sham_cash')
+        self.assertEqual(data['payment_movements'][-1]['amount'], 10)
+
+    def test_sham_cash_rejects_cash_received_and_amount_mismatch(self):
+        self.assertIsNotNone(server.normalize_payment(10, {'payment': 'شام كاش', 'cash_received': 1})[1])
+        self.assertIsNotNone(server.normalize_payment(10, {'payment': 'شام كاش', 'sham_cash_amount': 9.99})[1])
+        self.assertIsNotNone(server.normalize_payment(10, {
+            'payment': 'مختلط', 'cash_amount': 0, 'card_amount': 0,
+            'sham_cash_amount': 10, 'cash_received': 1,
+        })[1])
 
     def test_void_reverses_cash_exactly(self):
         self.f.login('manager', 'manager-pass')

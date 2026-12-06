@@ -1,0 +1,6706 @@
+[
+  {
+    "page": "analytics.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "analytics.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "analytics.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "analytics.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "analytics.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "analytics.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "analytics.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "analytics.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "attendance.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "customers.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "daily_guide.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesarDailyCloseGuideV1",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "dashboard.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "debts.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "delivery.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "employees.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "expenses.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "index.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesarKitchenSound",
+        "caesarKitchenLateMutedUntil",
+        "caesar-ui-theme",
+        "caesar-system-currency",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesarKitchenSound",
+        "caesarKitchenLateMutedUntil",
+        "caesar-ui-theme",
+        "caesar-system-currency",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesarKitchenSound",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesarKitchenSound",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesarKitchenSound",
+        "caesarKitchenLateMutedUntil",
+        "caesar-ui-theme",
+        "caesar-system-currency",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesarKitchenSound",
+        "caesarKitchenLateMutedUntil",
+        "caesar-ui-theme",
+        "caesar-system-currency",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes",
+        "caesarKitchenLateMinutes"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesarKitchenSound",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "kitchen.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesarKitchenSound",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "login.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "login.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "login.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "login.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "login.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "login.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "login.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "login.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "manager_ops.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "menu_manager.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "mobile.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "orders_list.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesarThermalPreview",
+        "caesarThermalInkDensity",
+        "caesarEscposFontPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesarThermalPreview",
+        "caesarThermalInkDensity",
+        "caesarEscposFontPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesarThermalPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesarThermalPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesarThermalPreview",
+        "caesarThermalInkDensity",
+        "caesarEscposFontPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesarThermalPreview",
+        "caesarThermalInkDensity",
+        "caesarEscposFontPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesarThermalPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "printer_settings.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "fail",
+    "errors": [
+      "Page errors occurred during storage regression"
+    ],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesarThermalPreview",
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": [
+      "Synthetic storage read blocked"
+    ]
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "qr_menu.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "raw_materials.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "settings.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme"
+      ],
+      "writes": [
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "setup.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "shift.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "tables.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "waiting_screen.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "normal",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "normal",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "normal",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "read-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "read-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "read-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "write-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "write-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "dark",
+    "toggles": [
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      },
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      }
+    ],
+    "storage_access": {
+      "mode": "write-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "both-blocked",
+    "seed_theme": "light",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  },
+  {
+    "page": "welcome.html",
+    "mode": "both-blocked",
+    "seed_theme": "dark",
+    "status": "pass",
+    "errors": [],
+    "initial_theme": "light",
+    "toggles": [
+      {
+        "theme": "dark",
+        "title": "تفعيل الوضع الفاتح",
+        "label": "تفعيل الوضع الفاتح"
+      },
+      {
+        "theme": "light",
+        "title": "تفعيل الوضع الداكن",
+        "label": "تفعيل الوضع الداكن"
+      }
+    ],
+    "storage_access": {
+      "mode": "both-blocked",
+      "reads": [
+        "caesar-ui-theme",
+        "caesar-system-currency"
+      ],
+      "writes": [
+        "caesar-system-currency",
+        "caesar-ui-theme",
+        "caesar-ui-theme"
+      ]
+    },
+    "page_errors": []
+  }
+]

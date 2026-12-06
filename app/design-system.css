@@ -299,7 +299,7 @@ body.caesar-ui.light.caesar-page-index .product,
 body.caesar-ui.light.caesar-page-index .product-card,
 body.caesar-ui.light.caesar-page-index .counter-card,
 body.caesar-ui.light.caesar-page-index .search input,
-body.caesar-ui.light.caesar-page-index .category,
+body.caesar-ui.light.caesar-page-index .category:not(.active),
 body.caesar-ui.light.caesar-page-index .icon-button,
 body.caesar-ui.light.caesar-page-index .segment,
 body.caesar-ui.light.caesar-page-index .action-secondary { background: var(--q-surface) !important; border-color: var(--q-line) !important; box-shadow: var(--q-shadow-soft) !important; }

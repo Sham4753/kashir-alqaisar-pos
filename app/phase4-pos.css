@@ -1,0 +1,138 @@
+/* Phase 4B — POS presentation only; no transaction or printing changes. */
+html body.caesar-page-index .main { padding: 18px 18px 22px; }
+html body.caesar-page-index .topbar { flex-wrap: wrap; align-items: flex-start; gap: 10px; margin-bottom: 18px; }
+html body.caesar-page-index .page-heading { width: 100%; padding-left: 54px; }
+html body.caesar-page-index .page-heading h1 { font-size: 23px; white-space: normal; line-height: 1.45; }
+html body.caesar-page-index .eyebrow { display: block; color: var(--q-muted); font-size: 12px; margin: 0 0 3px; }
+html body.caesar-page-index .top-actions { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 7px; padding-inline-start: 0; }
+html body.caesar-page-index .top-actions :is(button,a,.connection-chip) { font-size: 12px; min-height: 44px; }
+html body.caesar-page-index .q-theme-toggle { top: 16px !important; left: 16px !important; bottom: auto !important; }
+html body.caesar-page-index .counter-strip { gap: 7px; margin-bottom: 20px; }
+html body.caesar-page-index .counter-card { padding: 8px 10px; border-radius: 12px; min-height: 47px; gap: 8px; }
+html body.caesar-page-index .counter-card > div { display: grid; gap: 1px; }
+html body.caesar-page-index .counter-card > div span { font-size: 11px; }
+html body.caesar-page-index .counter-card > div strong { font-size: 15px; }
+html body.caesar-page-index .catalog-toolbar { grid-template-columns: 1fr; gap: 12px; margin-bottom: 12px; }
+html body.caesar-page-index .catalog-title h2 { font-size: 19px; }
+html body.caesar-page-index .product-count { font-size: 12px; }
+html body.caesar-page-index .search-field input[type=search] { min-height: 48px; height: 48px; padding-inline: 44px 36px !important; font-size: 15px; }
+html body.caesar-page-index .category-row { margin-bottom: 16px; }
+html body.caesar-page-index .category-label { display: none; }
+html body.caesar-page-index .category-bar { border: 0 !important; background: transparent !important; gap: 7px; width: 100%; padding: 3px 0; }
+html body.caesar-page-index .category { font-size: 13px; padding-inline: 12px; min-height: 46px; border-radius: 12px !important; }
+html body.caesar-page-index .category > span:not(.category-icon) { display: inline-block !important; visibility: visible !important; opacity: 1 !important; }
+html body.caesar-page-index .category-icon { color: var(--q-brand-strong); background: transparent; }
+html body.caesar-page-index .products { grid-template-columns: repeat(auto-fill,minmax(158px,1fr)); gap: 12px; }
+html body.caesar-page-index .product-card {
+  grid-template-columns: minmax(0,1fr); grid-template-rows: 54px minmax(40px,auto) auto;
+  gap: 7px; min-height: 176px; padding: 12px; border-radius: 17px !important; box-shadow: none !important;
+}
+html body.caesar-page-index .product-image { grid-row: auto; width: 54px; height: 54px; justify-self: start; border-radius: 14px; }
+html body.caesar-page-index .product-image-placeholder { font-size: 24px; color: var(--q-brand-strong); background: var(--q-brand-soft) !important; border-color: transparent; }
+html body.caesar-page-index .product-name { white-space: normal; font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
+html body.caesar-page-index .product-foot { align-self: end; }
+html body.caesar-page-index .q-product-price { font-size: 13px; }
+html body.caesar-page-index .add { width: 44px; height: 44px; flex-basis: 44px; min-width: 44px; padding: 0 !important; font-size: 24px; border-radius: 12px !important; }
+html body.caesar-page-index .order-panel { padding: 16px; box-shadow: none !important; border-radius: 0 !important; }
+html body.caesar-page-index .order-head { flex-wrap: wrap; gap: 10px; padding-bottom: 12px; }
+html body.caesar-page-index .order-head h2 { font-size: 21px; }
+html body.caesar-page-index .order-no { font-size: 12px; }
+html body.caesar-page-index .order-tools { width: 100%; gap: 7px; }
+html body.caesar-page-index .order-tools :is(.icon-button,.cart-close-mobile) { width: 44px; height: 44px; min-width: 44px; flex-basis: 44px; padding: 0 !important; }
+html body.caesar-page-index .order-tools .icon-button svg { display: block !important; width: 21px !important; height: 21px !important; visibility: visible !important; opacity: 1 !important; }
+html body.caesar-page-index .order-context { padding: 10px; margin-top: 12px; box-shadow: none !important; }
+html body.caesar-page-index .field-label { font-size: 12px; margin-bottom: 8px; }
+html body.caesar-page-index .segment { min-height: 46px; font-size: 13px; }
+html body.caesar-page-index .customer-fields { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5px 8px; margin-top: 10px; }
+html body.caesar-page-index .customer-fields label { font-size: 10px; margin: 0; align-self: end; }
+html body.caesar-page-index .customer-fields label[for=customerName] { grid-column: 1; grid-row: 1; }
+html body.caesar-page-index .customer-fields label[for=customerPhone] { grid-column: 2; grid-row: 1; }
+html body.caesar-page-index .customer-fields input { width: 100%; min-width: 0; height: 44px; min-height: 44px; padding-inline: 8px !important; font-size: 12px; }
+html body.caesar-page-index .customer-fields #deliveryContactError { grid-column: 1/-1; color: var(--q-danger); font-size: 12px; }
+html body.caesar-page-index .cart-heading { margin-top: 14px; }
+html body.caesar-page-index .cart-heading strong { font-size: 13px; }
+html body.caesar-page-index .cart-count { font-size: 12px; }
+html body.caesar-page-index .cart { min-height: 80px; }
+html body.caesar-page-index .cart-empty { min-height: 95px; font-size: 13px; }
+html body.caesar-page-index .cart-item { grid-template-columns: minmax(0,1fr) auto; gap: 8px; padding: 10px 0; }
+html body.caesar-page-index .cart-symbol { display: none; }
+html body.caesar-page-index .cart-item-name { font-size: 13px; white-space: normal; }
+html body.caesar-page-index .cart-unit { font-size: 11px; }
+html body.caesar-page-index .cart-item-total { font-size: 12px; }
+html body.caesar-page-index .cart-note-toggle { width: 44px; height: 44px; flex-basis: 44px; padding: 0 !important; }
+html body.caesar-page-index .qty { gap: 5px; }
+html body.caesar-page-index .qty button { width: 44px; height: 44px; flex-basis: 44px; padding: 0 !important; min-width: 44px; font-size: 20px; }
+html body.caesar-page-index .qty span { font-size: 13px; min-width: 22px; }
+html body.caesar-page-index .summary { border: 0 !important; border-top: 1px solid var(--q-line) !important; border-radius: 0 !important; padding: 12px 0 0; background: var(--q-surface) !important; box-shadow: none !important; }
+html body.caesar-page-index .total-row { padding: 12px; border: 0; background: var(--q-brand-soft); }
+html body.caesar-page-index .total-row span { font-size: 14px; }
+html body.caesar-page-index .total-row strong { font-size: 25px; }
+html body.caesar-page-index .action-main { min-height: 62px !important; font-size: 17px; border-radius: 14px !important; }
+html body.caesar-page-index .print-state { font-size: 12px; line-height: 1.5; }
+html body.caesar-page-index .pending-delivery-panel { direction: rtl; padding: 18px 14px; border-radius: 0 !important; box-shadow: none !important; background: var(--q-surface-soft); }
+html body.caesar-page-index .pending-delivery-header h2 { flex-wrap: wrap; font-size: 18px; line-height: 1.6; }
+html body.caesar-page-index .pending-delivery-header h2 span { color: var(--q-on-warning); }
+html body.caesar-page-index .pending-delivery-list { gap: 12px; }
+html body.caesar-page-index .pending-delivery-card { padding: 13px; background: var(--q-surface); box-shadow: none !important; }
+html body.caesar-page-index .pending-delivery-card > strong:first-child { font-size: 18px; }
+html body.caesar-page-index .pending-delivery-customer { font-size: 14px; }
+html body.caesar-page-index :is(.pending-delivery-meta,.pending-delivery-elapsed,.pending-delivery-items) { font-size: 12px; line-height: 1.6; }
+html body.caesar-page-index .pending-delivery-total { font-size: 20px; }
+html body.caesar-page-index .pending-delivery-settle { min-height: 48px; font-size: 13px; }
+html body.caesar-page-index :is(.payment-overlay,.held-overlay,.lock-screen) { background: color-mix(in srgb,var(--q-rail-bg) 65%,transparent); }
+html body.caesar-page-index .payment-card { scroll-padding-block: 16px 116px; width: min(540px,calc(100vw - 28px)); gap: 12px; padding: 22px; border-radius: 22px !important; }
+html body.caesar-page-index .payment-card h3 { font-size: 24px; }
+html body.caesar-page-index .payment-summary { padding: 15px; gap: 12px; }
+html body.caesar-page-index .payment-summary > div:not(.payment-adjustment-field) { font-size: 14px; }
+html body.caesar-page-index :is(.payment-summary label,.payment-field,.mixed-payment-fields label) { font-size: 13px; }
+html body.caesar-page-index .payment-summary small { font-size: 12px; line-height: 1.6; }
+html body.caesar-page-index .payment-final strong { font-size: 24px; }
+html body.caesar-page-index .payment-method-select { min-height: 58px; font-size: 17px; font-weight: 800; }
+html body.caesar-page-index .payment-change-row { font-size: 15px; padding: 12px; }
+html body.caesar-page-index .payment-error { font-size: 13px; }
+html body.caesar-page-index .payment-actions { bottom: -22px; margin: 0 -22px -22px; padding: 12px 22px 22px; }
+html body.caesar-page-index .payment-actions button { min-height: 58px; font-size: 16px; }
+html body.caesar-page-index .payment-cancel { color: var(--q-ink); background: var(--q-surface-muted); }
+html body.caesar-page-index :is(.held-empty,.reprint-order-details small,.held-row-meta) { font-size: 12px; }
+html body.caesar-page-index .reprint-order-details strong { font-size: 15px; }
+html body.caesar-page-index .reprint-action { font-size: 13px; min-height: 44px; }
+@media (min-width: 1081px) {
+  html body.caesar-page-index:not(.is-cashier) .app { grid-template-columns: minmax(0,1fr) minmax(330px,390px); grid-template-areas: "main order"; }
+}
+@media (min-width: 601px) and (max-width: 1080px) {
+  html body.caesar-page-index .main { padding-bottom: 100px; }
+  html body.caesar-page-index .pending-delivery-panel { padding-bottom: 94px; }
+}
+@media (max-width: 600px) {
+  html body.caesar-page-index .main { padding: 14px 12px 140px; }
+  html body.caesar-page-index .page-heading h1 { font-size: 21px; }
+  html body.caesar-page-index .eyebrow { font-size: 11px; }
+  html body.caesar-page-index .q-theme-toggle { top: 14px !important; left: 12px !important; }
+  html body.caesar-page-index .top-actions { padding-inline-start: 0; }
+  html body.caesar-page-index .top-actions .connection-chip { width: auto; max-width: 100%; padding-inline: 10px; font-size: 12px; }
+  html body.caesar-page-index .counter-strip { margin-bottom: 15px; }
+  html body.caesar-page-index .counter-card { padding: 6px 8px; }
+  html body.caesar-page-index .counter-card > div span { font-size: 10px; }
+  html body.caesar-page-index .counter-card > div strong { font-size: 13px; }
+  html body.caesar-page-index .cashier-rail { gap: 3px; padding: 6px; border: 0; border-radius: 14px; background: var(--q-rail-bg); }
+  html body.caesar-page-index .cashier-rail :is(a,button) { color: var(--q-rail-text) !important; min-width: 48px; min-height: 58px; font-size: 10px; }
+  html body.caesar-page-index .cashier-rail a:is([aria-current=page],:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)); }
+  html body.caesar-page-index .products { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+  html body.caesar-page-index .product-card { min-height: 178px; padding: 10px; }
+  html body.caesar-page-index .product-name { font-size: 14px; }
+  html body.caesar-page-index .q-product-price { font-size: 12px; }
+  html body.caesar-page-index .order-panel { height: min(92dvh,790px); padding: 14px 12px max(12px,env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0 !important; }
+  html body.caesar-page-index .order-tools { gap: 8px; }
+  html body.caesar-page-index .order-context { margin-top: 8px; }
+  html body.caesar-page-index .order-head h2 { font-size: 19px; }
+  html body.caesar-page-index .order-head { gap: 5px; padding-bottom: 8px; }
+  html body.caesar-page-index .mobile-cart-summary { font-size: 12px; }
+  html body.caesar-page-index .mobile-cart-summary strong { font-size: 18px; }
+  html body.caesar-page-index .pending-delivery-toggle { inset-block-end: 80px; min-height: 44px; color: var(--q-warning); font-size: 12px; }
+  html body.caesar-page-index .pending-delivery-toggle span { color: var(--q-on-warning); }
+  html body.caesar-page-index .pending-delivery-panel { inset-inline: auto 0; inset-block: 0; width: min(360px,calc(100vw - 24px)); height: 100dvh; max-height: 100dvh; padding: 20px 14px; border-radius: 20px 0 0 20px !important; box-shadow: var(--q-shadow) !important; transform: translateX(105%); transition: transform .2s ease,visibility .2s ease; }
+  html body.caesar-page-index.pending-delivery-open .pending-delivery-panel { transform: translateX(0); }
+  html body.caesar-page-index .pending-delivery-close { width: 44px; height: 44px; min-width: 44px; }
+  html body.caesar-page-index .payment-card { width: calc(100vw - 16px); padding: 16px; max-height: calc(100dvh - 16px); }
+  html body.caesar-page-index .payment-actions { bottom: -16px; margin: 0 -16px -16px; padding: 10px 16px max(16px,env(safe-area-inset-bottom)); }
+}

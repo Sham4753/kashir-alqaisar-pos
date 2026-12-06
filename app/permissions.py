@@ -90,6 +90,7 @@ DAILY_OPERATION_WRITE_PATTERNS = (
     r"/api/dine-in/sessions(?:/[^/]+)?(?:/(?:move|close))?",
     r"/api/kitchen/orders/[^/]+/status",
     r"/api/delivery/orders/[^/]+",
+    r"/api/delivery/orders/[^/]+/settle",
     r"/api/loyalty/redeem",
     r"/api/customers",
 )
@@ -149,6 +150,8 @@ ROUTE_POLICIES = (
     ("POST", "/api/printer/orders/<order_id>/retry", OPERATIONAL_ROLES),
     ("GET", "/api/reports/daily-items", MANAGER_ONLY),
     ("POST", "/api/printer/daily-report/print", MANAGER_ONLY),
+    ("GET", "/api/reports/closing-count", MANAGER_ONLY),
+    ("POST", "/api/printer/closing-count/print", MANAGER_ONLY),
     ("GET", "/api/held-orders", OPERATIONAL_ROLES),
     ("POST", "/api/held-orders", OPERATIONAL_ROLES),
     ("DELETE", "/api/held-orders/<hold_id>", OPERATIONAL_ROLES),
@@ -156,6 +159,7 @@ ROUTE_POLICIES = (
     ("POST", "/api/dine-in/sessions", OPERATIONAL_ROLES),
     ("POST", "/api/dine-in/sessions/<session_id>/close", OPERATIONAL_ROLES),
     ("POST", "/api/delivery/orders/<order_id>", OPERATIONAL_ROLES),
+    ("POST", "/api/delivery/orders/<order_id>/settle", OPERATIONAL_ROLES),
     ("POST", "/api/customers", OPERATIONAL_ROLES),
 )
 

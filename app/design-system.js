@@ -3,7 +3,8 @@
   const page = (location.pathname.split('/').pop() || 'welcome.html').replace(/\.html$/i, '').replace(/[^a-z0-9_-]/gi, '') || 'welcome';
   const body = document.body;
   const key = 'caesar-ui-theme';
-  const savedTheme = localStorage.getItem(key);
+  let savedTheme = 'light';
+  try { savedTheme = localStorage.getItem(key) || 'light'; } catch (_) { /* Storage may be blocked in WebView/private mode. */ }
   // يبدأ النظام بالهوية الفاتحة المناسبة لشاشات المطاعم، مع احترام التفضيل المحفوظ.
   const prefersDark = savedTheme === 'dark';
 
@@ -61,13 +62,13 @@
     return { dataUrl, bytes: best.blob.size, width: best.width, height: best.height };
   };
 
+  body.classList.remove('light', 'dark');
   body.classList.add('caesar-ui', `caesar-page-${page}`, prefersDark ? 'dark' : 'light');
 
   const updateButton = (button) => {
     const dark = body.classList.contains('dark');
-    button.innerHTML = dark
-      ? '<svg class="q-line-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path></svg>'
-      : '<svg class="q-line-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.5 8.5 0 1 0 20.5 14.2Z"></path></svg>';
+    button.innerHTML = window.CAESARIcons.svg(dark ? 'sun' : 'moon');
+    button.setAttribute('aria-pressed', String(dark));
     button.title = dark ? 'تفعيل الوضع الفاتح' : 'تفعيل الوضع الداكن';
     button.setAttribute('aria-label', button.title);
   };
@@ -79,7 +80,7 @@
   themeButton.addEventListener('click', () => {
     const dark = body.classList.toggle('dark');
     body.classList.toggle('light', !dark);
-    localStorage.setItem(key, dark ? 'dark' : 'light');
+    try { localStorage.setItem(key, dark ? 'dark' : 'light'); } catch (_) { /* Theme still works without persistence. */ }
     updateButton(themeButton);
   });
 
@@ -98,6 +99,7 @@
 
   document.addEventListener('DOMContentLoaded', () => {
     if (!document.querySelector('.q-theme-toggle')) document.body.appendChild(themeButton);
+    prepareNavigationIcons();
     applyLineIcons();
     cleanNativeOptionIcons();
     cleanResidualInterfacePictographs();
@@ -106,27 +108,25 @@
     enforceNavigationPrivileges();
   });
 
-  const iconMap = {
-    sale: '<path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h4"/>',
-    receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3zM9 8h6M9 12h6M9 16h4"/>',
-    printer: '<path d="M6 9V3h12v6M6 18H4V10h16v8h-2M7 14h10v7H7zM17 11h.01"/>',
-    cash: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M8 14h.01M12 14h5"/>',
-    kitchen: '<path d="M5 3v7M8 3v7M5 7h3M8 3v18M15 3v8a3 3 0 0 0 6 0V3M18 14v7"/>',
-    table: '<path d="M4 10h16v5H4zM7 15v6M17 15v6M8 10V6h8v4"/>',
-    box: '<path d="m3 7 9-4 9 4-9 4-9-4Z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/>',
-    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
-    users: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6M19 21v-2a6 6 0 0 0-3-5.2"/>',
-    settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.18 2.18-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56V21h-3.08v-.08a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.18-2.18.06-.06A1.7 1.7 0 0 0 6.8 15a1.7 1.7 0 0 0-1.56-1.04H5v-3.08h.24A1.7 1.7 0 0 0 6.8 9.84 1.7 1.7 0 0 0 6.46 7.96l-.06-.06 2.18-2.18.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1.04-1.56V4.5h3.08v.06a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.18 2.18-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.04H21v3.08h-.04A1.7 1.7 0 0 0 19.4 15Z"/>',
-    shield: '<path d="M12 3 20 6v5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/>',
-    eye: '<path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>',
-    refresh: '<path d="M20 11a8 8 0 0 0-14.9-3.9L3 10M4 5v5h5M4 13a8 8 0 0 0 14.9 3.9L21 14M20 19v-5h-5"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    lock: '<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>',
-    download: '<path d="M12 3v12M7 10l5 5 5-5M5 21h14"/>',
-    delete: '<path d="M4 7h16M10 11v6M14 11v6M9 7V4h6v3M6 7l1 14h10l1-14"/>',
-    back: '<path d="m14 6-6 6 6 6M9 12h11"/>',
-    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
-  };
+  const iconMap = window.CAESARIcons.paths;
+
+  function prepareNavigationIcons() {
+    const types = {index: 'sale', orders_list: 'receipt', kitchen: 'kitchen', tables: 'table', delivery: 'delivery', shift: 'shift', analytics: 'chart', dashboard: 'chart', settings: 'settings', printer_settings: 'printer', menu_manager: 'box', raw_materials: 'box', employees: 'users', attendance: 'shift', customers: 'users', debts: 'cash', manager_ops: 'shield', daily_guide: 'receipt', waiting_screen: 'shift', mobile: 'sale', qr_menu: 'all'};
+    const nav = document.querySelector('.q-appbar');
+    if (nav) body.classList.add('q-has-appbar');
+    document.querySelectorAll('.q-appbar a, .sidebar .nav a').forEach((link) => {
+      const target = (link.getAttribute('href') || '').split('#')[0].split('?')[0].split('/').pop().replace(/\.html$/, '');
+      const type = types[target] || 'sale';
+      const existing = link.querySelector('svg');
+      if (existing) { existing.innerHTML = iconMap[type]; existing.setAttribute('aria-hidden', 'true'); }
+      else link.insertBefore(buildIcon(type), link.firstChild);
+      if (!link.getAttribute('aria-label')) link.setAttribute('aria-label', link.textContent.trim());
+      if (!link.title) link.title = link.textContent.trim();
+    });
+    document.querySelectorAll('.q-appbar-brand-mark').forEach((mark) => {
+      if (!mark.querySelector('svg, img')) { mark.textContent = ''; mark.appendChild(buildIcon('sale')); }
+    });
+  }
 
   function iconType(text) {
     const label = String(text || '').replace(/\s+/g, ' ').trim();
