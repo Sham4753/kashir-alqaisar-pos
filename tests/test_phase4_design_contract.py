@@ -42,13 +42,13 @@ class Phase4DesignContractTests(unittest.TestCase):
                 self.assertTrue('defer' in theme_tag or text.index(icon_tag) < text.index(theme_tag))
 
     def test_final_imports_are_screen_only_and_before_rules(self):
-        css = (APP / "phase4.css").read_text()
+        css = (APP / "phase4.css").read_text(encoding="utf-8-sig")
         for asset in ASSETS[2:]:
             self.assertIn(f'@import url("./{asset}?v={VERSION}") screen;', css)
         self.assertIn("@media screen {", css)
         self.assertLess(css.rindex("@import "), css.index("@media screen {"))
         for name in ("phase4-admin.css", "phase4-operations.css"):
-            self.assertIn("@media screen {", (APP / name).read_text())
+            self.assertIn("@media screen {", (APP / name).read_text(encoding="utf-8-sig"))
 
     def test_offline_assets_are_in_windows_guard(self):
         build = (ROOT / "Setup_CAESAR_OneFile.ps1").read_text(encoding="utf-8-sig")
@@ -59,7 +59,7 @@ class Phase4DesignContractTests(unittest.TestCase):
         self.assertIn("$Phase4Assets", build)
 
     def test_theme_storage_read_and_write_are_guarded(self):
-        js = (APP / "design-system.js").read_text()
+        js = (APP / "design-system.js").read_text(encoding="utf-8-sig")
         self.assertRegex(js, r"try\s*\{\s*savedTheme\s*=\s*localStorage\.getItem\(key\).*?catch")
         self.assertRegex(js, r"try\s*\{\s*localStorage\.setItem\(key,.*?catch")
         self.assertIn("body.classList.remove('light', 'dark')", js)
@@ -68,13 +68,13 @@ class Phase4DesignContractTests(unittest.TestCase):
     def test_new_assets_have_no_remote_dependencies(self):
         for asset in ASSETS:
             with self.subTest(asset=asset):
-                text = (APP / asset).read_text()
+                text = (APP / asset).read_text(encoding="utf-8-sig")
                 self.assertNotRegex(text, r"(?:src|url)\s*[=(]\s*['\"]?https?://")
                 self.assertNotIn("cdn.", text.lower())
 
     def test_layout_files_do_not_redefine_palette(self):
         for path in APP.glob("phase4*.css"):
-            self.assertNotRegex(path.read_text(), r"--q-[\w-]+\s*:")
+            self.assertNotRegex(path.read_text(encoding="utf-8-sig"), r"--q-[\w-]+\s*:")
 
     def baseline(self, path):
         if not shutil.which("git"):

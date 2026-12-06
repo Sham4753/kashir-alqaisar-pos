@@ -36,33 +36,35 @@ html body.caesar-ui :is(input[type=checkbox],input[type=radio]) { min-height: 0 
 html body.caesar-ui :is(button,a,input,select,textarea,summary,[tabindex]):focus-visible { outline: 3px solid var(--q-brand-strong) !important; outline-offset: 3px; }
 html body.caesar-ui .q-theme-toggle { width: 44px !important; height: 44px !important; border-radius: 14px !important; z-index: 88; color: var(--q-brand-strong) !important; }
 html body.caesar-ui:not(.caesar-page-index) { padding-bottom: 78px; }
-html body.caesar-ui .q-appbar-brand-mark { color: var(--q-on-brand) !important; background: var(--q-brand) !important; }
-html body.caesar-ui .q-appbar a.q-appbar-link { font-size: 12px !important; }
+html body.caesar-ui.q-has-appbar .q-appbar-brand-mark { color: var(--q-on-brand) !important; background: var(--q-brand) !important; }
+html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link { font-size: 12px !important; }
+html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link span { color: inherit !important; }
+html body.caesar-ui.q-has-appbar .q-appbar .q-appbar-brand { color: var(--q-rail-text) !important; background: transparent !important; }
 
 /* Fixed, high-contrast black navigation on large screens, in either theme. */
 @media (min-width: 1081px) {
   html body.caesar-ui.q-has-appbar { padding-inline-start: 88px; }
-  html body.caesar-ui .q-appbar {
+  html body.caesar-ui.q-has-appbar .q-appbar {
     position: fixed !important; z-index: 60; inset-block: 0; inset-inline-start: 0;
     width: 88px; height: 100dvh; max-width: none; margin: 0 !important; padding: 14px 6px !important;
     display: flex; flex-direction: column; align-items: center; gap: 16px;
     overflow-y: auto; overflow-x: hidden; border: 0 !important; border-radius: 0 !important;
     background: var(--q-rail-bg) !important; color: var(--q-rail-text) !important;
   }
-  html body.caesar-ui .q-appbar-brand { margin: 0; flex-direction: column; gap: 6px; color: var(--q-rail-text) !important; font-size: 10px; }
-  html body.caesar-ui .q-appbar-brand > span:last-child { display: none; }
-  html body.caesar-ui .q-appbar-brand > svg { display: none; }
-  html body.caesar-ui .q-appbar-brand-mark { width: 44px; height: 44px; }
-  html body.caesar-ui .q-appbar-links { width: 100%; display: flex; flex-direction: column; overflow: visible; gap: 8px; }
-  html body.caesar-ui .q-appbar a.q-appbar-link {
+  html body.caesar-ui.q-has-appbar .q-appbar-brand { margin: 0; flex-direction: column; gap: 6px; color: var(--q-rail-text) !important; font-size: 10px; }
+  html body.caesar-ui.q-has-appbar .q-appbar-brand > span:last-child { display: none; }
+  html body.caesar-ui.q-has-appbar .q-appbar-brand > svg { display: none; }
+  html body.caesar-ui.q-has-appbar .q-appbar-brand-mark { width: 44px; height: 44px; }
+  html body.caesar-ui.q-has-appbar .q-appbar-links { width: 100%; display: flex; flex-direction: column; overflow: visible; gap: 8px; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link {
     display: flex; flex-direction: column; justify-content: center; gap: 5px;
     width: 100%; min-height: 64px !important; padding: 7px 2px !important;
     font-size: 10px !important; white-space: normal; text-align: center;
     color: var(--q-rail-muted) !important; border: 0 !important; background: transparent !important;
   }
-  html body.caesar-ui .q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
-  html body.caesar-ui .q-appbar a.q-appbar-link svg { width: 23px !important; height: 23px !important; margin: 0; }
-  html body.caesar-ui .q-appbar .q-appbar-status { margin-top: auto; padding: 6px 2px; background: transparent !important; color: var(--q-rail-muted) !important; font-size: 9px; white-space: normal; text-align: center; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link svg { width: 23px !important; height: 23px !important; margin: 0; }
+  html body.caesar-ui.q-has-appbar .q-appbar .q-appbar-status { margin-top: auto; padding: 6px 2px; background: transparent !important; color: var(--q-rail-muted) !important; font-size: 9px; white-space: normal; text-align: center; }
   html body.caesar-page-index .app { padding-right: 88px; }
   html body.caesar-page-index .sidebar {
     inset-inline-start: 0; inset-inline-end: auto; width: 88px; padding: 12px 5px;
@@ -91,9 +93,9 @@ html body.caesar-ui .q-appbar a.q-appbar-link { font-size: 12px !important; }
   html body.caesar-page-index.nav-open .nav-scrim { display: none !important; }
 }
 @media (max-width: 1080px) {
-  html body.caesar-ui .q-appbar { background: var(--q-rail-bg) !important; border: 0 !important; margin: 0 !important; border-radius: 0 !important; padding: 8px !important; }
-  html body.caesar-ui .q-appbar a { color: var(--q-rail-text) !important; }
-  html body.caesar-ui .q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar { background: var(--q-rail-bg) !important; border: 0 !important; margin: 0 !important; border-radius: 0 !important; padding: 8px !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar a { color: var(--q-rail-text) !important; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link:is(.active,:hover) { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)) !important; }
   html body.caesar-page-index .sidebar { background: var(--q-rail-bg) !important; transform: translateX(105%); }
   html body.caesar-page-index.nav-open .sidebar { transform: translateX(0); }
   html body.caesar-page-index .sidebar :is(.nav a,.nav-label,.nav-group-title,.brand-copy strong,.brand-copy small,.operator-copy strong,.operator-copy span,.sidebar-footnote) { color: var(--q-rail-text) !important; }
@@ -102,9 +104,9 @@ html body.caesar-ui .q-appbar a.q-appbar-link { font-size: 12px !important; }
 }
 @media (max-width: 600px) {
   html body.caesar-ui:not(.caesar-page-index) > :is(main,.container,.page) { max-width: 100%; padding-inline: 12px !important; }
-  html body.caesar-ui .q-appbar-links { flex: 1; min-width: 0; overflow-x: auto; }
-  html body.caesar-ui .q-appbar a.q-appbar-link { flex: 0 0 auto; min-width: 44px; }
-  html body.caesar-ui .q-appbar a.q-appbar-link > svg { margin: 0; }
+  html body.caesar-ui.q-has-appbar .q-appbar-links { flex: 1; min-width: 0; overflow-x: auto; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link { flex: 0 0 auto; min-width: 44px; }
+  html body.caesar-ui.q-has-appbar .q-appbar a.q-appbar-link > svg { margin: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
   html body.caesar-ui *, html body.caesar-ui *::before, html body.caesar-ui *::after { transition: none !important; animation-duration: .01ms !important; }
