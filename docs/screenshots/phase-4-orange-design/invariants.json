@@ -1,0 +1,313 @@
+{
+  "baseline": "7a610c3c7a862f390bb1a27db73e4bdedc857349",
+  "pages": [
+    {
+      "page": "analytics.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "attendance.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "customers.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "daily_guide.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "dashboard.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "debts.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "delivery.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "employees.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "expenses.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "index.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "kitchen.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "login.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "manager_ops.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "menu_manager.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "mobile.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "orders_list.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "printer_settings.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "qr_menu.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "raw_materials.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "settings.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "setup.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "shift.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "tables.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "waiting_screen.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    },
+    {
+      "page": "welcome.html",
+      "ids_and_data_attributes_identical": true,
+      "api_paths_identical": true
+    }
+  ],
+  "protected_files": [
+    {
+      "file": "app/__init__.py",
+      "byte_identical": true,
+      "sha256": "6474dc6f0c12ed724d92d1c1b1f9c7d1c24d07cf48c159d82c5cc7f7044e8e1b"
+    },
+    {
+      "file": "app/license_crypto.py",
+      "byte_identical": true,
+      "sha256": "8fca026e4c98ac23a0456606b8fe8885bd5b060c593b575d9b125a00fc7d6b8e"
+    },
+    {
+      "file": "app/permissions.py",
+      "byte_identical": true,
+      "sha256": "d68c2ef3da7338a407c33c95956b7bcd0c5fdc75beed66a040e4bc99529af37c"
+    },
+    {
+      "file": "app/server.py",
+      "byte_identical": true,
+      "sha256": "4fe5f4bdd5d892968d384376104af1b52c37dbecedfac64b5fb89146fbb9258f"
+    },
+    {
+      "file": "app/factory_data.json",
+      "byte_identical": true,
+      "sha256": "b000e5083d298ed757773489934d2e821b5a03c14eabd70831f326dd9c8ee976"
+    },
+    {
+      "file": "app/currency-manager.js",
+      "byte_identical": true,
+      "sha256": "c6083d01a4c3b7722b568e39b747a171d9f5b73a845953ba19e78fbdeb68b7a0"
+    },
+    {
+      "file": "app/pos-reprint.js",
+      "byte_identical": true,
+      "sha256": "dc37cca7c65e658b75699ca23b005eba153d69f11a677aca6f3a9a16b4606108"
+    },
+    {
+      "file": "app/pos-retry.js",
+      "byte_identical": true,
+      "sha256": "10380d8a736377ee26007639fe54a1d60d37517e239db041e7136240ea4c0b88"
+    }
+  ],
+  "changed_files": [
+    "Setup_CAESAR_OneFile.ps1",
+    "app/analytics.html",
+    "app/attendance.html",
+    "app/customers.html",
+    "app/daily_guide.html",
+    "app/dashboard.html",
+    "app/debts.html",
+    "app/delivery.html",
+    "app/design-system.js",
+    "app/employees.html",
+    "app/expenses.html",
+    "app/icons.js",
+    "app/index.html",
+    "app/kitchen.html",
+    "app/login.html",
+    "app/manager_ops.html",
+    "app/menu_manager.html",
+    "app/mobile.html",
+    "app/orders_list.html",
+    "app/palette-v3.css",
+    "app/phase4-admin.css",
+    "app/phase4-operations.css",
+    "app/phase4-pos.css",
+    "app/phase4.css",
+    "app/printer_settings.html",
+    "app/qr_menu.html",
+    "app/raw_materials.html",
+    "app/settings.html",
+    "app/setup.html",
+    "app/shift.html",
+    "app/tables.html",
+    "app/waiting_screen.html",
+    "app/welcome.html",
+    "tests/phase4_fixtures.py",
+    "tests/phase4_visual_qa.py",
+    "tests/test_phase4_design_contract.py"
+  ],
+  "all_passed": true,
+  "inline_scripts": [
+    {
+      "page": "analytics.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "attendance.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "customers.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "daily_guide.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "dashboard.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "debts.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "delivery.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "employees.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "expenses.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "index.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "kitchen.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "login.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "manager_ops.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "menu_manager.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "mobile.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "orders_list.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "printer_settings.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "qr_menu.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "raw_materials.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "settings.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "setup.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "shift.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "tables.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "waiting_screen.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    },
+    {
+      "page": "welcome.html",
+      "inline_business_scripts_identical_except_icon_registry": true
+    }
+  ]
+}
