@@ -35,6 +35,7 @@
 - [دليل_الطباعة_والصلاحيات_AR.md](../دليل_الطباعة_والصلاحيات_AR.md) — مرجع عملي للطباعة والأدوار.
 - [مصفوفة_الصلاحيات_AR.md](../مصفوفة_الصلاحيات_AR.md) — ملخص صلاحيات الصفحات والعمليات؛ المصدر التنفيذي هو `app/permissions.py`.
 - [PRINTER_COMPATIBILITY_AR.md](../PRINTER_COMPATIBILITY_AR.md) — توافق الطابعات.
+- [PHASE5_MULTI_PRINTER_AR.md](PHASE5_MULTI_PRINTER_AR.md) — إعداد ملفات الطابعات وربط الأقسام والوحدات والتقارير المثرية وقائمة تحقق اللابتوب.
 - [PRINTER_ORIENTATION_AR.md](../PRINTER_ORIENTATION_AR.md) — اتجاه ومقاسات الطباعة.
 - [PRINTER_MAINTENANCE_AR.md](../PRINTER_MAINTENANCE_AR.md) و[PRINTER_REPAIR_AR.md](../PRINTER_REPAIR_AR.md) — صيانة الطباعة وتشخيصها.
 - [DESIGN_SYSTEM_REPAIR_REPORT_AR.md](../DESIGN_SYSTEM_REPAIR_REPORT_AR.md) — تقرير تاريخي لإصلاحات التصميم.

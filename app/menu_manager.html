@@ -66,6 +66,7 @@
                 <input type="text" id="prodName" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="اسم المنتج">
                 <input type="number" id="prodPrice" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="السعر بالليرة السورية (ل.س)">
                 <input type="text" id="prodBarcode" inputmode="numeric" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder="الباركود (اختياري)">
+                <label class="block">الوحدة (اختياري؛ الافتراضي قطعة)<input type="text" id="prodUnit" maxlength="24" class="block w-full border rounded-lg px-4 py-2.5" placeholder="قطعة"></label>
 
                 <input type="text" id="prodModifiers" class="w-full border border-gray-300 rounded-lg px-4 py-2.5" placeholder="إضافات وسعرها: بدون بصل, زيادة جبنة:+500">
                 <input type="text" id="prodComboItems" class="w-full border border-gray-300 rounded-lg px-4 py-2.5" placeholder="مكونات الوجبة المركبة مفصولة بفاصلة (اختياري)">
@@ -104,6 +105,7 @@
                     <input type="text" id="newProdName" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 outline-none mb-3" placeholder="اسم المنتج الجديد">
                     <input type="number" id="newProdPrice" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 outline-none mb-3" placeholder="السعر بالليرة السورية (ل.س)">
                     <input type="text" id="newProdBarcode" inputmode="numeric" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 outline-none mb-3" placeholder="الباركود (اختياري)">
+                    <label class="block">الوحدة (اختياري؛ الافتراضي قطعة)<input type="text" id="newProdUnit" maxlength="24" class="block w-full border rounded-lg px-4 py-2.5" placeholder="قطعة"></label>
                     <input type="text" id="newProdModifiers" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3" placeholder="إضافات وسعرها: صوص:+250, بدون بصل (اختياري)">
                     <input type="text" id="newProdComboItems" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 mb-3" placeholder="مكونات الوجبة المركبة مفصولة بفاصلة (اختياري)">
                     <div class="flex gap-2 mb-3"><select id="newProdKitchenStation" class="flex-1 border border-gray-300 rounded-lg px-4 py-2.5"><option value="main">المطبخ الرئيسي</option><option value="grill">الشواية</option><option value="drinks">المشروبات</option><option value="fryer">المقالي</option><option value="dessert">الحلويات</option></select><input type="number" id="newProdOfferId" class="w-32 border border-gray-300 rounded-lg px-4 py-2.5" placeholder="رقم العرض"></div>
@@ -266,6 +268,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 document.getElementById('prodName').value = prod.name;
                 document.getElementById('prodPrice').value = prod.price;
                 document.getElementById('prodBarcode').value = prod.barcode || '';
+                document.getElementById('prodUnit').value = prod.unit || '';
+                document.getElementById('prodUnit').dataset.original = prod.unit || '';
                 document.getElementById('prodModifiers').value = formatModifierOptions(prod.modifiers || []);
                 document.getElementById('prodComboItems').value = (prod.combo_items || []).join(', ');
                 document.getElementById('prodKitchenStation').value = prod.kitchen_station || 'main';
@@ -375,7 +379,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const res = await fetch('/api/product/' + currentProdId, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name: n, price: p, image: currentProdImage, barcode: document.getElementById('prodBarcode').value.trim(), modifiers: parseModifierOptions(document.getElementById('prodModifiers').value), combo_items: document.getElementById('prodComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('prodKitchenStation').value, offer_id: parseInt(document.getElementById('prodOfferId').value) || null })
+                body: JSON.stringify({ name: n, price: p, image: currentProdImage, barcode: document.getElementById('prodBarcode').value.trim(), ...(document.getElementById('prodUnit').value !== document.getElementById('prodUnit').dataset.original ? {unit: document.getElementById('prodUnit').value.trim()} : {}), modifiers: parseModifierOptions(document.getElementById('prodModifiers').value), combo_items: document.getElementById('prodComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('prodKitchenStation').value, offer_id: parseInt(document.getElementById('prodOfferId').value) || null })
             });
             const data = await res.json();
             if (data.ok) {
@@ -415,13 +419,14 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const res = await fetch('/api/product', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ category: currentProdCat, id: maxId + 1, name: n, price: p, image: newProdImage, barcode: document.getElementById('newProdBarcode').value.trim(), modifiers: parseModifierOptions(document.getElementById('newProdModifiers').value), combo_items: document.getElementById('newProdComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('newProdKitchenStation').value, offer_id: parseInt(document.getElementById('newProdOfferId').value) || null })
+                body: JSON.stringify({ category: currentProdCat, id: maxId + 1, name: n, price: p, image: newProdImage, barcode: document.getElementById('newProdBarcode').value.trim(), unit: document.getElementById('newProdUnit').value.trim(), modifiers: parseModifierOptions(document.getElementById('newProdModifiers').value), combo_items: document.getElementById('newProdComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('newProdKitchenStation').value, offer_id: parseInt(document.getElementById('newProdOfferId').value) || null })
             });
             const data = await res.json();
             if (data.ok) {
                 document.getElementById('newProdName').value = '';
                 document.getElementById('newProdPrice').value = '';
                 document.getElementById('newProdBarcode').value = '';
+                document.getElementById('newProdUnit').value = '';
                 document.getElementById('newProdModifiers').value = '';
                 document.getElementById('newProdComboItems').value = '';
                 document.getElementById('newProdOfferId').value = '';

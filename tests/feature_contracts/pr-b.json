@@ -1,0 +1,81 @@
+{
+  "feature": "pr-b",
+  "base": "d4f1c51d166883270f67ddaccac6488b1abaeb59",
+  "markup_added": {
+    "menu_manager.html": [
+      [
+        "input",
+        [
+          [
+            "id",
+            "prodUnit"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "newProdUnit"
+          ]
+        ]
+      ]
+    ],
+    "printer_settings.html": [
+      [
+        "div",
+        [
+          [
+            "id",
+            "printerProfiles"
+          ]
+        ]
+      ]
+    ]
+  },
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "_dispatch_print_job",
+        "_print_worker",
+        "add_product",
+        "approved_order_items",
+        "print_closing_count_report",
+        "print_daily_items_report",
+        "queue_thermal_print",
+        "render_escpos_raster_payload",
+        "reprint_order",
+        "retry_failed_print",
+        "thermal_receipt_text",
+        "update_product"
+      ],
+      "added_definitions": [
+        "_a4_render_command",
+        "_dispatch_single_print_job",
+        "_record_routing_result",
+        "enriched_report_api",
+        "enriched_report_view",
+        "print_enriched_report",
+        "printer_profiles_api",
+        "test_printer_profile"
+      ],
+      "removed_statements": [],
+      "added_statements": [
+        "391d2188a50266e0aed23de7a5d59e8766dcfdf7fbec7d8cdedd91ece0c092ac",
+        "e71062601faea0d2d88f16308cfda33b9ac8c2ccc31d3bef46cf054508516dbc",
+        "139b9c933a4b3872ebd81fd16b5ff70c30180f8f9170abe83637dc59c88e4f5d"
+      ]
+    },
+    "permissions.py": {
+      "changed_definitions": [],
+      "added_definitions": [],
+      "removed_statements": [
+        "4778d26836efa7b9e87ae9b53b9169da394c513c34db22bbd52d2ffad427aa1d"
+      ],
+      "added_statements": [
+        "8d7bc09764435c67a26ce0a22875fa060af4ce113afb3f1c51cf063c5c0ad79f"
+      ]
+    }
+  }
+}
