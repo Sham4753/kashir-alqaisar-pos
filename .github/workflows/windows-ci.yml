@@ -14,9 +14,14 @@ jobs:
   test-and-package:
     runs-on: windows-latest
     timeout-minutes: 45
+    env:
+      PYTHONUTF8: '1'
+      CAESAR_VAULT_DIR: ${{ github.workspace }}/.ci-windows-test-vault
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4

@@ -1,5 +1,8 @@
-"""Phase 4 presentation boundaries; baseline checks skip in source-only ZIPs."""
-import ast
+"""Preserve approved main contracts; explicit per-PR scopes compose after review.
+
+Unchanged modules, functions, imports, constants and HTML contracts remain guarded.
+Source-only ZIPs without Git history may skip baseline comparisons; CI fetches all history.
+"""
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -12,17 +15,6 @@ APP = ROOT / "app"
 BASE = "d4f1c51d166883270f67ddaccac6488b1abaeb59"
 VERSION = "20261206-phase4"
 ASSETS = ("icons.js", "phase4.css", "phase4-pos.css", "phase4-operations.css", "phase4-admin.css")
-PHASE5_IDS = {'menu_manager.html': {'prodUnit', 'newProdUnit'}, 'printer_settings.html': {'printerProfiles'}}
-PHASE5_FUNCTIONS = {
-    'add_product', 'update_product', 'approved_order_items', 'print_daily_items_report',
-    'print_closing_count_report', 'render_escpos_raster_payload', 'thermal_receipt_text',
-    '_dispatch_print_job', '_print_worker', 'queue_thermal_print', 'retry_failed_print', 'reprint_order',
-}
-PHASE5_ROUTES = {
-    '/api/printer/profiles', '/api/printer/profiles/<profile_id>/test',
-    '/api/reports/daily-items/v2', '/api/reports/closing-count/v2',
-    '/api/printer/daily-report/v2/print', '/api/printer/closing-count/v2/print',
-}
 
 
 class MarkupContract(HTMLParser):
@@ -93,50 +85,87 @@ class Phase4DesignContractTests(unittest.TestCase):
             self.skipTest("git unavailable in source-only distribution")
         result = subprocess.run(["git", "show", f"{BASE}:{path}"], cwd=ROOT, capture_output=True)
         if result.returncode:
-            self.skipTest("phase-3d baseline unavailable in source-only/shallow checkout")
+            self.skipTest("approved main baseline unavailable in source-only/shallow checkout")
         return result.stdout
 
+    def feature_contracts(self):
+        import json
+        manifests = sorted((ROOT / 'tests' / 'feature_contracts').glob('pr-*.json'))
+        self.assertTrue(manifests, 'Explicit per-PR contracts must be present')
+        return [json.loads(path.read_text(encoding='utf-8')) for path in manifests]
+
     def test_ids_data_and_api_paths_are_unchanged(self):
-        for path in APP.glob("*.html"):
-            before = self.baseline(f"app/{path.name}").decode("utf-8-sig")
-            after = path.read_text(encoding="utf-8-sig")
+        from collections import Counter
+        specs = self.feature_contracts()
+        for path in APP.glob('*.html'):
+            before = self.baseline(f'app/{path.name}').decode('utf-8-sig')
+            after = path.read_text(encoding='utf-8-sig')
             with self.subTest(page=path.name):
-                original, current = MarkupContract(before).contract, MarkupContract(after).contract
-                allowed = PHASE5_IDS.get(path.name, set())
-                additions = [row for row in current if any(k == 'id' and v in allowed for k, v in row[1])]
-                self.assertEqual({v for _, attrs in additions for k, v in attrs if k == 'id'}, allowed)
-                self.assertEqual(original, [row for row in current if row not in additions])
-                self.assertEqual(re.findall(r"/api/[A-Za-z0-9_./{}?=-]+", before),
-                                 re.findall(r"/api/[A-Za-z0-9_./{}?=-]+", after))
+                before_contract = MarkupContract(before).contract
+                after_contract = MarkupContract(after).contract
+                for spec in specs:
+                    for key, target in (('markup_removed', before_contract), ('markup_added', after_contract)):
+                        for tag, attrs in spec.get(key, {}).get(path.name, []):
+                            entry = (tag, tuple(tuple(pair) for pair in attrs))
+                            self.assertIn(entry, target, f'{spec["feature"]}: {key}')
+                            target.remove(entry)
+                # Preserve all unmodified IDs/data attributes and their order.
+                self.assertEqual(before_contract, after_contract)
+                pattern = r'/api/[A-Za-z0-9_./{}?=-]+'
+                before_routes = Counter(re.findall(pattern, before))
+                after_routes = Counter(re.findall(pattern, after))
+                for spec in specs:
+                    for key, target in (('api_removed', before_routes), ('api_added', after_routes)):
+                        for route, count in spec.get(key, {}).get(path.name, {}).items():
+                            self.assertGreaterEqual(target[route], count)
+                            target[route] -= count
+                self.assertEqual(+before_routes, +after_routes)
 
     def test_business_and_print_modules_are_byte_identical(self):
-        for name in ("currency-manager.js", "pos-reprint.js", "pos-retry.js", "factory_data.json"):
+        import ast
+        import hashlib
+        from collections import Counter
+        specs = self.feature_contracts()
+        modules = {'server.py', 'permissions.py', 'currency-manager.js', 'pos-reprint.js', 'pos-retry.js', 'factory_data.json'}
+        modules.update(name for spec in specs for name in spec.get('modules', {}))
+        for name in sorted(modules):
             with self.subTest(module=name):
-                self.assertEqual(self.baseline(f"app/{name}"), (APP / name).read_bytes())
-
-    def test_all_unaffected_server_functions_are_byte_identical_including_accounting(self):
-        before = self.baseline('app/server.py').decode('utf-8-sig')
-        after = (APP / 'server.py').read_text(encoding='utf-8-sig')
-        functions = lambda source: {n.name: ast.get_source_segment(source, n) for n in ast.parse(source).body if isinstance(n, ast.FunctionDef)}
-        old, new = functions(before), functions(after)
-        changed = {name for name in old if old[name] != new.get(name)}
-        self.assertEqual(changed, PHASE5_FUNCTIONS)
-        for name in old.keys() - PHASE5_FUNCTIONS:
-            with self.subTest(function=name):
-                self.assertEqual(old[name], new.get(name))
-        # Product approval receives only a unit snapshot, not a price/math change.
-        self.assertEqual(old['approved_order_items'], new['approved_order_items'].replace("                         'unit': snapshot_unit(product.get('unit')),\n", ''))
-
-    def test_rbac_only_adds_explicit_manager_routes(self):
-        before = ast.parse(self.baseline('app/permissions.py').decode('utf-8-sig'))
-        after = ast.parse((APP / 'permissions.py').read_text(encoding='utf-8-sig'))
-        for node in after.body:
-            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'ROUTE_POLICIES' for t in node.targets):
-                extra = [entry for entry in node.value.elts if entry.elts[1].value in PHASE5_ROUTES]
-                self.assertEqual({entry.elts[1].value for entry in extra}, PHASE5_ROUTES)
-                self.assertTrue(all(entry.elts[2].id == 'MANAGER_ONLY' for entry in extra))
-                node.value.elts = [entry for entry in node.value.elts if entry not in extra]
-        self.assertEqual(ast.dump(before), ast.dump(after))
+                before = self.baseline(f'app/{name}')
+                after = (APP / name).read_bytes()
+                edits = [spec['modules'][name] for spec in specs if name in spec.get('modules', {})]
+                if not edits:
+                    # Git for Windows may check text out with CRLF. Normalize
+                    # that transport-only difference, never source statements.
+                    self.assertEqual(before.replace(b'\r\n', b'\n'), after.replace(b'\r\n', b'\n'))
+                    continue
+                # Feature scopes are explicit. Every other existing function,
+                # including accounting, must retain its exact logical AST.
+                old_tree = ast.parse(before.decode('utf-8-sig'))
+                new_tree = ast.parse(after.decode('utf-8-sig'))
+                definition = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
+                old_defs = {node.name: ast.dump(node) for node in old_tree.body if isinstance(node, definition)}
+                new_defs = {node.name: ast.dump(node) for node in new_tree.body if isinstance(node, definition)}
+                changed = {key for key in old_defs.keys() & new_defs.keys() if old_defs[key] != new_defs[key]}
+                allowed_changed = {key for edit in edits for key in edit.get('changed_definitions', [])}
+                allowed_added = {key for edit in edits for key in edit.get('added_definitions', [])}
+                self.assertEqual(changed, allowed_changed)
+                self.assertEqual(new_defs.keys() - old_defs.keys(), allowed_added)
+                self.assertFalse(old_defs.keys() - new_defs.keys(), 'Existing definitions may not disappear')
+                ignored = allowed_changed | allowed_added
+                def fingerprint(node):
+                    return hashlib.sha256(ast.dump(node).encode('utf-8')).hexdigest()
+                def statements(tree):
+                    return [fingerprint(node) for node in tree.body
+                            if not (isinstance(node, definition) and node.name in ignored)]
+                old_statements, new_statements = statements(old_tree), statements(new_tree)
+                for edit in edits:
+                    for key, target in (('removed_statements', old_statements), ('added_statements', new_statements)):
+                        for digest in edit.get(key, []):
+                            self.assertIn(digest, target)
+                            target.remove(digest)
+                # Hashes cover imports/constants/registration statements as well
+                # as unchanged definitions, without ignoring their ordering.
+                self.assertEqual(old_statements, new_statements)
 
 
 if __name__ == "__main__":

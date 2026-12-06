@@ -1,0 +1,100 @@
+name: Full regression (Linux and Windows)
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  regression:
+    name: Full tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    env:
+      PYTHONUTF8: '1'
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+      CAESAR_VAULT_DIR: ${{ github.workspace }}/.ci-regression-test-vault
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        id: native-python
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Linux native runtime and test dependencies
+        if: runner.os == 'Linux'
+        run: python -m pip install Flask==3.1.3 waitress==3.0.2 Pillow==12.3.0 reportlab==4.4.3 cryptography==45.0.7 arabic-reshaper==3.0.0 python-bidi==0.6.7 pytest==9.2.0
+      - name: Install isolated Windows test-only packages
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & '${{ steps.native-python.outputs.python-path }}' -m pip install --target '${{ runner.temp }}/caesar-pytest-deps' pytest==9.2.0
+          if ($LASTEXITCODE -ne 0) { throw 'Could not prepare isolated pytest dependencies.' }
+      - name: Linux full application unittest suite
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | tee application-unittest.log
+      - name: Windows full application unittest suite (embedded runtime)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          & .\python.exe -X faulthandler -m unittest discover -s tests -p 'test_*.py' -v 2>&1 | Tee-Object application-unittest.log
+          if ($LASTEXITCODE -ne 0) { throw 'Application unittest suite failed.' }
+      - name: Linux full updater unittest suite
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m unittest discover -s tools/tests -v 2>&1 | tee updater-unittest.log
+      - name: Windows full updater unittest suite (embedded runtime)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          & .\python.exe -m unittest discover -s tools/tests -v 2>&1 | Tee-Object updater-unittest.log
+          if ($LASTEXITCODE -ne 0) { throw 'Updater unittest suite failed.' }
+      - name: Linux all pytest tests and subtests
+        if: ${{ !cancelled() && runner.os == 'Linux' }}
+        shell: bash
+        run: |
+          set -o pipefail
+          python -m pytest -o 'pythonpath=. tests app' tests tools/tests -v --junitxml=regression-results.xml 2>&1 | tee pytest.log
+      - name: Windows all pytest tests and subtests (embedded runtime)
+        if: ${{ !cancelled() && runner.os == 'Windows' }}
+        shell: pwsh
+        run: |
+          $code = "import sys; sys.path.insert(0, r'${{ runner.temp }}/caesar-pytest-deps'); import pytest; raise SystemExit(pytest.main(['-o', 'pythonpath=. tests app', 'tests', 'tools/tests', '-v', '--junitxml=regression-results.xml']))"
+          & .\python.exe -X faulthandler -c $code 2>&1 | Tee-Object pytest.log
+          if ($LASTEXITCODE -ne 0) { throw 'Full pytest suite failed.' }
+      - name: Frontend verification
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          set -o pipefail
+          node tests/verify_frontend.mjs 2>&1 | tee frontend.log
+          git diff --check
+      - name: Retain full test evidence only (no application data)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regression-${{ matrix.os }}
+          path: |
+            application-unittest.log
+            updater-unittest.log
+            pytest.log
+            frontend.log
+            regression-results.xml
+          if-no-files-found: error
+          retention-days: 14
