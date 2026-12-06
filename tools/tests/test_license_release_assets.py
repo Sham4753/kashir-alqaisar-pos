@@ -38,6 +38,30 @@ class LicenseReleaseAssetsTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'LICENSE_PUBLIC_KEY_MISSING'):
                 validate_assets(app)
 
+    def test_update_builder_cli_works_without_tools_on_interpreter_search_path(self):
+        # Embedded Windows _pth does not add the invoked script directory.
+        # run_path plus -I reproduces that boundary on Linux as well.
+        with tempfile.TemporaryDirectory() as temporary:
+            folder = Path(temporary)
+            source = folder / 'OneFolder'
+            app = source / 'app'
+            app.mkdir(parents=True)
+            (source / 'CAESAR_POS.exe').write_bytes(b'synthetic executable')
+            for name in ('license_public_key.pem', 'license_public_keys.pem'):
+                (app / name).write_bytes((ROOT / 'app' / name).read_bytes())
+            output = folder / 'update.zip'
+            launcher = "import runpy, sys; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
+            result = subprocess.run(
+                [sys.executable, '-I', '-c', launcher,
+                 str(ROOT / 'tools' / 'build_update_package.py'),
+                 '--source', str(source), '--version', 'ci-isolated-cli',
+                 '--output', str(output)],
+                cwd=folder, capture_output=True, timeout=30,
+            )
+            self.assertEqual(result.returncode, 0, result.stderr.decode('utf-8', errors='replace'))
+            self.assertTrue(output.is_file())
+            self.assertIn(b'Created:', result.stdout)
+
     def test_exact_public_asset_allowlists_agree_across_build_and_apply(self):
         for prefix in ('app', '_internal/app', 'runtime/_internal/app'):
             for name in ('license_public_key.pem', 'license_public_keys.pem'):
