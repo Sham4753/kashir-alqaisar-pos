@@ -34,6 +34,10 @@ class BuildUpdatePackageTests(unittest.TestCase):
         public_key = Ed25519PrivateKey.generate().public_key().public_bytes(
             serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
         (self.source / "app" / "license_public_key.pem").write_bytes(public_key)
+        self.keyring = self.source / 'app' / 'license_public_keys.pem'
+        self.rotation_key = Ed25519PrivateKey.generate()
+        rotation_public = self.rotation_key.public_key().public_bytes(serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo)
+        self.keyring.write_bytes(public_key + rotation_public)
         (self.source / "_internal" / "python312.dll").write_bytes(b"runtime mock")
         pythonnet_runtime = self.source / "_internal" / "pythonnet" / "runtime"
         pythonnet_runtime.mkdir(parents=True)
@@ -58,6 +62,9 @@ class BuildUpdatePackageTests(unittest.TestCase):
         (self.source / "misc" / "app").mkdir(parents=True)
         (self.source / "misc" / "app" / "factory_data.json").write_text('{"unexpected": true}', encoding="utf-8")
         (self.source / "misc" / "app" / "license_public_key.pem").write_bytes(public_key)
+        (self.source / 'misc' / 'app' / 'license_public_keys.pem').write_bytes(public_key)
+        for name in ('Issue_CAESAR_License.cmd', 'Issue_CAESAR_License.ps1', 'create_vendor_keys.py'):
+            (self.source / name).write_text('vendor private tool', encoding='utf-8')
         (self.source / "generate_license.py").write_text("print('secret tool')", encoding="utf-8")
         self.output = self.root / "release" / "CAESAR_POS_Update_test-1.zip"
 
@@ -75,6 +82,7 @@ class BuildUpdatePackageTests(unittest.TestCase):
             self.assertIn("CAESAR_POS_Update_test-1/payload/CAESAR_POS/app/license_crypto.py", names)
             self.assertIn("CAESAR_POS_Update_test-1/payload/CAESAR_POS/app/factory_data.json", names)
             self.assertIn("CAESAR_POS_Update_test-1/payload/CAESAR_POS/app/license_public_key.pem", names)
+            self.assertEqual(archive.read('CAESAR_POS_Update_test-1/payload/CAESAR_POS/app/license_public_keys.pem'), self.keyring.read_bytes())
             self.assertIn("CAESAR_POS_Update_test-1/payload/CAESAR_POS/app/vendor/qrcode-8.2.dist-info/LICENSE", names)
             self.assertIn("CAESAR_POS_Update_test-1/payload/CAESAR_POS/_internal/click-8.4.2.dist-info/licenses/LICENSE.txt", names)
             self.assertNotIn("CAESAR_POS_Update_test-1/payload/CAESAR_POS/app/license/customer-license.txt", names)
@@ -95,7 +103,7 @@ class BuildUpdatePackageTests(unittest.TestCase):
                     self.assertFalse(lowered.endswith(".json"), name)
                 self.assertFalse(lowered.endswith((".db", ".sqlite", ".sqlite3", ".log")), name)
                 if lowered.endswith(".pem"):
-                    self.assertTrue(lowered.endswith("/app/license_public_key.pem"), name)
+                    self.assertTrue(lowered.endswith(("/app/license_public_key.pem", "/app/license_public_keys.pem")), name)
             payload_bytes = b"".join(archive.read(name) for name in names if "/payload/" in name)
             self.assertNotIn(b"private", payload_bytes)
             self.assertNotIn(b"signing secret", payload_bytes)
@@ -143,6 +151,38 @@ class BuildUpdatePackageTests(unittest.TestCase):
             serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
         with self.assertRaises(PackageError):
             build_package(self.source, self.output, "test-1")
+
+    def test_rejects_missing_keyring_or_legacy_anchor(self):
+        for name in ('license_public_key.pem', 'license_public_keys.pem'):
+            path = self.source / 'app' / name
+            original = path.read_bytes()
+            path.unlink()
+            with self.assertRaises(PackageError):
+                build_package(self.source, self.output, 'test-1')
+            self.assertFalse(self.output.exists())
+            path.write_bytes(original)
+
+    def test_rejects_private_material_and_garbage_at_public_keyring_path(self):
+        original = self.keyring.read_bytes()
+        private = self.rotation_key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+        for contents in (private, original + private, original + b'garbage', b''):
+            self.keyring.write_bytes(contents)
+            with self.assertRaises(PackageError):
+                build_package(self.source, self.output, 'test-1')
+            self.assertFalse(self.output.exists())
+
+    def test_public_key_list_is_preserved_in_supported_internal_layouts(self):
+        import shutil
+        source_app = self.source / 'app'
+        for layout in ('_internal/app', 'runtime/_internal/app'):
+            target = self.source / layout
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(source_app), str(target))
+            build_package(self.source, self.output, 'test-1')
+            with zipfile.ZipFile(self.output) as archive:
+                for name in ('license_public_key.pem', 'license_public_keys.pem'):
+                    self.assertEqual(archive.read(f'CAESAR_POS_Update_test-1/payload/CAESAR_POS/{layout}/{name}'), (target / name).read_bytes())
+            shutil.move(str(target), str(source_app))
 
 
 if __name__ == "__main__":

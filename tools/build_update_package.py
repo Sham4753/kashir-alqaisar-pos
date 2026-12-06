@@ -9,11 +9,12 @@ import sys
 import zipfile
 from pathlib import Path, PurePosixPath
 
-from cryptography.exceptions import UnsupportedAlgorithm
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-
 TOOLS_DIR = Path(__file__).resolve().parent
+# The embedded Windows interpreter uses _pth and does not add a script's folder.
+# Resolve this trusted sibling from the tool itself, not cwd or PYTHONPATH.
+sys.path.insert(0, str(TOOLS_DIR))
+from validate_license_assets import ASSET_NAMES, validate_assets  # noqa: E402
+
 REPO_ROOT = TOOLS_DIR.parent
 UPDATER_FILES = {
     "Apply_CAESAR_Update.ps1": TOOLS_DIR / "Apply_CAESAR_Update.ps1",
@@ -68,6 +69,9 @@ SAFE_STATIC_APP_PATHS = {
     ("app", "license_public_key.pem"),
     ("_internal", "app", "license_public_key.pem"),
     ("runtime", "_internal", "app", "license_public_key.pem"),
+    ("app", "license_public_keys.pem"),
+    ("_internal", "app", "license_public_keys.pem"),
+    ("runtime", "_internal", "app", "license_public_keys.pem"),
     ("pythonnet", "runtime", "python.runtime.deps.json"),
     ("_internal", "pythonnet", "runtime", "python.runtime.deps.json"),
     ("runtime", "_internal", "pythonnet", "runtime", "python.runtime.deps.json"),
@@ -129,7 +133,7 @@ def is_sensitive_or_nonpayload(relative: PurePosixPath) -> bool:
         return True
     if any("license" in part for part in parts[:-1]):
         return True
-    if name == "generate_license.py":
+    if name in {"generate_license.py", "create_vendor_keys.py", "issue_caesar_license.cmd", "issue_caesar_license.ps1"}:
         return True
     suffix = PurePosixPath(name).suffix.casefold()
     if suffix in BLOCKED_SUFFIXES:
@@ -148,6 +152,7 @@ def is_sensitive_or_nonpayload(relative: PurePosixPath) -> bool:
 def collect_payload(source: Path) -> tuple[list[tuple[Path, PurePosixPath]], list[PurePosixPath]]:
     included: list[tuple[Path, PurePosixPath]] = []
     excluded: list[PurePosixPath] = []
+    trust_dirs = set()
     for path in sorted(source.rglob("*")):
         relative = PurePosixPath(path.relative_to(source).as_posix())
         if path.is_symlink():
@@ -157,17 +162,19 @@ def collect_payload(source: Path) -> tuple[list[tuple[Path, PurePosixPath]], lis
         if not path.is_file():
             raise PackageError(f"Unsupported non-regular file in OneFolder: {relative}")
         parts = tuple(part.casefold() for part in relative.parts)
-        if parts in SAFE_STATIC_APP_PATHS and parts[-1] == "license_public_key.pem":
-            try:
-                public_key = serialization.load_pem_public_key(path.read_bytes())
-            except (ValueError, TypeError, UnsupportedAlgorithm) as error:
-                raise PackageError(f"Public-key asset is invalid: {relative}") from error
-            if not isinstance(public_key, Ed25519PublicKey):
-                raise PackageError(f"Public-key asset must be Ed25519: {relative}")
+        if parts in SAFE_STATIC_APP_PATHS and parts[-1] in ASSET_NAMES:
+            trust_dirs.add(path.parent)
         if is_sensitive_or_nonpayload(relative):
             excluded.append(relative)
             continue
         included.append((path, relative))
+    if not trust_dirs:
+        raise PackageError("LICENSE_PUBLIC_KEY_MISSING: no shipped public trust assets")
+    for app_dir in trust_dirs:
+        try:
+            validate_assets(app_dir)
+        except ValueError as error:
+            raise PackageError(str(error)) from error
     if not any(str(relative).casefold() == "caesar_pos.exe" for _, relative in included):
         raise PackageError("The executable was filtered; refusing to create an unusable update.")
     if not included:

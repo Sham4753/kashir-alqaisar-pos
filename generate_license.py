@@ -12,7 +12,8 @@ sys.path.insert(0, str(APP_DIR))
 
 from cryptography.hazmat.primitives import serialization  # noqa: E402
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey  # noqa: E402
-from license_crypto import license_message, license_number_for, normalize_machine_id  # noqa: E402
+from license_crypto import (license_message, license_number_for, normalize_machine_id,  # noqa: E402
+                            public_key_id, load_trusted_public_keys)
 
 PRIVATE_KEY_ENV = "CAESAR_LICENSE_PRIVATE_KEY_PATH"
 
@@ -35,13 +36,16 @@ def load_private_key(path):
     return key
 
 
-def generate(machine_id, private_key):
+def generate(machine_id, private_key, *, legacy=False):
     normalized_machine = normalize_machine_id(machine_id)
-    if not normalized_machine:
-        raise ValueError("Machine ID is required.")
+    if not normalized_machine or len(normalized_machine) > 128:
+        raise ValueError("Machine ID is required (maximum 128 characters).")
     license_id = license_number_for(normalized_machine)
-    signature = private_key.sign(license_message(normalized_machine, license_id))
+    key_id = None if legacy else public_key_id(private_key.public_key())
+    signature = private_key.sign(license_message(normalized_machine, license_id, key_id))
     license_key = base64.urlsafe_b64encode(signature).decode("ascii").rstrip("=")
+    if not legacy:
+        license_key = f"v2.{key_id}.{normalized_machine}.{license_key}"
     return license_id, license_key
 
 
@@ -50,16 +54,19 @@ def main(argv=None):
     parser.add_argument("--private-key", default=os.environ.get(PRIVATE_KEY_ENV),
                         help=f"Vendor Ed25519 private PEM path (or set {PRIVATE_KEY_ENV}); never put it in the application/repository.")
     parser.add_argument("--machine-id", help="Customer Machine ID; if omitted, prompt interactively.")
+    parser.add_argument("--legacy", action="store_true", help="Issue the original no-key_id format for older clients only.")
     parser.add_argument("--no-pause", action="store_true",
                         help="Do not pause after displaying the license (for wrapper scripts).")
     args = parser.parse_args(argv)
     if not args.private_key:
         parser.error(f"A vendor private key is required via --private-key or {PRIVATE_KEY_ENV}; no key is embedded or generated.")
     private_key = load_private_key(args.private_key)
+    if public_key_id(private_key.public_key()) not in load_trusted_public_keys():
+        raise SystemExit("LICENSE_UNTRUSTED_KEY: selected signer is not in the shipped public keyring; add only its PUBLIC key and rebuild first.")
     machine_id = args.machine_id if args.machine_id is not None else input("Machine ID: ").strip()
     if not machine_id:
         raise SystemExit("Machine ID is required.")
-    license_id, license_key = generate(machine_id, private_key)
+    license_id, license_key = generate(machine_id, private_key, legacy=args.legacy)
     print(f"\nProduct: CAESAR POS\nLicense ID: {license_id}\nLicense Key: {license_key}")
     if sys.stdin.isatty() and not args.no_pause:
         input("\nاضغط Enter للخروج...")

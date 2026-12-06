@@ -33,6 +33,7 @@ function Test-RelativePathAllowed([string] $RelativePath) {
     $knownStaticAsset = $normalized -in @(
         'app\factory_data.json', '_internal\app\factory_data.json', 'runtime\_internal\app\factory_data.json',
         'app\license_public_key.pem', '_internal\app\license_public_key.pem', 'runtime\_internal\app\license_public_key.pem',
+        'app\license_public_keys.pem', '_internal\app\license_public_keys.pem', 'runtime\_internal\app\license_public_keys.pem',
         'pythonnet\runtime\Python.Runtime.deps.json', '_internal\pythonnet\runtime\Python.Runtime.deps.json', 'runtime\_internal\pythonnet\runtime\Python.Runtime.deps.json',
         'pythonnet\runtime\System.Data.Common.dll', '_internal\pythonnet\runtime\System.Data.Common.dll', 'runtime\_internal\pythonnet\runtime\System.Data.Common.dll'
     )
@@ -54,7 +55,7 @@ function Test-RelativePathAllowed([string] $RelativePath) {
     }
     $name = [IO.Path]::GetFileName($normalized).ToLowerInvariant()
     $extension = [IO.Path]::GetExtension($normalized).ToLowerInvariant()
-    if ($name -eq 'generate_license.py' -or $extension -in @('.json', '.json5', '.jsonc', '.jsonl', '.ndjson', '.csv', '.tsv', '.db', '.sqlite', '.sqlite3', '.log', '.bak', '.key', '.pem', '.p12', '.pfx', '.p7b', '.p7c', '.env', '.lic', '.license', '.licence')) { return $false }
+    if ($name -in @('generate_license.py', 'create_vendor_keys.py', 'issue_caesar_license.cmd', 'issue_caesar_license.ps1') -or $extension -in @('.json', '.json5', '.jsonc', '.jsonl', '.ndjson', '.csv', '.tsv', '.db', '.sqlite', '.sqlite3', '.log', '.bak', '.key', '.pem', '.p12', '.pfx', '.p7b', '.p7c', '.env', '.lic', '.license', '.licence')) { return $false }
     if ($name -match 'license' -and $extension -eq '.txt') { return $false }
     if ($name -match '\.(sqlite|sqlite3|db)([-.](wal|shm|journal))?(\.|$)') { return $false }
     if ($name -match '\.log(\.|$)') { return $false }

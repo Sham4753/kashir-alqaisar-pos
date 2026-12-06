@@ -158,7 +158,8 @@ class SecurityAndPrintTests(unittest.TestCase):
         machine_id = server.local_machine_id()
         license_id, signature = generate_license.generate(machine_id, self.license_private_key)
         self.assertEqual(license_id, server.license_number_for(machine_id))
-        self.assertEqual(len(signature), 86)
+        self.assertTrue(signature.startswith('v2.'))
+        self.assertEqual(len(signature.split('.')[-1]), 86)
         self.assertTrue(server.verify_license(machine_id, license_id, signature))
 
     def test_ed25519_license_rejects_modified_signature(self):
@@ -201,7 +202,7 @@ class SecurityAndPrintTests(unittest.TestCase):
     def test_setup_fields_fit_license_id_and_ed25519_signature(self):
         setup = (APP_DIR / 'setup.html').read_text(encoding='utf-8')
         self.assertIn('id="licenseId" required maxlength="32"', setup)
-        self.assertIn('id="licenseKey" required maxlength="128"', setup)
+        self.assertIn('id="licenseKey" required maxlength="512"', setup)
 
     def test_operational_state_uses_wal_sqlite(self):
         server.load()
