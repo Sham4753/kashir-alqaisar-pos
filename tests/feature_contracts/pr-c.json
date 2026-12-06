@@ -1,0 +1,90 @@
+{
+  "feature": "pr-c",
+  "base": "d4f1c51d166883270f67ddaccac6488b1abaeb59",
+  "markup_added": {
+    "setup.html": [
+      [
+        "button",
+        [
+          [
+            "id",
+            "copyMachineId"
+          ]
+        ]
+      ],
+      [
+        "p",
+        [
+          [
+            "id",
+            "copyMachineIdStatus"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "copyReactivationMachineId"
+          ]
+        ]
+      ],
+      [
+        "p",
+        [
+          [
+            "id",
+            "copyReactivationMachineIdStatus"
+          ]
+        ]
+      ]
+    ]
+  },
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "installation_license_valid",
+        "reactivate_license",
+        "setup_initialize",
+        "setup_status"
+      ],
+      "added_definitions": [
+        "installation_license_error",
+        "license_error_response"
+      ],
+      "removed_statements": [],
+      "added_statements": [
+        "dd99d8a0dba075a0cdb41f8cfc929cc53d8e2d5c911da11c8ceb6fa186571b9c"
+      ]
+    },
+    "license_crypto.py": {
+      "changed_definitions": [
+        "license_message",
+        "load_public_key",
+        "public_key_path",
+        "verify_license_signature"
+      ],
+      "added_definitions": [
+        "_decode_signature",
+        "license_error",
+        "load_trusted_public_keys",
+        "parse_public_keys",
+        "public_key_id"
+      ],
+      "removed_statements": [
+        "64a14b00e3a411984736e812721d9b81ce41c174b47aba7d6c3131ccb39afdfe"
+      ],
+      "added_statements": [
+        "6ea5335a9eb1f0a2bd5212e7205569ea72b7aaab4fe01633cd2ccdf99b57376b",
+        "08abe8ed496b4cc0c5f1ed8722247a5d73c7a1b1db28f4b63d869a71005897fe",
+        "90d2a0df55fa4207aa462e9bd676ac54c6bd27ab3cb1c77581cd44510d69c2f2",
+        "0da240bbf947cf9ab1a39119fc07352af4f6ddaf8aa8f742b78afe2f912074e5",
+        "7bc673dfe94be1f07f8d2a2afdf34ce8a14038a03547af51c3e33bd16eafe4e0",
+        "5c047881a7f0af95bbce3001901a66d161ed43b0a36566e0eac2329a4403ee40",
+        "ae6bea068be9e59da6ae3643c697340f6a8a3b323c66022103b3888ac90f3e8e",
+        "e0f3b23e5ba1941219d736e82ea5225b765a893f45104de0ea6c79156f645468"
+      ]
+    }
+  }
+}
