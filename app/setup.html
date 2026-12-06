@@ -29,8 +29,10 @@
       <hr class="my-3"><h2 class="font-bold text-slate-700">ترخيص هذا الجهاز</h2>
       <p class="text-xs text-slate-500">أرسل Machine ID إلى المورّد لاستلام License ID وLicense Key.</p>
       <p class="text-xs text-slate-500">Machine ID: <code id="machineId" class="font-bold" style="user-select:all !important;-webkit-user-select:all !important;-moz-user-select:all !important;cursor:text"></code></p>
+      <button id="copyMachineId" type="button" class="border rounded-xl p-3" disabled>نسخ معرّف الجهاز</button>
+      <p id="copyMachineIdStatus" role="status" aria-live="polite" class="text-xs text-slate-600"></p>
       <input id="licenseId" required maxlength="32" class="w-full border rounded-xl p-3" placeholder="License ID">
-      <input id="licenseKey" required maxlength="128" class="w-full border rounded-xl p-3" placeholder="License Key">
+      <input id="licenseKey" required maxlength="512" dir="ltr" class="w-full border rounded-xl p-3" placeholder="License Key">
       <hr class="my-3"><h2 class="font-bold text-slate-700">حساب المدير الأول</h2>
       <input id="managerUsername" required class="w-full border rounded-xl p-3" placeholder="اسم المستخدم للمدير">
       <input id="managerPassword" required minlength="8" type="password" class="w-full border rounded-xl p-3" placeholder="كلمة المرور (8 أحرف على الأقل)">
@@ -43,9 +45,11 @@
     <p class="text-sm text-slate-600 mb-2">بيانات المطعم محفوظة. أرسل Machine ID إلى المورّد لاستلام ترخيص جديد.</p>
     <p class="text-sm font-bold text-slate-700 mb-2">المطعم: <span id="reactivationRestaurant"></span></p>
     <p class="text-xs text-slate-500 mb-4">Machine ID: <code id="reactivationMachineId" class="font-bold" style="user-select:all !important;-webkit-user-select:all !important;-moz-user-select:all !important;cursor:text"></code></p>
+    <button id="copyReactivationMachineId" type="button" class="border rounded-xl p-3" disabled>نسخ معرّف الجهاز</button>
+    <p id="copyReactivationMachineIdStatus" role="status" aria-live="polite" class="text-xs text-slate-600"></p>
     <form id="reactivationForm" class="space-y-3">
       <input id="reactivationLicenseId" required maxlength="32" class="w-full border rounded-xl p-3" placeholder="License ID">
-      <input id="reactivationLicenseKey" required maxlength="128" class="w-full border rounded-xl p-3" placeholder="License Key">
+      <input id="reactivationLicenseKey" required maxlength="512" dir="ltr" class="w-full border rounded-xl p-3" placeholder="License Key">
       <p id="reactivationError" class="hidden text-sm text-red-600 bg-red-50 p-3 rounded-xl"></p>
       <button id="reactivationButton" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-xl p-3.5">تفعيل الترخيص مع حفظ البيانات</button>
     </form>
@@ -55,10 +59,45 @@
 <script>
 const $=id=>document.getElementById(id);
 const showError=(id,message)=>{const el=$(id);el.textContent=message;el.classList.remove('hidden')};
-$('setupForm').addEventListener('submit',async e=>{e.preventDefault();$('setupError').classList.add('hidden');const p={restaurant_name:$('restaurantName').value,owner_name:$('ownerName').value,phone:$('phone').value,address:$('address').value,currency:$('currency').value,manager_username:$('managerUsername').value,manager_password:$('managerPassword').value,license_id:$('licenseId').value.trim(),license_key:$('licenseKey').value.trim()};try{const r=await fetch('/api/setup/initialize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});const d=await r.json();if(!r.ok||!d.ok){showError('setupError',d.error||'تعذر إكمال الإعداد');return}location.href='/welcome.html'}catch(x){showError('setupError','تعذر الاتصال بالخادم المحلي')}});
-$('reactivationForm').addEventListener('submit',async e=>{e.preventDefault();$('reactivationError').classList.add('hidden');const p={license_id:$('reactivationLicenseId').value.trim(),license_key:$('reactivationLicenseKey').value.trim()};try{const r=await fetch('/api/license/reactivate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});const d=await r.json();if(!r.ok||!d.ok){showError('reactivationError',d.error||'تعذر إعادة التفعيل');return}location.href='/welcome.html'}catch(x){showError('reactivationError','تعذر الاتصال بالخادم المحلي')}});
-fetch('/api/setup/status').then(r=>r.json()).then(d=>{if(d.setup_completed){if(d.license_valid){location.href='/welcome.html';return}$('initialSetup').classList.add('hidden');$('reactivation').classList.remove('hidden');$('pageTitle').textContent='إعادة تفعيل النظام';$('pageDescription').textContent='سيبقى المطعم والمستخدمون والبيانات كما هي.';$('reactivationRestaurant').textContent=d.restaurant_name||'';$('reactivationMachineId').textContent=d.machine_id||'';$('reactivationLicenseId').value=d.license_id||'';return}if(d.machine_id)$('machineId').textContent=d.machine_id}).catch(()=>{});
-$('machineId').addEventListener('click',()=>{const node=$('machineId');const range=document.createRange();range.selectNodeContents(node);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)});
-$('reactivationMachineId').addEventListener('click',()=>{const node=$('reactivationMachineId');const range=document.createRange();range.selectNodeContents(node);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)});
+const licenseErrors={
+  LICENSE_INVALID:'الترخيص غير صالح أو تم تعديله. تحقق من القيمتين كاملتين.',
+  LICENSE_MACHINE_MISMATCH:'الترخيص أو رقمه مرتبط بجهاز آخر. أرسل معرّف هذا الجهاز للمورّد.',
+  LICENSE_UNTRUSTED_KEY:'مفتاح التوقيع غير موثوق في هذه النسخة. اطلب تحديثًا رسميًا من المورّد.',
+  LICENSE_TRUST_UNAVAILABLE:'ملفات مفاتيح الثقة مفقودة أو تالفة. أصلح البرنامج دون حذف بيانات المطعم.'
+};
+const licenseError=d=>licenseErrors[d.error_code]||d.error||'تعذر التفعيل';
+function selectMachineId(id){const range=document.createRange();range.selectNodeContents($(id));const selection=window.getSelection();selection.removeAllRanges();selection.addRange(range)}
+async function copyMachineId(id,statusId){
+  const text=$(id).textContent;
+  if(!text){$(statusId).textContent='انتظر تحميل معرّف الجهاز.';return}
+  try{
+    if(!navigator.clipboard||!navigator.clipboard.writeText)throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(text);
+    $(statusId).textContent='تم نسخ معرّف الجهاز.';
+  }catch(error){
+    selectMachineId(id);
+    let copied=false;
+    try{copied=!!document.execCommand('copy')}catch(ignored){}
+    $(statusId).textContent=copied?'تم نسخ معرّف الجهاز.':'تعذر النسخ التلقائي. المعرّف محدد؛ انسخه يدويًا باستخدام Ctrl+C.';
+  }
+}
+$('copyMachineId').addEventListener('click',()=>copyMachineId('machineId','copyMachineIdStatus'));
+$('copyReactivationMachineId').addEventListener('click',()=>copyMachineId('reactivationMachineId','copyReactivationMachineIdStatus'));
+$('machineId').addEventListener('click',()=>selectMachineId('machineId'));
+$('reactivationMachineId').addEventListener('click',()=>selectMachineId('reactivationMachineId'));
+$('setupForm').addEventListener('submit',async e=>{e.preventDefault();$('setupError').classList.add('hidden');const p={restaurant_name:$('restaurantName').value,owner_name:$('ownerName').value,phone:$('phone').value,address:$('address').value,currency:$('currency').value,manager_username:$('managerUsername').value,manager_password:$('managerPassword').value,license_id:$('licenseId').value.trim(),license_key:$('licenseKey').value.trim()};try{const r=await fetch('/api/setup/initialize',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});const d=await r.json();if(!r.ok||!d.ok){showError('setupError',licenseError(d));return}location.href='/welcome.html'}catch(x){showError('setupError','تعذر الاتصال بالخادم المحلي')}});
+$('reactivationForm').addEventListener('submit',async e=>{e.preventDefault();$('reactivationError').classList.add('hidden');const p={license_id:$('reactivationLicenseId').value.trim(),license_key:$('reactivationLicenseKey').value.trim()};try{const r=await fetch('/api/license/reactivate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});const d=await r.json();if(!r.ok||!d.ok){showError('reactivationError',licenseError(d));return}location.href='/welcome.html'}catch(x){showError('reactivationError','تعذر الاتصال بالخادم المحلي')}});
+fetch('/api/setup/status').then(r=>{if(!r.ok)throw new Error('Status unavailable');return r.json()}).then(d=>{
+  for(const [id,button] of [['machineId','copyMachineId'],['reactivationMachineId','copyReactivationMachineId']]){
+    $(id).textContent=d.machine_id||'';$(button).disabled=!d.machine_id;
+  }
+  if(d.setup_completed){
+    if(d.license_valid){location.href='/welcome.html';return}
+    $('initialSetup').classList.add('hidden');$('reactivation').classList.remove('hidden');
+    $('pageTitle').textContent='إعادة تفعيل النظام';$('pageDescription').textContent='سيبقى المطعم والمستخدمون والبيانات كما هي.';
+    $('reactivationRestaurant').textContent=d.restaurant_name||'';$('reactivationLicenseId').value=d.license_id||'';
+    if(d.license_error_code)showError('reactivationError',licenseError({error_code:d.license_error_code}));
+  }
+}).catch(()=>{showError('setupError','تعذر تحميل حالة التفعيل ومعرّف الجهاز. أعد المحاولة دون بدء إعداد جديد.');$('setupButton').disabled=true;$('reactivationButton').disabled=true});
 </script>
 </body></html>

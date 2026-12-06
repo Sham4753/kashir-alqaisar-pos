@@ -22,8 +22,10 @@ if (-not (Test-Path -LiteralPath $PublicKey -PathType Leaf)) {
     throw 'LICENSE_PUBLIC_KEY_MISSING: create the vendor key pair and keep only the public key in app\license_public_key.pem.'
 }
 $env:PYTHONPATH = "$SitePackages;$Root\app;$Root"
-$probe = "import sys; from pathlib import Path; import _cffi_backend; from cryptography.hazmat.primitives import serialization; from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey; key=serialization.load_pem_public_key(Path(sys.argv[1]).read_bytes()); assert isinstance(key, Ed25519PublicKey); print('CFFI and Ed25519 runtime ready')"
-& $Python -c $probe $PublicKey
+$probe = "import _cffi_backend; print('CFFI runtime ready')"
+& $Python -c $probe
+if ($LASTEXITCODE -ne 0) { throw 'CFFI_BACKEND_INVALID: runtime import failed.' }
+& $Python (Join-Path $Root 'tools\validate_license_assets.py') (Join-Path $Root 'app')
 if ($LASTEXITCODE -ne 0) { throw 'LICENSE_PUBLIC_KEY_INVALID: runtime import or Ed25519 public-key validation failed.' }
 
 $privateFiles = Get-ChildItem -LiteralPath $Root -Recurse -File -Force -ErrorAction SilentlyContinue |

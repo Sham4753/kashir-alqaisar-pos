@@ -1,4 +1,5 @@
 """Phase 4 presentation boundaries; baseline checks skip in source-only ZIPs."""
+import ast
 from html.parser import HTMLParser
 from pathlib import Path
 import re
@@ -8,7 +9,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "app"
-BASE = "7a610c3c7a862f390bb1a27db73e4bdedc857349"
+BASE = "d4f1c51d166883270f67ddaccac6488b1abaeb59"
 VERSION = "20261206-phase4"
 ASSETS = ("icons.js", "phase4.css", "phase4-pos.css", "phase4-operations.css", "phase4-admin.css")
 
@@ -81,7 +82,7 @@ class Phase4DesignContractTests(unittest.TestCase):
             self.skipTest("git unavailable in source-only distribution")
         result = subprocess.run(["git", "show", f"{BASE}:{path}"], cwd=ROOT, capture_output=True)
         if result.returncode:
-            self.skipTest("phase-3d baseline unavailable in source-only/shallow checkout")
+            self.skipTest("approved-main baseline unavailable in source-only/shallow checkout")
         return result.stdout
 
     def test_ids_data_and_api_paths_are_unchanged(self):
@@ -89,14 +90,49 @@ class Phase4DesignContractTests(unittest.TestCase):
             before = self.baseline(f"app/{path.name}").decode("utf-8-sig")
             after = path.read_text(encoding="utf-8-sig")
             with self.subTest(page=path.name):
-                self.assertEqual(MarkupContract(before).contract, MarkupContract(after).contract)
+                contract = MarkupContract(after).contract
+                if path.name == 'setup.html':
+                    additions = {
+                        ('button', (('id', 'copyMachineId'),)),
+                        ('p', (('id', 'copyMachineIdStatus'),)),
+                        ('button', (('id', 'copyReactivationMachineId'),)),
+                        ('p', (('id', 'copyReactivationMachineIdStatus'),)),
+                    }
+                    self.assertEqual(set(contract) - set(MarkupContract(before).contract), additions)
+                    contract = [item for item in contract if item not in additions]
+                self.assertEqual(MarkupContract(before).contract, contract)
                 self.assertEqual(re.findall(r"/api/[A-Za-z0-9_./{}?=-]+", before),
                                  re.findall(r"/api/[A-Za-z0-9_./{}?=-]+", after))
 
     def test_business_and_print_modules_are_byte_identical(self):
-        for name in ("server.py", "permissions.py", "currency-manager.js", "pos-reprint.js", "pos-retry.js", "factory_data.json"):
+        for name in ("permissions.py", "currency-manager.js", "pos-reprint.js", "pos-retry.js", "factory_data.json"):
             with self.subTest(module=name):
                 self.assertEqual(self.baseline(f"app/{name}"), (APP / name).read_bytes())
+
+    def test_only_explicit_license_functions_change_in_server(self):
+        before = self.baseline('app/server.py').decode('utf-8-sig')
+        after = (APP / 'server.py').read_text(encoding='utf-8-sig')
+        changed = {'installation_license_valid', 'setup_status', 'setup_initialize', 'reactivate_license'}
+        added = {'installation_license_error', 'license_error_response'}
+        old_tree, new_tree = ast.parse(before), ast.parse(after)
+        old_functions = {node.name for node in old_tree.body if isinstance(node, ast.FunctionDef)}
+        new_functions = {node.name for node in new_tree.body if isinstance(node, ast.FunctionDef)}
+        self.assertEqual(new_functions - old_functions, added)
+        self.assertFalse(old_functions - new_functions)
+        new_import = ast.dump(ast.parse('from license_crypto import license_error, LICENSE_MACHINE_MISMATCH').body[0])
+
+        def protected_nodes(tree, source):
+            result = []
+            for node in tree.body:
+                if isinstance(node, ast.FunctionDef) and node.name in changed | added:
+                    continue
+                if ast.dump(node) == new_import:
+                    continue
+                # Exact bodies AND AST for every other function/statement, including all accounting.
+                result.append((ast.dump(node), ast.get_source_segment(source, node)))
+            return result
+
+        self.assertEqual(protected_nodes(old_tree, before), protected_nodes(new_tree, after))
 
 
 if __name__ == "__main__":

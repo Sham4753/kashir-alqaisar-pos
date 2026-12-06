@@ -32,6 +32,10 @@ try {
     [IO.File]::WriteAllText((Join-Path $sourceRoot 'CAESAR_POS.exe'), 'new executable payload')
     [IO.File]::WriteAllText((Join-Path $sourceRoot '_internal\runtime.txt'), 'new runtime payload')
     [IO.File]::WriteAllText((Join-Path $sourceRoot 'app\welcome.html'), 'new application payload')
+    $trustAssets = @('license_public_key.pem', 'license_public_keys.pem')
+    foreach ($asset in $trustAssets) {
+        Copy-Item -LiteralPath (Join-Path $repoRoot ('app\' + $asset)) -Destination (Join-Path $sourceRoot ('app\' + $asset))
+    }
     $systemDataAssembly = Join-Path $sourceRoot '_internal\pythonnet\runtime\System.Data.Common.dll'
     New-Item -ItemType Directory -Path (Split-Path -Parent $systemDataAssembly) -Force | Out-Null
     [IO.File]::WriteAllText($systemDataAssembly, 'approved .NET runtime assembly')
@@ -72,6 +76,9 @@ try {
     Assert-Equal ([IO.File]::ReadAllText((Join-Path $successRoot 'app\old-only.txt'))) 'keep old file' 'Unlisted old file was deleted'
     Assert-Equal ([IO.File]::ReadAllText((Join-Path $successRoot 'CAESAR_Vault\license.json'))) 'vault license marker' 'Vault license changed'
     Assert-Equal ([IO.File]::ReadAllText((Join-Path $successRoot 'CAESAR_Vault\data.json'))) 'vault data marker' 'Vault data changed'
+    foreach ($asset in $trustAssets) {
+        Assert-Equal ((Get-FileHash -LiteralPath (Join-Path $successRoot ('app\' + $asset))).Hash) ((Get-FileHash -LiteralPath (Join-Path $sourceRoot ('app\' + $asset))).Hash) 'Public trust asset changed or was omitted'
+    }
 
     # Rollback: force a late path conflict and verify previous files are restored.
     $rollbackRoot = Join-Path $testRoot 'rollback-install'
@@ -86,6 +93,9 @@ try {
     Assert-Equal ([IO.File]::ReadAllText((Join-Path $rollbackRoot '_internal\runtime.txt'))) 'rollback runtime' 'Runtime file did not roll back'
     Assert-Equal ([IO.File]::ReadAllText((Join-Path $rollbackRoot 'app\welcome.html'))) 'rollback application' 'App file did not roll back'
     Assert-Equal ([IO.File]::ReadAllText((Join-Path $rollbackRoot 'CAESAR_Vault\data.json'))) 'rollback vault marker' 'Rollback changed local data'
+    foreach ($asset in $trustAssets) {
+        if (Test-Path -LiteralPath (Join-Path $rollbackRoot ('app\' + $asset))) { throw 'New public trust asset was not rolled back.' }
+    }
 
     # Reject a database sidecar before any file is modified.
     $unsafePayload = Join-Path $unpackedRoot 'payload\CAESAR_POS\app\restaurant.sqlite3-wal'
@@ -103,6 +113,16 @@ try {
     $unsafeLicense = Invoke-Updater $updateScript $unsafeRoot
     if ($unsafeLicense.ExitCode -eq 0) { throw 'An update containing a customer license text file was accepted.' }
     Assert-Equal ([IO.File]::ReadAllText((Join-Path $unsafeRoot 'CAESAR_POS.exe'))) 'unsafe target unchanged' 'License-file rejection changed the target'
+
+    Remove-Item -LiteralPath $unsafeLicensePayload -Force
+    foreach ($forbiddenName in @('arbitrary-public.pem', 'Issue_CAESAR_License.ps1', 'Issue_CAESAR_License.cmd')) {
+        $forbiddenPath = Join-Path $payloadRoot ('app\' + $forbiddenName)
+        [IO.File]::WriteAllText($forbiddenPath, 'forbidden fixture')
+        $rejected = Invoke-Updater $updateScript $unsafeRoot
+        if ($rejected.ExitCode -eq 0) { throw "Forbidden PEM/vendor tool was accepted: $forbiddenName" }
+        Assert-Equal ([IO.File]::ReadAllText((Join-Path $unsafeRoot 'CAESAR_POS.exe'))) 'unsafe target unchanged' 'Forbidden-file rejection changed the target'
+        Remove-Item -LiteralPath $forbiddenPath -Force
+    }
 
     Write-Host 'Windows updater integration passed: apply, third-party license notice, Vault preservation, rollback, and unsafe-payload rejection.' -ForegroundColor Green
     $completed = $true

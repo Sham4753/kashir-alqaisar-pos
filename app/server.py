@@ -12,6 +12,7 @@ APP_SOURCE_PATH = os.path.dirname(os.path.abspath(__file__))
 if APP_SOURCE_PATH not in sys.path:
     sys.path.insert(0, APP_SOURCE_PATH)
 from license_crypto import LICENSE_ALGORITHM, license_number_for as _license_number_for, normalize_machine_id as _normalize_license_machine_id, verify_license_signature
+from license_crypto import license_error, LICENSE_MACHINE_MISMATCH
 from flask import Flask, request, jsonify, send_from_directory, send_file, session, redirect, Response
 from io import BytesIO
 from permissions import (
@@ -1189,14 +1190,32 @@ def verify_license(machine_id, number, key):
 
 def installation_license_valid(data):
     """يتحقق من الترخيص المسجل في كل تشغيل وطلب، لا في شاشة الإعداد فقط."""
+    return installation_license_error(data) is None
+
+
+def installation_license_error(data):
+    """Structured activation diagnosis; no changes to restaurant or accounting data."""
     commercial = data.get('settings', {}).get('commercial', {})
     if not commercial_setup_complete(data):
-        return True
+        return None
     current_machine = local_machine_id()
     stored_machine = normalize_machine_id(commercial.get('machine_id', ''))
     number = commercial.get('license_id', '')
     key = commercial.get('license_key', '')
-    return bool(stored_machine and stored_machine == current_machine and verify_license(current_machine, number, key))
+    error = license_error(current_machine, number, key)
+    if error:
+        return error
+    return None if stored_machine == current_machine else LICENSE_MACHINE_MISMATCH
+
+
+def license_error_response(code):
+    messages = {
+        'LICENSE_INVALID': 'الترخيص غير صالح أو تم تعديله. تحقق من License ID وLicense Key كاملين.',
+        'LICENSE_MACHINE_MISMATCH': 'الترخيص أو رقمه مرتبط بجهاز آخر. أرسل Machine ID الظاهر للمورّد.',
+        'LICENSE_UNTRUSTED_KEY': 'مفتاح توقيع الترخيص غير موثوق في هذه النسخة. اطلب تحديثًا رسميًا من المورّد.',
+        'LICENSE_TRUST_UNAVAILABLE': 'تعذر تحميل مفاتيح الثقة. أصلح حزمة البرنامج الرسمية دون حذف بيانات المطعم.',
+    }
+    return {'ok': False, 'error': messages.get(code, messages['LICENSE_INVALID']), 'error_code': code}
 
 def write_local_license(data):
     settings = data.setdefault('settings', {})
@@ -1239,7 +1258,8 @@ def setup_status():
                     'restaurant_name': settings.get('restaurant', {}).get('name', ''),
                     'license_id': commercial.get('license_id', ''), 'machine_id': local_machine_id(),
                     'license_required': not commercial_setup_complete(data),
-                    'license_valid': installation_license_valid(data)}
+                    'license_valid': installation_license_valid(data),
+                    'license_error_code': installation_license_error(data)}
     return jsonify(response)
 
 @app.route('/api/setup/initialize', methods=['POST'])
@@ -1255,8 +1275,9 @@ def setup_initialize():
     license_key = str(payload.get('license_key', '')).strip()
     if not restaurant_name or not manager_username or len(manager_password) < 8:
         return jsonify({'ok': False, 'error': 'اسم المطعم واسم المدير وكلمة مرور من 8 أحرف على الأقل مطلوبة'}), 400
-    if not license_id or len(license_id) > 32 or not license_key or len(license_key) > 128 or not verify_license(local_machine_id(), license_id, license_key):
-        return jsonify({'ok': False, 'error': 'رقم الترخيص أو مفتاح الترخيص غير صالحين لهذا الجهاز'}), 403
+    error = license_error(local_machine_id(), license_id, license_key)
+    if error:
+        return jsonify(license_error_response(error)), 403
     settings = data.setdefault('settings', {})
     settings['restaurant'] = {'name': restaurant_name, 'phone': str(payload.get('phone', '')).strip(), 'address': str(payload.get('address', '')).strip()}
     settings['currency'] = payload.get('currency', 'SYP') if payload.get('currency') in ('SYP', 'USD', 'EUR') else 'SYP'
@@ -1279,9 +1300,9 @@ def reactivate_license():
     machine_id = local_machine_id()
     license_id = str(payload.get('license_id', '')).strip().upper()
     license_key = str(payload.get('license_key', '')).strip()
-    if (not license_id or len(license_id) > 32 or not license_key or len(license_key) > 128
-            or not verify_license(machine_id, license_id, license_key)):
-        return jsonify({'ok': False, 'error': 'رقم الترخيص أو مفتاحه غير صالحين لهذا الجهاز.'}), 403
+    error = license_error(machine_id, license_id, license_key)
+    if error:
+        return jsonify(license_error_response(error)), 403
 
     settings = data.setdefault('settings', {})
     commercial = settings.setdefault('commercial', {})

@@ -112,9 +112,9 @@ function Test-PythonImport([string]$ModuleName) {
 }
 
 function Assert-Ed25519PublicKey([string]$KeyPath) {
-    $probe = "import sys; from pathlib import Path; from cryptography.hazmat.primitives import serialization; from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey; key=serialization.load_pem_public_key(Path(sys.argv[1]).read_bytes()); assert isinstance(key, Ed25519PublicKey), 'public key must be Ed25519'; print('Ed25519 public key validated')"
-    $code = Invoke-Native $Python @("-c", $probe, $KeyPath)
-    if ($code -ne 0) { throw ("LICENSE_PUBLIC_KEY_INVALID: expected a parseable Ed25519 public key: " + $KeyPath) }
+    $validator = Join-Path $ScriptDir 'tools\validate_license_assets.py'
+    $code = Invoke-Native $Python @('-B', $validator, (Split-Path -Parent $KeyPath))
+    if ($code -ne 0) { throw ("LICENSE_PUBLIC_KEY_INVALID: expected the complete public-only Ed25519 keyring: " + $KeyPath) }
 }
 
 function Test-ThirdPartyLicenseMetadata([string]$RelativePath) {
@@ -142,9 +142,10 @@ function Test-CustomerArtifact([string]$Path, [string]$Root) {
     if (-not $pathFull.StartsWith($rootFull, [StringComparison]::OrdinalIgnoreCase)) { return $true }
     $relative = $pathFull.Substring($rootFull.Length).Replace('/', '\')
     $safeStatic = @(
-        'factory_data.json', 'license_public_key.pem',
+        'factory_data.json', 'license_public_key.pem', 'license_public_keys.pem',
         'app\factory_data.json', '_internal\app\factory_data.json', 'runtime\_internal\app\factory_data.json',
         'app\license_public_key.pem', '_internal\app\license_public_key.pem', 'runtime\_internal\app\license_public_key.pem',
+        'app\license_public_keys.pem', '_internal\app\license_public_keys.pem', 'runtime\_internal\app\license_public_keys.pem',
         'pythonnet\runtime\Python.Runtime.deps.json', '_internal\pythonnet\runtime\Python.Runtime.deps.json', 'runtime\_internal\pythonnet\runtime\Python.Runtime.deps.json',
         'pythonnet\runtime\System.Data.Common.dll', '_internal\pythonnet\runtime\System.Data.Common.dll', 'runtime\_internal\pythonnet\runtime\System.Data.Common.dll'
     )
@@ -156,7 +157,7 @@ function Test-CustomerArtifact([string]$Path, [string]$Root) {
     }
     $name = [IO.Path]::GetFileName($relative).ToLowerInvariant()
     $extension = [IO.Path]::GetExtension($relative).ToLowerInvariant()
-    if ($name -eq 'generate_license.py' -or $name -in @('issue_caesar_license.cmd', '.license', '.license_secret', 'license.secret', 'license.json', 'license.txt')) { return $true }
+    if ($name -in @('generate_license.py', 'create_vendor_keys.py', 'issue_caesar_license.cmd', 'issue_caesar_license.ps1', '.license', '.license_secret', 'license.secret', 'license.json', 'license.txt')) { return $true }
     if ($name -match '(?i)(private|secret).*\.(pem|key|p12|pfx)$') { return $true }
     if ($extension -in @('.json', '.json5', '.jsonc', '.jsonl', '.ndjson', '.csv', '.tsv', '.db', '.sqlite', '.sqlite3', '.log', '.bak', '.key', '.pem', '.p12', '.pfx', '.p7b', '.p7c', '.lic', '.license', '.licence', '.env')) { return $true }
     if ($name -match '(?i)\.(sqlite|sqlite3|db)([-.](wal|shm|journal))?(\.|$)' -or $name -match '(?i)\.log(\.|$)') { return $true }
@@ -165,9 +166,16 @@ function Test-CustomerArtifact([string]$Path, [string]$Root) {
 }
 
 function Assert-NoCustomerArtifacts([string]$Root) {
+    $validatedTrustDirectories = @{}
     foreach ($entry in Get-ChildItem -LiteralPath $Root -Recurse -Force -ErrorAction Stop) {
         if (Test-CustomerArtifact -Path $entry.FullName -Root $Root) {
             throw ("CUSTOMER_BUILD_FORBIDDEN_FILE: sensitive or runtime data found in package tree: " + $entry.FullName)
+        }
+        if (-not $entry.PSIsContainer -and $entry.Name -in @('license_public_key.pem', 'license_public_keys.pem')) {
+            if (-not $validatedTrustDirectories.ContainsKey($entry.Directory.FullName)) {
+                $null = Assert-Ed25519PublicKey (Join-Path $entry.Directory.FullName 'license_public_key.pem')
+                $validatedTrustDirectories[$entry.Directory.FullName] = $true
+            }
         }
     }
 }
@@ -289,8 +297,11 @@ if (Test-Path -LiteralPath $WebView2Runtime) {
 
 $LicenseDataArguments = @()
 $PublicKeyPath = Join-Path $App "license_public_key.pem"
-if (-not (Test-Path -LiteralPath $PublicKeyPath -PathType Leaf)) {
-    throw "LICENSE_PUBLIC_KEY_MISSING: Create the vendor key pair and place only the public key at app\license_public_key.pem."
+$LicensePublicAssets = @('license_public_key.pem', 'license_public_keys.pem')
+foreach ($LicenseAsset in $LicensePublicAssets) {
+    if (-not (Test-Path -LiteralPath (Join-Path $App $LicenseAsset) -PathType Leaf)) {
+        throw "LICENSE_PUBLIC_KEY_MISSING: both the legacy anchor and public keyring must be shipped."
+    }
 }
 $null = Assert-Ed25519PublicKey $PublicKeyPath
 Remove-PythonBytecodeCache $App
@@ -329,12 +340,19 @@ $BundledAppDir = $BundledIndex.Directory.FullName
 $BundledPublicKey = Join-Path $BundledAppDir "license_public_key.pem"
 if (-not (Test-Path -LiteralPath $BundledPublicKey -PathType Leaf)) { throw "Bundled public license verification key is missing." }
 $null = Assert-Ed25519PublicKey $BundledPublicKey
+foreach ($LicenseAsset in $LicensePublicAssets) {
+    $SourceTrustAsset = Join-Path $App $LicenseAsset
+    $BundledTrustAsset = Join-Path $BundledAppDir $LicenseAsset
+    if ((Get-FileHash -LiteralPath $SourceTrustAsset -Algorithm SHA256).Hash -ne (Get-FileHash -LiteralPath $BundledTrustAsset -Algorithm SHA256).Hash) {
+        throw "Bundled public keyring is incomplete or stale: $LicenseAsset"
+    }
+}
 Remove-PythonBytecodeCache $ProductDir
 Assert-NoCustomerArtifacts $ProductDir
 $ForbiddenBundledFiles = @(Get-ChildItem -LiteralPath $ProductDir -File -Recurse -Force | Where-Object {
     $relativePath = $_.FullName.Substring($ProductDir.Length).TrimStart('\')
     (-not (Test-ThirdPartyLicenseMetadata -RelativePath $relativePath)) -and
-        ($_.Name -in @(".license_secret", "license.secret", ".license", "license.txt", "license.json", "generate_license.py", "Issue_CAESAR_License.cmd") -or
+        ($_.Name -in @(".license_secret", "license.secret", ".license", "license.txt", "license.json", "generate_license.py", "create_vendor_keys.py", "Issue_CAESAR_License.cmd", "Issue_CAESAR_License.ps1") -or
         $_.Name -match "(?i)(private|secret).*\.pem$")
 })
 if ($ForbiddenBundledFiles.Count -gt 0) {
