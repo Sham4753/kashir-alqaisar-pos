@@ -1,0 +1,1100 @@
+/* Phase 4 / stage D: administration and auxiliary screens.
+ * Presentation only. Loaded after the legacy sheets by phase4.css.
+ * The shared shell owns the 88px desktop rail and all q-* palette values.
+ * Screen-only rules intentionally leave every print layout unchanged.
+ * No visibility rules: [hidden], .hidden, .panel, and accordion state remain
+ * controlled by the existing markup/scripts. Printer preview descendants
+ * are excluded from every descendant rule on that page.
+ */
+@media screen {
+  /* Administrative canvas. No extra rail offset: the shared shell reserves it. */
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials,
+    .caesar-page-dashboard, .caesar-page-manager_ops, .caesar-page-customers,
+    .caesar-page-debts, .caesar-page-daily_guide, .caesar-page-qr_menu) {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+    .caesar-page-employees, .caesar-page-raw_materials,
+    .caesar-page-printer_settings, .caesar-page-debts) > .container,
+  html body.caesar-ui:is(.caesar-page-settings, .caesar-page-expenses,
+    .caesar-page-dashboard, .caesar-page-manager_ops, .caesar-page-customers,
+    .caesar-page-qr_menu) > main {
+    width: 100%;
+    max-width: 1280px !important;
+    min-width: 0;
+    margin-block: 0;
+    padding: 28px clamp(16px, 2.4vw, 32px) 76px !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+    .caesar-page-employees, .caesar-page-raw_materials,
+    .caesar-page-printer_settings, .caesar-page-debts) > .container > .flex:first-child,
+  html body.caesar-ui:is(.caesar-page-expenses, .caesar-page-dashboard,
+    .caesar-page-manager_ops, .caesar-page-customers, .caesar-page-qr_menu) main > header,
+  html body.caesar-page-settings .intro {
+    min-width: 0;
+    min-height: 88px;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 20px 22px !important;
+    margin-bottom: 22px !important;
+    border: 1px solid var(--q-line) !important;
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-expenses, .caesar-page-dashboard,
+    .caesar-page-manager_ops, .caesar-page-customers, .caesar-page-qr_menu) main > header::before {
+    width: 4px;
+    background: var(--q-brand) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-dashboard,
+    .caesar-page-manager_ops, .caesar-page-customers, .caesar-page-debts,
+    .caesar-page-daily_guide, .caesar-page-qr_menu) :is(h1, h2, h3) {
+    line-height: 1.4;
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-printer_settings,
+    .caesar-page-dashboard, .caesar-page-manager_ops, .caesar-page-customers,
+    .caesar-page-debts, .caesar-page-daily_guide, .caesar-page-qr_menu)
+    :is(.container > .flex:first-child, main > header, .intro) h1 {
+    margin: 0;
+    font-size: clamp(23px, 2.15vw, 30px) !important;
+    font-weight: 800 !important;
+  }
+
+  /* Only actual page cards, not every nested section or rounded utility. */
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+    .caesar-page-employees, .caesar-page-raw_materials,
+    .caesar-page-printer_settings, .caesar-page-debts) > .container > .bg-white,
+  html body.caesar-ui:is(.caesar-page-expenses, .caesar-page-manager_ops) main > .bg-white,
+  html body.caesar-page-manager_ops main > .grid > section,
+  html body.caesar-page-dashboard main > section > article,
+  html body.caesar-page-customers #customersGrid > article,
+  html body.caesar-page-settings .card {
+    min-width: 0;
+    border: 1px solid var(--q-line) !important;
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+    .caesar-page-employees, .caesar-page-printer_settings, .caesar-page-debts)
+    > .container > .bg-white,
+  html body.caesar-page-settings .card,
+  html body.caesar-page-manager_ops main > .grid > section {
+    padding: 22px !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+    .caesar-page-employees, .caesar-page-raw_materials, .caesar-page-debts)
+    > .container > .bg-white > h2,
+  html body.caesar-page-settings .card > h2,
+  html body.caesar-page-manager_ops main > .grid > section > h2 {
+    margin-bottom: 16px;
+    font-size: 19px;
+    font-weight: 800;
+  }
+
+  /* Intrinsic minimum widths must not force a 390px page wider. */
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-dashboard,
+    .caesar-page-manager_ops, .caesar-page-customers, .caesar-page-debts,
+    .caesar-page-daily_guide, .caesar-page-qr_menu)
+    :is(.grid, .fields, .actions, .flex, article, .card, .field, .flex-1) {
+    min-width: 0;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-dashboard,
+    .caesar-page-manager_ops, .caesar-page-customers, .caesar-page-debts,
+    .caesar-page-daily_guide, .caesar-page-qr_menu) .grid > * {
+    min-width: 0;
+  }
+
+  /* Forms: consistent heights without enlarging checkbox/radio/range widgets. */
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-manager_ops, .caesar-page-debts,
+    .caesar-page-login, .caesar-page-setup, .caesar-page-welcome)
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea),
+  html body.caesar-ui.caesar-page-printer_settings
+    :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]), select, textarea):not(.receipt-preview-shell *) {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 46px;
+    padding: 11px 13px !important;
+    border: 1px solid var(--q-line-strong) !important;
+    border-radius: 11px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-manager_ops, .caesar-page-debts,
+    .caesar-page-login, .caesar-page-setup, .caesar-page-welcome) textarea,
+  html body.caesar-page-printer_settings textarea:not(.receipt-preview-shell *) {
+    min-height: 100px;
+    resize: vertical;
+  }
+
+  html body.caesar-ui:is(.caesar-page-settings, .caesar-page-menu_manager,
+    .caesar-page-raw_materials, .caesar-page-setup) input[type="file"],
+  html body.caesar-page-printer_settings input[type="file"]:not(.receipt-preview-shell *) {
+    width: 100%;
+    overflow: hidden;
+    font-size: 13px;
+  }
+
+  html body.caesar-ui:is(.caesar-page-settings, .caesar-page-menu_manager,
+    .caesar-page-raw_materials, .caesar-page-setup) input::file-selector-button,
+  html body.caesar-page-printer_settings input:not(.receipt-preview-shell *)::file-selector-button {
+    margin-inline-end: 10px;
+    padding: 5px 9px;
+    border: 1px solid var(--q-line);
+    border-radius: 7px;
+    background: var(--q-surface-muted);
+    color: var(--q-ink);
+    font: inherit;
+  }
+
+  html body.caesar-page-settings .check input,
+  html body.caesar-page-printer_settings input:is([type="checkbox"], [type="radio"]):not(.receipt-preview-shell *) {
+    width: 19px;
+    height: 19px;
+    min-height: 0;
+    flex: 0 0 auto;
+    padding: 0 !important;
+    accent-color: var(--q-brand) !important;
+    box-shadow: none !important;
+  }
+
+  /* Button intent: orange is primary; outlined neutrals are secondary;
+     destructive actions keep the shared semantic danger pair. */
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-dashboard, .caesar-page-manager_ops,
+    .caesar-page-customers, .caesar-page-debts, .caesar-page-daily_guide,
+    .caesar-page-login, .caesar-page-setup, .caesar-page-welcome)
+    :is(button, a.primary, a.secondary, a[class*="bg-"], .guide-link),
+  html body.caesar-ui.caesar-page-printer_settings button:not(.receipt-preview-shell *) {
+    max-width: 100%;
+    min-height: 44px;
+    padding-block: 10px;
+    border-radius: 11px !important;
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 700 !important;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-dashboard, .caesar-page-manager_ops,
+    .caesar-page-customers, .caesar-page-debts, .caesar-page-daily_guide,
+    .caesar-page-login, .caesar-page-setup, .caesar-page-welcome)
+    :is(button, a):is(.primary, [class*="bg-blue-"], [class*="bg-indigo-"],
+      [class*="bg-sky-"], [class*="bg-violet-"], [class*="bg-purple-"],
+      [class*="bg-teal-"], [class*="bg-green-"], [class*="bg-emerald-"]),
+  html body.caesar-ui.caesar-page-printer_settings
+    button:is([class*="bg-blue-"], [class*="bg-indigo-"], [class*="bg-emerald-"]):not(.receipt-preview-shell *) {
+    border: 1px solid var(--q-brand) !important;
+    background: var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-dashboard, .caesar-page-manager_ops,
+    .caesar-page-customers, .caesar-page-debts, .caesar-page-daily_guide,
+    .caesar-page-login, .caesar-page-setup, .caesar-page-welcome)
+    :is(button, a):is(.primary, [class*="bg-blue-"], [class*="bg-indigo-"],
+      [class*="bg-purple-"], [class*="bg-green-"], [class*="bg-emerald-"]):hover:not(:disabled),
+  html body.caesar-ui.caesar-page-printer_settings
+    button:is([class*="bg-blue-"], [class*="bg-indigo-"]):hover:not(:disabled):not(.receipt-preview-shell *) {
+    background: var(--q-brand-strong) !important;
+    border-color: var(--q-brand-strong) !important;
+    filter: none !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-settings,
+    .caesar-page-menu_manager, .caesar-page-expenses, .caesar-page-employees,
+    .caesar-page-raw_materials, .caesar-page-dashboard, .caesar-page-manager_ops,
+    .caesar-page-customers, .caesar-page-debts, .caesar-page-daily_guide,
+    .caesar-page-login, .caesar-page-setup, .caesar-page-welcome)
+    :is(button, a):is(.secondary, [class*="bg-gray-"], [class*="bg-slate-"], .bg-white),
+  html body.caesar-ui.caesar-page-printer_settings
+    button:is([class*="bg-gray-"], [class*="bg-slate-"], .bg-white):not(.receipt-preview-shell *) {
+    border: 1px solid var(--q-line-strong) !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-settings .danger,
+  html body.caesar-ui:is(.caesar-page-menu_manager, .caesar-page-employees,
+    .caesar-page-debts) button[class*="bg-red-"],
+  html body.caesar-ui:is(.caesar-page-expenses, .caesar-page-menu_manager)
+    button[class*="text-red-"],
+  html body.caesar-page-printer_settings button[class*="text-red-"]:not(.receipt-preview-shell *) {
+    border: 1px solid color-mix(in srgb, var(--q-danger) 45%, var(--q-line)) !important;
+    background: var(--q-danger-soft) !important;
+    color: var(--q-danger) !important;
+  }
+
+  html body.caesar-ui.caesar-page-employees #cashierAdvanceBox button,
+  html body.caesar-ui.caesar-page-analytics #printClosingCount80 {
+    border: 1px solid var(--q-brand) !important;
+    background: var(--q-brand-soft) !important;
+    color: var(--q-ink) !important;
+  }
+
+  /* Header/export actions wrap without suppressing any existing control. */
+  html body.caesar-page-analytics > .container > .flex:first-child > .flex,
+  html body.caesar-page-customers main > header > .flex,
+  html body.caesar-page-analytics #results > .no-print,
+  html body.caesar-page-settings :is(.actions, .toplinks) {
+    flex-wrap: wrap;
+    gap: 9px;
+  }
+
+  html body.caesar-page-analytics .report-action-button {
+    flex: 1 1 170px;
+    min-height: 46px;
+  }
+
+  html body.caesar-page-analytics > .container > .flex:first-child > .flex {
+    flex: 1 1 100%;
+  }
+
+  html body.caesar-page-analytics #results > .no-print > button {
+    flex: 1 1 180px;
+  }
+
+  /* Tables scroll inside their existing wrappers, not on the document. */
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-expenses)
+    :is(.overflow-x-auto, .overflow-auto) {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--q-line-strong) var(--q-surface-muted);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-expenses)
+    :is(.overflow-x-auto, .overflow-auto) > table:not([hidden]):not(.hidden) {
+    display: table !important;
+    width: 100%;
+    min-width: 680px;
+    overflow: visible;
+    border-radius: 12px !important;
+    background: var(--q-surface) !important;
+    white-space: normal;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-expenses) table :is(th, td) {
+    padding: 12px 14px !important;
+    font-size: 14px;
+    line-height: 1.6;
+    border-bottom: 1px solid var(--q-line);
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-expenses) table th {
+    font-size: 13px;
+    white-space: nowrap;
+    background: var(--q-surface-muted) !important;
+  }
+
+  html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-expenses) table td {
+    max-width: 300px;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Analytics summary: quiet cards and readable large values, never rainbow tiles. */
+  html body.caesar-page-analytics #results > .grid,
+  html body.caesar-page-analytics #results > div > .grid,
+  html body.caesar-page-analytics #excelPreviewBody > .grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 12px;
+  }
+
+  html body.caesar-ui.caesar-page-analytics #results > .grid > div,
+  html body.caesar-ui.caesar-page-analytics #results > div > .grid > div,
+  html body.caesar-ui.caesar-page-analytics #excelPreviewBody > .grid > div {
+    min-width: 0;
+    padding: 17px !important;
+    border: 1px solid var(--q-line) !important;
+    border-inline-start: 3px solid var(--q-brand) !important;
+    border-radius: 12px !important;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-ui.caesar-page-analytics #results > .grid > div > div,
+  html body.caesar-ui.caesar-page-analytics #results > div > .grid > div > div,
+  html body.caesar-ui.caesar-page-analytics #excelPreviewBody > .grid > div > div {
+    color: var(--q-ink) !important;
+    overflow-wrap: anywhere;
+    line-height: 1.45;
+  }
+
+  html body.caesar-page-analytics #results > .grid > div > div:first-child,
+  html body.caesar-page-analytics #results > div > .grid > div > div:first-child {
+    margin-bottom: 8px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  html body.caesar-page-analytics #results > .grid > div > div:last-child,
+  html body.caesar-page-analytics #results > div > .grid > div > div:last-child {
+    font-size: clamp(21px, 1.9vw, 27px);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  html body.caesar-page-analytics #results > .grid > div:has(#netProfit) {
+    border-color: var(--q-brand) !important;
+    background: var(--q-brand-soft) !important;
+  }
+
+  html body.caesar-page-analytics :is(#profitabilityList, #productSales) {
+    max-height: 420px;
+    padding-inline-end: 4px;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+  }
+
+  html body.caesar-page-analytics :is(#profitabilityList, #productSales) .flex {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  html body.caesar-page-analytics #excelPreviewModal > div {
+    width: 100%;
+    min-width: 0;
+    max-height: 88dvh;
+    padding: 22px !important;
+    border: 1px solid var(--q-line);
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+  }
+
+  html body.caesar-page-analytics #excelPreviewInvoices > li,
+  html body.caesar-page-analytics #excelPreviewMeta {
+    overflow-wrap: anywhere;
+  }
+
+  /* Custom settings tabs: existing .panel.active logic is deliberately untouched. */
+  html body.caesar-page-settings .page {
+    max-width: 1280px !important;
+  }
+
+  html body.caesar-page-settings .intro {
+    align-items: center;
+  }
+
+  html body.caesar-page-settings .tabs {
+    gap: 8px;
+    flex-wrap: wrap;
+    overflow: visible;
+    padding: 8px;
+    margin-bottom: 22px;
+    border: 1px solid var(--q-line);
+    border-radius: 14px;
+    background: var(--q-surface-muted) !important;
+  }
+
+  html body.caesar-ui.caesar-page-settings .tabs > .tab {
+    flex: 1 1 170px;
+    min-height: 46px;
+    padding: 11px 15px;
+    border: 1px solid transparent !important;
+    border-radius: 10px !important;
+    background: transparent !important;
+    color: var(--q-ink) !important;
+    font-size: 15px;
+    white-space: normal;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-ui.caesar-page-settings .tabs > .tab.active {
+    border-color: var(--q-brand) !important;
+    background: var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+  }
+
+  html body.caesar-ui.caesar-page-settings .tabs > .tab:not(.active):hover {
+    background: var(--q-surface) !important;
+    border-color: var(--q-line-strong) !important;
+  }
+
+  html body.caesar-page-settings :is(.grid, .fields) {
+    gap: 18px;
+  }
+
+  html body.caesar-page-settings .field {
+    align-content: start;
+    gap: 7px;
+  }
+
+  html body.caesar-page-settings .field label {
+    font-size: 14px;
+  }
+
+  html body.caesar-page-settings .check {
+    gap: 11px;
+    padding: 13px 14px;
+    border: 1px solid var(--q-line);
+    border-radius: 11px;
+    background: var(--q-surface-muted);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  html body.caesar-page-settings :is(.hint, .notice) {
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  html body.caesar-page-settings :is(.status, .notice) {
+    padding: 12px 15px;
+    border: 1px solid var(--q-line);
+    border-radius: 11px;
+    background: var(--q-brand-soft) !important;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-settings .status.error {
+    background: var(--q-danger-soft) !important;
+    color: var(--q-danger) !important;
+    border-color: var(--q-danger) !important;
+  }
+
+  html body.caesar-page-settings .danger-card {
+    border-color: color-mix(in srgb, var(--q-danger) 45%, var(--q-line)) !important;
+  }
+
+  html body.caesar-page-settings :is(#usersList, #backupList) > div {
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 12px 14px;
+    color: var(--q-ink) !important;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-settings #usersList > div > span {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+
+  /* Stock accordions retain their exact state and click targets. */
+  html body.caesar-page-raw_materials > .container > .bg-white > button:first-child {
+    min-height: 66px;
+    padding: 17px 20px !important;
+    gap: 12px;
+    background: var(--q-surface) !important;
+    text-align: right;
+  }
+
+  html body.caesar-page-raw_materials > .container > .bg-white > button:first-child h2 {
+    font-size: 18px;
+    margin: 0;
+  }
+
+  html body.caesar-page-raw_materials :is(#secSuppliers, #secSupplierPayments,
+    #secAdd, #secEdit, #secLog, #secInv, #secMovements) {
+    min-width: 0;
+    padding: 0 20px 20px !important;
+  }
+
+  html body.caesar-page-raw_materials :is(#supplierSummary, #supplierPaymentsList,
+    #materialsList, #inventoryList, #inventoryMovementsList) {
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    max-height: 440px;
+  }
+
+  html body.caesar-page-raw_materials :is(#supplierSummary, #supplierPaymentsList,
+    #materialsList, #inventoryList, #inventoryMovementsList) .flex,
+  html body.caesar-page-employees #employeesList > .flex,
+  html body.caesar-page-debts #debtsList .flex {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  html body.caesar-page-raw_materials :is(#supplierSummary, #supplierPaymentsList,
+    #materialsList, #inventoryList, #inventoryMovementsList) :is(b, .font-bold, .text-xs),
+  html body.caesar-page-employees #employeesList :is(span, .text-left),
+  html body.caesar-page-debts #debtsList :is(span, .text-xs) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-raw_materials #cashbookCards > div,
+  html body.caesar-page-dashboard #kpis > article {
+    min-width: 0;
+    padding: 20px !important;
+    border: 1px solid var(--q-line) !important;
+    border-top: 3px solid var(--q-brand) !important;
+    border-radius: 14px !important;
+    background: var(--q-surface) !important;
+  }
+
+  html body.caesar-ui.caesar-page-raw_materials #cashbookCards > div > div:last-child,
+  html body.caesar-ui.caesar-page-dashboard #kpis > article > div:last-child {
+    color: var(--q-ink) !important;
+    font-size: clamp(23px, 2vw, 29px);
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-employees :is(#totalSalaries, #totalAdvances),
+  html body.caesar-page-debts :is(#totalDebts, #totalPaid, #totalRemaining) {
+    padding-block: 7px;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-menu_manager #recipeList > .flex {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Printer UI only: never target receipt-paper, raster image, preview tables,
+     receiptPreviewBlocks, or the shell's thermal simulation presentation. */
+  html body.caesar-page-printer_settings > .container {
+    max-width: 1080px !important;
+  }
+
+  html body.caesar-page-printer_settings > .container > .bg-white
+    > div:not(.receipt-preview-shell):not(#toast) {
+    min-width: 0;
+  }
+
+  html body.caesar-page-printer_settings
+    :is(.grid, .grid > *, .flex, .flex-1, label):not(.receipt-preview-shell):not(.receipt-preview-shell *) {
+    min-width: 0;
+  }
+
+  html body.caesar-page-printer_settings
+    :is(label, h2, h3, p):not(.receipt-preview-shell *) {
+    line-height: 1.7;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-printer_settings
+    :is(.receipt-preset, .thermal-mode-toggle, .template-row, .layout-item) {
+    border: 1px solid var(--q-line-strong) !important;
+    border-radius: 11px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-printer_settings .template-row {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px;
+  }
+
+  html body.caesar-page-printer_settings .template-name {
+    flex: 1 1 160px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-printer_settings .layout-item {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  html body.caesar-page-printer_settings .layout-label {
+    min-width: 0;
+    font-size: 14px;
+  }
+
+  html body.caesar-page-printer_settings .layout-move {
+    min-width: 38px;
+    min-height: 38px;
+    padding: 6px !important;
+    border: 1px solid var(--q-line) !important;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-printer_settings .layout-handle {
+    color: var(--q-brand) !important;
+  }
+
+  html body.caesar-ui.caesar-page-printer_settings .thermal-mode-toggle.active {
+    border-color: var(--q-brand) !important;
+    background: var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+  }
+
+  html body.caesar-page-printer_settings #saveAndTestPrintButton {
+    background: var(--q-brand-soft) !important;
+    color: var(--q-ink) !important;
+    border: 1px solid var(--q-brand) !important;
+  }
+
+  /* Auxiliary management cards and guest menu. */
+  html body.caesar-page-dashboard :is(#alerts, #stock, #prep) > .flex,
+  html body.caesar-page-customers #customersGrid > article > .flex,
+  html body.caesar-page-expenses main > section > .flex {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  html body.caesar-page-dashboard :is(#alerts, #stock, #prep),
+  html body.caesar-page-manager_ops :is(#offers, #modifiers, #gifts, #shift),
+  html body.caesar-page-customers #customersGrid > article,
+  html body.caesar-page-expenses #total {
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-qr_menu #menu > section {
+    min-width: 0;
+    border: 0;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-qr_menu #menu > section > h2 {
+    padding: 10px 0;
+    margin-bottom: 12px;
+    border-bottom: 2px solid var(--q-brand);
+    font-size: 20px;
+  }
+
+  html body.caesar-page-qr_menu #menu article {
+    min-width: 0;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--q-line);
+    border-radius: 14px !important;
+    background: var(--q-surface) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-qr_menu #menu article > div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-qr_menu #menu article > img {
+    flex: 0 0 auto;
+    border-radius: 12px !important;
+  }
+
+  /* Independent daily training guide remains an independent feature. */
+  html body.caesar-page-daily_guide > main {
+    width: 100%;
+    max-width: 880px !important;
+    padding: 28px 20px 76px !important;
+  }
+
+  html body.caesar-page-daily_guide main > .bg-slate-900 {
+    padding: 25px !important;
+    border: 1px solid var(--q-line);
+    border-inline-start: 4px solid var(--q-brand);
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-daily_guide #progressBar {
+    background: var(--q-brand) !important;
+    border-radius: inherit;
+  }
+
+  html body.caesar-page-daily_guide .guide-step {
+    min-width: 0;
+    padding: 21px;
+    border: 1px solid var(--q-line) !important;
+    border-radius: 15px !important;
+    background: var(--q-surface) !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-daily_guide .guide-step.done {
+    border-color: var(--q-brand) !important;
+    background: var(--q-brand-soft) !important;
+  }
+
+  html body.caesar-page-daily_guide .guide-dot {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 auto;
+    border-radius: 50% !important;
+    background: var(--q-surface-muted) !important;
+    color: var(--q-ink) !important;
+  }
+
+  html body.caesar-page-daily_guide .guide-step.done .guide-dot {
+    background: var(--q-brand) !important;
+    color: var(--q-on-brand) !important;
+  }
+
+  html body.caesar-page-daily_guide .guide-link {
+    padding: 10px 13px;
+    border: 1px solid var(--q-line-strong);
+    border-radius: 11px;
+    background: var(--q-surface);
+    text-decoration: none;
+  }
+
+  /* Authentication/setup: small, cohesive entry cards, not full-width admin cards. */
+  html body.caesar-ui:is(.caesar-page-login, .caesar-page-setup, .caesar-page-welcome) {
+    background: var(--q-bg) !important;
+    color: var(--q-ink) !important;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  html body.caesar-page-login {
+    padding: 24px 16px 72px;
+  }
+
+  html body.caesar-page-login > .bg-white,
+  html body.caesar-page-setup > main.card {
+    width: 100%;
+    min-width: 0;
+    max-width: 460px !important;
+    padding: 30px !important;
+    border: 1px solid var(--q-line) !important;
+    border-top: 4px solid var(--q-brand) !important;
+    border-radius: 20px !important;
+    background: var(--q-surface) !important;
+    box-shadow: var(--q-shadow) !important;
+  }
+
+  html body.caesar-page-setup > main.card {
+    max-width: 580px !important;
+    margin-block: 20px;
+  }
+
+  html body.caesar-page-login > .bg-white > h1,
+  html body.caesar-page-setup #pageTitle {
+    margin-bottom: 12px;
+    font-size: 24px !important;
+    line-height: 1.5;
+  }
+
+  html body.caesar-page-setup :is(#machineId, #reactivationMachineId) {
+    overflow-wrap: anywhere;
+    font-size: 13px;
+  }
+
+  html body.caesar-page-welcome > .flex-1 {
+    padding: 38px 20px 28px;
+  }
+
+  html body.caesar-page-welcome .welcome-identity {
+    max-width: 100%;
+    margin-bottom: 26px;
+  }
+
+  html body.caesar-page-welcome #restaurantName {
+    font-size: clamp(26px, 3vw, 36px);
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-welcome :is(#profilesBox, #noUsersBox) {
+    max-width: 460px;
+  }
+
+  html body.caesar-page-welcome .profile-card {
+    min-width: 0;
+    min-height: 86px;
+    padding: 18px;
+    border: 1px solid var(--q-line) !important;
+    border-radius: 15px !important;
+    background: var(--q-surface) !important;
+    color: var(--q-ink) !important;
+    box-shadow: var(--q-shadow-soft) !important;
+  }
+
+  html body.caesar-page-welcome .profile-card > .flex-1 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html body.caesar-page-welcome .profile-card:hover {
+    border-color: var(--q-brand) !important;
+    background: var(--q-brand-soft) !important;
+  }
+
+  html body.caesar-page-welcome :is(.welcome-identity-mark, .login-identity-mark, .profile-icon) {
+    border: 1px solid var(--q-line) !important;
+    border-radius: 14px !important;
+    box-shadow: none !important;
+  }
+
+  html body.caesar-page-welcome .password-dialog {
+    max-width: 390px;
+    max-height: 85dvh;
+    overflow-y: auto;
+    padding: 26px !important;
+    border: 1px solid var(--q-line) !important;
+    border-radius: 18px !important;
+    background: var(--q-surface) !important;
+  }
+
+  /* Desktop editors: balanced columns, long lists get the full final row. */
+  @media (min-width: 980px) {
+    html body.caesar-ui:is(.caesar-page-menu_manager, .caesar-page-employees,
+      .caesar-page-debts, .caesar-page-raw_materials) > .container {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+      gap: 22px;
+    }
+
+    html body.caesar-ui:is(.caesar-page-menu_manager, .caesar-page-employees,
+      .caesar-page-debts, .caesar-page-raw_materials) > .container > .bg-white {
+      margin-block: 0 !important;
+    }
+
+    html body.caesar-ui:is(.caesar-page-menu_manager, .caesar-page-employees,
+      .caesar-page-debts, .caesar-page-raw_materials) > .container > .flex:first-child,
+    html body.caesar-page-menu_manager > .container > .bg-white:nth-of-type(4),
+    html body.caesar-page-employees > .container > .bg-white:nth-of-type(4),
+    html body.caesar-page-debts > .container > .bg-white:nth-of-type(4),
+    html body.caesar-page-raw_materials :is(#inventorySummary, #cashbookCards) {
+      grid-column: 1 / -1;
+    }
+
+    html body.caesar-page-employees #employeesList {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    html body.caesar-page-employees #employeesList > * {
+      margin-block: 0 !important;
+    }
+  }
+
+  @media (max-width: 1100px) {
+    html body.caesar-page-expenses main > section > .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    html body.caesar-page-expenses #note {
+      grid-column: 1 / -1;
+    }
+
+    html body.caesar-page-dashboard main > section:last-child {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 760px) {
+    html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+      .caesar-page-employees, .caesar-page-raw_materials,
+      .caesar-page-printer_settings, .caesar-page-debts) > .container,
+    html body.caesar-ui:is(.caesar-page-settings, .caesar-page-expenses,
+      .caesar-page-dashboard, .caesar-page-manager_ops, .caesar-page-customers,
+      .caesar-page-qr_menu, .caesar-page-daily_guide) > main {
+      padding: 16px 12px 78px !important;
+    }
+
+    html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+      .caesar-page-employees, .caesar-page-raw_materials,
+      .caesar-page-printer_settings, .caesar-page-debts) > .container > .flex:first-child,
+    html body.caesar-ui:is(.caesar-page-expenses, .caesar-page-dashboard,
+      .caesar-page-manager_ops, .caesar-page-customers, .caesar-page-qr_menu) main > header,
+    html body.caesar-page-settings .intro {
+      min-height: 0;
+      padding: 17px !important;
+      gap: 12px;
+      margin-bottom: 16px !important;
+    }
+
+    html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+      .caesar-page-employees, .caesar-page-raw_materials,
+      .caesar-page-printer_settings, .caesar-page-debts)
+      > .container > .flex:first-child h1,
+    html body.caesar-ui:is(.caesar-page-settings, .caesar-page-expenses,
+      .caesar-page-dashboard, .caesar-page-manager_ops, .caesar-page-customers,
+      .caesar-page-qr_menu) main :is(header, .intro) h1 {
+      font-size: 23px !important;
+    }
+
+    html body.caesar-ui:is(.caesar-page-analytics, .caesar-page-menu_manager,
+      .caesar-page-employees, .caesar-page-printer_settings, .caesar-page-debts)
+      > .container > .bg-white,
+    html body.caesar-page-settings .card,
+    html body.caesar-page-manager_ops main > .grid > section {
+      padding: 17px !important;
+    }
+
+    html body.caesar-page-settings :is(.grid, .fields) {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 15px;
+    }
+
+    html body.caesar-page-settings .tabs > .tab {
+      flex-basis: 140px;
+      padding-inline: 9px;
+      font-size: 14px;
+    }
+
+    html body.caesar-page-settings .intro .status {
+      margin-top: 0;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    html body.caesar-page-analytics .report-action-button {
+      flex: 1 1 145px;
+      min-height: 52px;
+    }
+
+    html body.caesar-page-analytics #results > .grid,
+    html body.caesar-page-analytics #results > div > .grid,
+    html body.caesar-page-analytics #excelPreviewBody > .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+    }
+
+    html body.caesar-ui.caesar-page-analytics #results > .grid > div,
+    html body.caesar-ui.caesar-page-analytics #results > div > .grid > div,
+    html body.caesar-ui.caesar-page-analytics #excelPreviewBody > .grid > div {
+      padding: 13px !important;
+    }
+
+    html body.caesar-page-analytics #results > .grid > div > div:last-child,
+    html body.caesar-page-analytics #results > div > .grid > div > div:last-child {
+      font-size: 21px;
+    }
+
+    html body.caesar-page-analytics :is(.space-y-2 > .flex, #results > div > .flex),
+    html body.caesar-page-menu_manager :is(#prodFields, #newProdFields) .flex,
+    html body.caesar-page-employees #editFields > .flex,
+    html body.caesar-page-debts :is(#editFields > .flex, .space-y-5 > .flex),
+    html body.caesar-page-manager_ops main > .grid > section > .flex,
+    html body.caesar-page-printer_settings .flex:not(.receipt-preview-shell):not(.receipt-preview-shell *) {
+      flex-wrap: wrap;
+      gap: 9px;
+    }
+
+    html body.caesar-page-analytics :is(#dateFrom, #dateTo),
+    html body.caesar-page-menu_manager :is(#recipeMaterialSelect, #prodKitchenStation, #newProdKitchenStation),
+    html body.caesar-page-debts #searchBox {
+      flex-basis: 100%;
+      width: 100%;
+    }
+
+    html body.caesar-page-menu_manager :is(#prodOfferId, #newProdOfferId) {
+      flex: 1 1 100%;
+      width: 100%;
+    }
+
+    html body.caesar-page-menu_manager :is(#recipeQtyInput, #prodImageInput, #newProdImageInput) {
+      flex: 1 1 140px;
+    }
+
+    html body.caesar-page-employees #editFields > .flex > button,
+    html body.caesar-page-debts #editFields > .flex > button {
+      flex: 1 1 140px;
+    }
+
+    html body.caesar-page-raw_materials :is(#secSuppliers, #secSupplierPayments,
+      #secAdd, #secEdit, #secLog, #secInv, #secMovements) {
+      padding: 0 16px 17px !important;
+    }
+
+    html body.caesar-page-raw_materials #cashbookCards,
+    html body.caesar-page-dashboard #kpis {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    html body.caesar-page-raw_materials #cashbookCards > div,
+    html body.caesar-page-dashboard #kpis > article {
+      padding: 15px !important;
+    }
+
+    html body.caesar-page-raw_materials #cashbookCards > div > div:last-child,
+    html body.caesar-page-dashboard #kpis > article > div:last-child {
+      font-size: 23px;
+    }
+
+    html body.caesar-page-analytics #excelPreviewModal {
+      padding: 10px;
+    }
+
+    html body.caesar-page-analytics #excelPreviewModal > div {
+      padding: 16px !important;
+      max-height: 90dvh;
+    }
+
+    html body.caesar-page-login > .bg-white,
+    html body.caesar-page-setup > main.card {
+      padding: 24px 20px !important;
+    }
+
+    html body.caesar-page-setup #setupForm > .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    html body.caesar-page-welcome .password-dialog {
+      padding: 22px !important;
+    }
+  }
+
+  @media (max-width: 430px) {
+    html body.caesar-page-expenses main > section > .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    html body.caesar-page-printer_settings .grid:not(.receipt-preview-shell):not(.receipt-preview-shell *) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    html body.caesar-page-settings .actions > :is(button, a) {
+      flex: 1 1 100%;
+      text-align: center;
+    }
+
+    html body.caesar-page-daily_guide .guide-step {
+      padding: 16px;
+    }
+
+    html body.caesar-page-daily_guide .guide-step .flex-wrap > :is(a, button) {
+      flex: 1 1 100%;
+      text-align: center;
+    }
+  }
+}
