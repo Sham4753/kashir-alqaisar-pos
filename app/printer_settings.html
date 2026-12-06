@@ -39,6 +39,11 @@
   <span class="q-appbar-status">محلي وآمن</span>
 </nav>
 
+    <section class="container mx-auto px-4 py-6 max-w-lg" aria-label="ملفات الطابعات وتوجيه الأقسام">
+        <h2 class="text-xl font-bold">ملفات الطابعات وتوجيه الأقسام</h2>
+        <p class="text-sm my-2">اختر افتراضية للفواتير وأخرى للتقارير، ثم اربط أقسام المطبخ. USB يستخدم اسم الطابعة المثبتة في Windows. A4 عبر تعريف Windows فقط. غياب الربط أو فشل طابعة القسم يحوّل للأفتراضية مع تنبيه وسجل تدقيق. دون ملفات يستمر الإعداد القديم أدناه.</p>
+        <div id="printerProfiles"></div>
+    </section>
     <div class="container mx-auto px-4 py-6 max-w-lg">
         <div class="flex items-center justify-between mb-6">
             <h1 class="text-2xl font-bold text-gray-800"> إعدادات الطابعة</h1>
@@ -672,5 +677,6 @@
         });
         loadSettings();
     </script>
+    <script src="/printer-profiles.js?v=20261206-phase5"></script>
 </body>
 </html>

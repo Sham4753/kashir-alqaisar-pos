@@ -12,6 +12,10 @@ APP_SOURCE_PATH = os.path.dirname(os.path.abspath(__file__))
 if APP_SOURCE_PATH not in sys.path:
     sys.path.insert(0, APP_SOURCE_PATH)
 from license_crypto import LICENSE_ALGORITHM, license_number_for as _license_number_for, normalize_machine_id as _normalize_license_machine_id, verify_license_signature
+from printer_profiles import (product_unit, snapshot_unit, validate_routing, routing_enabled, selected_printer,
+                              target_name, item_details, enriched_document)
+from print_routing import dispatch_routed_job
+from paper_printing import submit_a4_windows_print
 from flask import Flask, request, jsonify, send_from_directory, send_file, session, redirect, Response
 from io import BytesIO
 from permissions import (
@@ -1353,10 +1357,14 @@ def add_product():
     station = str(payload.get('kitchen_station', 'main') or 'main')
     if station not in KITCHEN_STATION_LABELS:
         return jsonify({'ok': False, 'error': 'محطة المطبخ غير صالحة'}), 400
+    try:
+        unit = product_unit(payload.get('unit'))
+    except ValueError as exc:
+        return jsonify({'ok': False, 'error': str(exc)}), 400
     p = {"id": payload.get('id'), "name": payload.get('name'), "price": payload.get('price'),
           "image": payload.get('image', ''), "barcode": barcode,
          "modifiers": sanitize_modifier_options(payload.get('modifiers', [])), "combo_items": payload.get('combo_items', []),
-         "kitchen_station": station, "offer_id": payload.get('offer_id')}
+         "kitchen_station": station, "unit": unit, "offer_id": payload.get('offer_id')}
     if cat in data['menu']:
         data['menu'][cat].append(p)
     save(data); backup()
@@ -1371,6 +1379,11 @@ def update_product(pid):
             if p['id'] == pid:
                 payload = request.get_json(silent=True) or {}
                 barcode = str(payload.get('barcode', p.get('barcode', '')) or '').strip()
+                if 'unit' in payload:
+                    try:
+                        p['unit'] = product_unit(payload['unit'])
+                    except ValueError as exc:
+                        return jsonify({'ok': False, 'error': str(exc)}), 400
                 if barcode and any(str(x.get('barcode', '')) == barcode and x is not p for items in data['menu'].values() for x in items):
                     return jsonify({'ok': False, 'error': 'الباركود مستخدم لمنتج آخر'}), 409
                 p['name'] = payload.get('name', p['name'])
@@ -1706,6 +1719,7 @@ def approved_order_items(data, raw_items):
         approved.append({'product_id': product.get('id'), 'name': str(product.get('name', '')).strip(),
                          'base_price': base_price, 'modifier_total': modifier_total,
                          'price': sum_money((base_price, modifier_total)), 'quantity': qty,
+                         'unit': snapshot_unit(product.get('unit')),
                          'unit_cost_snapshot': round(float(unit_cost), 4) if unit_cost is not None else None,
                          'modifiers': modifiers, 'note': sanitize_order_item_note(item.get('note', '')),
                          'kitchen_station': station, 'recipe_snapshot': recipe_snapshot})
@@ -4441,7 +4455,7 @@ def print_daily_items_report():
     if not day:
         return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
     data = load()
-    printer = data.get('settings', {}).get('printer', {})
+    printer = selected_printer(data, 'report') or {}
     is_network = printer.get('connection_mode') == 'network'
     configured = bool(str(printer.get('network_host') or '').strip()) if is_network else bool(str(printer.get('printer_name') or '').strip())
     if not configured:
@@ -4449,6 +4463,8 @@ def print_daily_items_report():
     report = daily_items_report(data, day)
     print_order = {'id': 'DAILY-REPORT-' + day, 'timestamp': day + 'T23:59:59',
                    'type': 'daily_report', 'daily_report': report}
+    if routing_enabled(data):
+        print_order['report_view'] = enriched_report_view(data, day, 'daily-items')
     result = queue_thermal_print(data, print_order, 'daily_report', wait=True, manual=True)
     save(data)
     return jsonify({'ok': result.get('status') in {'queued', 'submitted', 'sent'},
@@ -4474,7 +4490,7 @@ def print_closing_count_report():
     if not day:
         return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
     data = load()
-    printer = data.get('settings', {}).get('printer', {})
+    printer = selected_printer(data, 'report') or {}
     is_network = printer.get('connection_mode') == 'network'
     configured = bool(str(printer.get('network_host') or '').strip()) if is_network else bool(str(printer.get('printer_name') or '').strip())
     if not configured:
@@ -4482,6 +4498,8 @@ def print_closing_count_report():
     report = closing_count_report(data, day)
     print_order = {'id': 'CLOSING-COUNT-' + day, 'timestamp': day + 'T23:59:59',
                    'type': 'closing_count', 'closing_count': report}
+    if routing_enabled(data):
+        print_order['report_view'] = enriched_report_view(data, day, 'closing-count')
     result = queue_thermal_print(data, print_order, 'closing_count', wait=True, manual=True)
     save(data)
     return jsonify({'ok': result.get('status') in {'queued', 'submitted', 'sent'},
@@ -5354,7 +5372,7 @@ def render_escpos_raster_payload(text, paper_width=80, font_size='medium', logo_
         paper_width = int(paper_width or 80)
     except (TypeError, ValueError):
         paper_width = 80
-    width = {58: 384, 80: 576, 112: 832}.get(paper_width, 576)
+    width = {50: 320, 58: 384, 80: 576, 112: 832}.get(paper_width, 576)
     # Keep enough pixels per glyph for Arabic diacritics and avoid collisions
     # between adjacent raster rows on dense thermal heads.
     scale = {'small': 18, 'medium': 23, 'large': 29}.get(str(font_size or 'medium'), 23)
@@ -5855,6 +5873,10 @@ def thermal_receipt_text(data, order, ticket_type='receipt'):
             lines.append('الزبون: ' + str(order.get('customer')))
         if order.get('customer_phone'):
             lines.append('هاتف الزبون: ' + str(order.get('customer_phone')))
+        if order.get('kitchen_station_label'):
+            lines.append('القسم: ' + str(order['kitchen_station_label']))
+        if order.get('kitchen_print_warning'):
+            lines.append(str(order['kitchen_print_warning']))
         lines.append(divider)
         for item in order.get('items', []):
             lines.append(f"{item.get('name', '')} × {item.get('quantity', item.get('qty', 1))}")
@@ -6156,9 +6178,21 @@ PRINT_QUEUE = queue.Queue(maxsize=1000)
 
 
 def _dispatch_print_job(job):
+    return dispatch_routed_job(job, _dispatch_single_print_job, KITCHEN_STATION_LABELS, list_windows_printer_status)
+
+
+def _a4_render_command(text, width):
+    font = ImageFont.truetype(os.path.join(BASE_DIR, 'fonts', 'Tajawal-Regular.ttf'), 32)
+    bold = ImageFont.truetype(os.path.join(BASE_DIR, 'fonts', 'Tajawal-Bold.ttf'), 32)
+    big = ImageFont.truetype(os.path.join(BASE_DIR, 'fonts', 'Tajawal-Bold.ttf'), 40)
+    return _draw_structured_receipt(text, width, font, bold, big, 32,
+                                    lambda value: get_display(arabic_reshaper.reshape(str(value))))
+
+
+def _dispatch_single_print_job(job):
     data, order, ticket_type, log_id = job
     printer = dict(data.get('settings', {}).get('printer', {}) or {})
-    if ticket_type in {'daily_report', 'closing_count'}:
+    if ticket_type in {'daily_report', 'closing_count'} and not printer.get('profile_id'):
         printer['paper_width'] = 80
     if ticket_type == 'kitchen':
         # تذكرة العمل الداخلية لا تحمل أي صورة شعار/QR ولا تتكرر لنسخ العميل.
@@ -6169,7 +6203,11 @@ def _dispatch_print_job(job):
     # فاتورة البيع الرئيسية تستخدم القالب الشبكي دائماً. هذا يمنع إعداد
     # receipt_style=plain القديم من إعادة الإيصال إلى أسطر نصية بلا مربعات؛
     # تذكرة المطبخ تبقى على القالب النصي المعتاد.
-    if ticket_type == 'receipt':
+    if order.get('report_view') is not None:
+        view_type = 'daily_report_v2' if ticket_type in {'daily_report', 'daily_report_v2'} else 'closing_count_v2'
+        document_text = enriched_document(data, order['report_view'], view_type, printer.get('paper_width', 80),
+                                          thermal_daily_items_structured, thermal_closing_count_structured)
+    elif ticket_type == 'receipt':
         document_text = thermal_receipt_structured(data, order)
     elif ticket_type == 'daily_report':
         document_text = thermal_daily_items_structured(data, order.get('daily_report', {}))
@@ -6181,11 +6219,14 @@ def _dispatch_print_job(job):
         copies = max(1, min(3, int(printer.get('copies', 1) or 1)))
     except (TypeError, ValueError):
         copies = 1
-    if ticket_type in {'kitchen', 'daily_report', 'closing_count'}:
+    if ticket_type in {'kitchen', 'daily_report', 'closing_count', 'daily_report_v2', 'closing_count_v2'}:
         copies = 1
     result = None
     for copy_number in range(copies):
-        if printer.get('connection_mode') == 'network':
+        if printer.get('paper_width') == 'A4':
+            result = submit_a4_windows_print(printer_name, document_text, _a4_render_command,
+                                             f"CAESAR {ticket_type} {order.get('id', '')}")
+        elif printer.get('connection_mode') == 'network':
             result = submit_network_raw_print(printer.get('network_host'), printer.get('network_port', 9100), document_text, font_size, printer.get('paper_width', 80), printer)
         else:
             result = submit_silent_thermal_print(
@@ -6199,6 +6240,19 @@ def _dispatch_print_job(job):
     result['copies_sent'] = copies
     result['copies_requested'] = copies
     return result
+
+
+def _record_routing_result(data, log, result):
+    events = result.get('routing_events', [])
+    if not events:
+        return
+    log['routing_events'] = events
+    for event in events:
+        data.setdefault('audit_log', []).append({
+            'timestamp': datetime.now().isoformat(), 'action': 'kitchen_print_routing',
+            'order_id': log.get('order_id', ''), 'print_log_id': log['id'],
+            'username': log.get('requested_by', 'نظام الطباعة'), **event})
+    data['audit_log'] = data['audit_log'][-500:]
 
 
 def mark_print_job_failed(log_id, error):
@@ -6228,6 +6282,7 @@ def _print_worker():
                                 'message': result.get('message', 'تعذر إرسال أمر الطباعة'),
                                 'job_id': result.get('job_id', ''),
                                 'document_name': result.get('document_name', '')})
+                    _record_routing_result(latest, row, result)
                     save(latest)
         except Exception as exc:
             error_logger.error('خطأ في عامل الطباعة: %s', exc, exc_info=True)
@@ -6244,12 +6299,12 @@ threading.Thread(target=_print_worker, name='caesar-print-worker', daemon=True).
 
 def queue_thermal_print(data, order, ticket_type='receipt', wait=False, manual=False):
     """يسجل أمر الطباعة ويضعه في queue؛ لا ينتظر الطابعة ولا يؤخر حفظ الفاتورة."""
-    printer = data.get('settings', {}).get('printer', {})
+    printer = selected_printer(data, 'report' if ticket_type in {'daily_report', 'closing_count', 'daily_report_v2', 'closing_count_v2'} else 'invoice') or {}
     if ticket_type == 'receipt':
         enabled = bool(printer.get('auto_print_receipt'))
     elif ticket_type == 'kitchen':
         enabled = bool(printer.get('auto_print_kitchen'))
-    elif ticket_type in {'daily_report', 'closing_count'}:
+    elif ticket_type in {'daily_report', 'closing_count', 'daily_report_v2', 'closing_count_v2'}:
         enabled = bool(manual)
     else:
         return {'queued': False, 'status': 'invalid', 'type': ticket_type, 'message': 'نوع تذكرة الطباعة غير صالح'}
@@ -6259,16 +6314,18 @@ def queue_thermal_print(data, order, ticket_type='receipt', wait=False, manual=F
     is_network = printer.get('connection_mode') == 'network'
     printer_target = (str(printer.get('network_host') or '').strip() + ':' + str(printer.get('network_port', 9100))) if is_network else printer_name
     log = {'id': uuid.uuid4().hex[:12], 'timestamp': datetime.now().isoformat(), 'order_id': order.get('id', ''), 'type': ticket_type, 'printer': printer_target, 'status': 'skipped', 'message': '', 'resolved': False}
+    if printer.get('profile_id'):
+        log['profile_id'] = printer['profile_id']
     if order.get('is_reprint'):
         log.update({'is_reprint': True,
                     'requested_by': str(order.get('reprint_requested_by') or 'unknown')[:80],
                     'requested_by_role': str(order.get('reprint_requested_role') or '')[:32],
                     'requested_at': str(order.get('reprint_requested_at') or log['timestamp'])[:40]})
-    if is_network and (not str(printer.get('network_host') or '').strip()):
+    if not routing_enabled(data) and is_network and (not str(printer.get('network_host') or '').strip()):
         log.update({'status': 'skipped', 'message': 'لم يُحدد عنوان طابعة الشبكة'})
-    elif not is_network and sys.platform != 'win32':
+    elif not routing_enabled(data) and not is_network and sys.platform != 'win32':
         log.update({'status': 'skipped', 'message': 'الطباعة التلقائية الفعلية متاحة على Windows فقط'})
-    elif not is_network and not printer_name:
+    elif not routing_enabled(data) and not is_network and not printer_name:
         log.update({'status': 'skipped', 'message': 'لم تُحدد طابعة حرارية'})
     else:
         try:
@@ -6278,8 +6335,13 @@ def queue_thermal_print(data, order, ticket_type='receipt', wait=False, manual=F
                             'message': dispatched.get('message', 'تعذر إرسال أمر الطباعة'),
                             'job_id': dispatched.get('job_id', ''),
                             'document_name': dispatched.get('document_name', '')})
+                _record_routing_result(data, log, dispatched)
             else:
-                PRINT_QUEUE.put_nowait((dict(data), dict(order), ticket_type, log['id']))
+                # Rendering needs settings and the persisted order snapshot only;
+                # do not copy a potentially years-long sales/audit history per job.
+                snapshot = {'settings': json.loads(json.dumps(data.get('settings', {}), ensure_ascii=False))}
+                document = json.loads(json.dumps(order, ensure_ascii=False))
+                PRINT_QUEUE.put_nowait((snapshot, document, ticket_type, log['id']))
                 log.update({'status': 'queued', 'message': 'تم حفظ الفاتورة ووضع الطباعة في الطابور'})
         except queue.Full:
             log.update({'status': 'failed', 'message': 'طابور الطباعة ممتلئ؛ أعد المحاولة لاحقًا'})
@@ -6297,6 +6359,84 @@ def queue_thermal_print(data, order, ticket_type='receipt', wait=False, manual=F
 def unresolved_print_failures(data):
     """يعيد محاولات الإرسال الفاشلة التي لم يحلها إرسال ناجح لاحقًا."""
     return [row for row in data.get('print_log', []) if row.get('status') in {'failed', 'timed_out'} and not row.get('resolved', False)]
+
+
+@app.route('/api/printer/profiles', methods=['GET', 'POST'])
+def printer_profiles_api():
+    if not has_role('manager'):
+        return permission_error()
+    data = load()
+    if request.method == 'GET':
+        return jsonify({'ok': True, 'stations': KITCHEN_STATION_LABELS,
+                        'routing': data.get('settings', {}).get('printer_routing', {
+                            'profiles': [], 'invoice_printer_id': '', 'report_printer_id': '', 'station_printers': {}})})
+    try:
+        routing = validate_routing(request.get_json(silent=True), KITCHEN_STATION_LABELS)
+    except ValueError as exc:
+        return jsonify({'ok': False, 'error': str(exc)}), 400
+    data.setdefault('settings', {})['printer_routing'] = routing
+    save(data)
+    return jsonify({'ok': True, 'routing': routing})
+
+
+def enriched_report_view(data, day, kind):
+    # Every legacy financial field is reused verbatim; this is a read-only view.
+    legacy = daily_items_report(data, day) if kind == 'daily-items' else closing_count_report(data, day)
+    return {**legacy, 'view_version': 2,
+            'item_details': item_details(_report_period_orders(data, 'daily', day, day))}
+
+
+@app.route('/api/reports/daily-items/v2', methods=['GET'])
+@app.route('/api/reports/closing-count/v2', methods=['GET'])
+def enriched_report_api():
+    if not has_role('manager'):
+        return permission_error()
+    day = _daily_report_date(request.args.get('date'))
+    if not day:
+        return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
+    kind = 'daily-items' if '/daily-items/' in request.path else 'closing-count'
+    return jsonify({'ok': True, **enriched_report_view(load(), day, kind)})
+
+
+@app.route('/api/printer/daily-report/v2/print', methods=['POST'])
+@app.route('/api/printer/closing-count/v2/print', methods=['POST'])
+def print_enriched_report():
+    if not has_role('manager'):
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    day = _daily_report_date(payload.get('date'))
+    if not day:
+        return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
+    data = load()
+    printer = selected_printer(data, 'report')
+    if not printer or not (printer.get('network_host') if printer.get('connection_mode') == 'network' else printer.get('printer_name')):
+        return jsonify({'ok': False, 'error': 'حدد طابعة التقارير من الإعدادات أولًا'}), 400
+    kind = 'daily-items' if '/daily-report/' in request.path else 'closing-count'
+    ticket = 'daily_report_v2' if kind == 'daily-items' else 'closing_count_v2'
+    report = enriched_report_view(data, day, kind)
+    document = {'id': ticket.upper() + '-' + day, 'timestamp': day + 'T23:59:59', 'report_view': report}
+    result = queue_thermal_print(data, document, ticket, wait=True, manual=True)
+    save(data)
+    return jsonify({'ok': result.get('status') in {'queued', 'submitted', 'sent'}, 'report': report, 'print': result})
+
+
+@app.route('/api/printer/profiles/<profile_id>/test', methods=['POST'])
+def test_printer_profile(profile_id):
+    if not has_role('manager'):
+        return permission_error()
+    data = load()
+    printer = selected_printer(data, profile_id=profile_id) if routing_enabled(data) else None
+    if not printer:
+        return jsonify({'ok': False, 'error': 'الطابعة غير موجودة'}), 404
+    report = {'date': datetime.now().strftime('%Y-%m-%d'), 'items': [],
+              'item_details': [{'name': 'صنف اختبار عربي طويل للتحقق من التفاف الاسم دون قص',
+                                'quantity': 2, 'unit': 'قطعة', 'unit_price': 12500, 'total': 25000}]}
+    snapshot = dict(data, settings={**data.get('settings', {}), 'printer': printer})
+    try:
+        result = _dispatch_single_print_job((snapshot, {'id': 'TEST', 'report_view': report}, 'daily_report_v2', ''))
+    except Exception as exc:
+        result = {'ok': False, 'status': 'failed', 'message': str(exc)[:160]}
+    return jsonify(result), 200 if result.get('ok') else 503
 
 
 @app.route('/api/printer/list', methods=['GET'])
@@ -6727,7 +6867,7 @@ def reprint_order(order_id):
         return jsonify({'ok': False, 'error': 'الفاتورة ملغاة؛ لا يمكن إعادة طباعتها'}), 409
     if ticket_type == 'kitchen' and (order.get('kitchen_release') == 'later' or order.get('kitchen_status') == 'held'):
         return jsonify({'ok': False, 'error': 'لا يمكن إعادة طباعة تذكرة المطبخ قبل إطلاق الطلب للمطبخ'}), 409
-    printer = data.get('settings', {}).get('printer', {})
+    printer = selected_printer(data, 'invoice') or {}
     if printer.get('connection_mode') == 'network':
         configured_printer = bool(str(printer.get('network_host') or '').strip())
     else:
@@ -6735,6 +6875,7 @@ def reprint_order(order_id):
     if not configured_printer:
         return jsonify({'ok': False, 'error': 'حدد الطابعة أو عنوان طابعة الشبكة أولًا من الإعدادات'}), 400
     enabled_key = 'auto_print_receipt' if ticket_type == 'receipt' else 'auto_print_kitchen'
+    printer = data.setdefault('settings', {}).setdefault('printer', {})
     previous = printer.get(enabled_key, False)
     printer[enabled_key] = True
     reprint = dict(order)
@@ -6772,7 +6913,7 @@ def retry_failed_print(order_id):
     for failure in failures:
         failure['status'] = 'retrying'
         failure['retry_started_at'] = datetime.now().isoformat()
-    printer = data.get('settings', {}).get('printer', {})
+    printer = selected_printer(data, 'invoice') or {}
     if printer.get('connection_mode') == 'network':
         configured_printer = bool(str(printer.get('network_host') or '').strip())
     else:
@@ -6780,6 +6921,7 @@ def retry_failed_print(order_id):
     if not configured_printer:
         return jsonify({'ok': False, 'error': 'حدد الطابعة أو عنوان طابعة الشبكة أولًا من الإعدادات'}), 400
     enabled_key = 'auto_print_receipt' if ticket_type == 'receipt' else 'auto_print_kitchen'
+    printer = data.setdefault('settings', {}).setdefault('printer', {})
     previous = printer.get(enabled_key, False)
     printer[enabled_key] = True
     result = queue_thermal_print(data, order, ticket_type)

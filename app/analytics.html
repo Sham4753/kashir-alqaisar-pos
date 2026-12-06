@@ -44,7 +44,7 @@
             <h1 class="text-2xl font-bold text-gray-800"> التقارير المالية والربحية</h1>
             <div class="flex gap-2">
                 <button onclick="prepareDailyReport()" class="report-action-button bg-indigo-600 text-white px-3 py-2 rounded-lg hover:bg-indigo-700 text-sm"> تقرير اليوم</button>
-                <button id="printDailyItems80" onclick="printDailyItems80Report()" class="report-action-button bg-slate-800 text-white px-3 py-2 rounded-lg hover:bg-slate-900 text-sm"> طباعة تقرير آخر النهار (80mm)</button>
+                <button id="printDailyItems80" onclick="printDailyItems80Report()" class="report-action-button bg-slate-800 text-white px-3 py-2 rounded-lg hover:bg-slate-900 text-sm"> طباعة تقرير آخر النهار (حسب الإعدادات)</button>
                 <button id="printClosingCount80" onclick="printClosingCount80Report()" class="report-action-button bg-amber-700 text-white px-3 py-2 rounded-lg hover:bg-amber-800 text-sm">طباعة الجرد</button>
                 <button id="exportExcelTop" onclick="exportSelectedExcel()" class="report-action-button bg-emerald-600 text-white px-3 py-2 rounded-lg hover:bg-emerald-700 text-sm">⬇ Excel حسب التاريخ</button>
                 <button id="exportPdfTop" onclick="exportSelectedPdf()" class="report-action-button bg-slate-700 text-white px-3 py-2 rounded-lg hover:bg-slate-800 text-sm">⬇ PDF حسب التاريخ</button>
@@ -559,7 +559,7 @@
                     ['الصافي', report.net_total],
                 ].map(([label, amount]) => `<div>${label} = ${syp(amount)}</div>`).join('');
                 document.getElementById('dailyItemsPreview').classList.remove('hidden');
-                showToast(' تم إرسال تقرير آخر النهار المختصر إلى الطابعة 80mm');
+                showToast(' تم إرسال تقرير آخر النهار إلى طابعة التقارير المختارة');
             } catch (error) {
                 showToast(' ' + (error.message || 'تعذر طباعة تقرير الأصناف'));
             } finally {
@@ -582,7 +582,7 @@
                 const result = await response.json();
                 if (result.report) renderClosingCountPreview(result.report);
                 if (!response.ok || !result.ok) throw new Error(result.error || result.print?.message || 'تعذر طباعة الجرد');
-                showToast('تم إرسال جرد آخر النهار إلى طابعة 80mm');
+                showToast('تم إرسال جرد آخر النهار إلى طابعة التقارير المختارة');
             } catch (error) {
                 showToast(' ' + (error.message || 'تعذر طباعة الجرد'));
             } finally {
