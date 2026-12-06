@@ -134,7 +134,9 @@ class Phase4DesignContractTests(unittest.TestCase):
                 after = (APP / name).read_bytes()
                 edits = [spec['modules'][name] for spec in specs if name in spec.get('modules', {})]
                 if not edits:
-                    self.assertEqual(before, after)
+                    # Git for Windows may check text out with CRLF. Normalize
+                    # that transport-only difference, never source statements.
+                    self.assertEqual(before.replace(b'\r\n', b'\n'), after.replace(b'\r\n', b'\n'))
                     continue
                 # Feature scopes are explicit. Every other existing function,
                 # including accounting, must retain its exact logical AST.
