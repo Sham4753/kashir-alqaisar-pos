@@ -138,7 +138,7 @@ jobs:
           '@
             & .\python.exe -c $verifyZipScript $updateZip.FullName $commercialZip.FullName
             if ($LASTEXITCODE -ne 0) { throw "A built ZIP failed the customer-data scan." }
-            & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\tools\tests\test_apply_update.ps1
+            & powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File .\tools\tests\test_apply_update.ps1 -RealDistRoot (Join-Path $PWD "dist\CAESAR_POS") -PythonExe (Join-Path $PWD "python.exe")
             if ($LASTEXITCODE -ne 0) { throw "Windows updater apply/rollback integration tests failed." }
             Write-Host "Windows package build passed. Disposable private key and package artifacts will not be published."
           } finally {
