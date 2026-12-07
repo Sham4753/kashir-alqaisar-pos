@@ -71,8 +71,10 @@ try {
         $parseErrors = $null
         $updaterAst = [System.Management.Automation.Language.Parser]::ParseFile($updateScript, [ref]$tokens, [ref]$parseErrors)
         if ($parseErrors.Count -gt 0) { throw 'Could not parse Apply_CAESAR_Update.ps1 for path-filter validation.' }
+        $metadataAst = $updaterAst.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-ThirdPartyLicenseMetadata' }, $true)
         $validatorAst = $updaterAst.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-RelativePathAllowed' }, $true)
-        if (-not $validatorAst) { throw 'Test-RelativePathAllowed was not found in updater script.' }
+        if (-not $metadataAst -or -not $validatorAst) { throw 'Updater path-filter helper functions were not found.' }
+        Invoke-Expression $metadataAst.Extent.Text
         Invoke-Expression $validatorAst.Extent.Text
 
         Add-Type -AssemblyName System.IO.Compression.FileSystem
