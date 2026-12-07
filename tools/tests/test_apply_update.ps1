@@ -96,7 +96,7 @@ try {
             if (-not $sawLogo) { throw 'The real update package did not include a CAESAR logo/icon asset.' }
         } finally { $realArchive.Dispose() }
 
-        foreach ($forbidden in @('vault\payload.bin', 'logs\server.txt', 'log\server.txt', 'app\server.log', 'app\login.log', 'app\license.json', 'app\restaurant.sqlite3', 'app\data.json')) {
+        foreach ($forbidden in @('vault\payload.bin', 'logs\server.txt', 'log\server.txt', 'app\server.log', 'app\login.log', 'app\server.log.1', 'app\app.log.old', 'app\license.json', 'app\restaurant.sqlite3', 'app\data.json')) {
             if (Test-RelativePathAllowed $forbidden) { throw "Sensitive path was allowed by Test-RelativePathAllowed: $forbidden" }
         }
         foreach ($allowedLogName in @('app\login.html', 'app\logo.png', 'app\caesar_icon.png', 'app\catalogue.png')) {

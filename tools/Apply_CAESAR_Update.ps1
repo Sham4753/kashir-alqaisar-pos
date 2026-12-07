@@ -61,6 +61,7 @@ function Test-RelativePathAllowed([string] $RelativePath) {
     if ($name -in @('generate_license.py', 'create_vendor_keys.py', 'issue_caesar_license.cmd', 'issue_caesar_license.ps1') -or $extension -in @('.json', '.json5', '.jsonc', '.jsonl', '.ndjson', '.csv', '.tsv', '.db', '.sqlite', '.sqlite3', '.log', '.bak', '.key', '.pem', '.p12', '.pfx', '.p7b', '.p7c', '.env', '.lic', '.license', '.licence')) { return $false }
     if ($name -match 'license' -and $extension -eq '.txt') { return $false }
     if ($name -match '\.(sqlite|sqlite3|db)([-.](wal|shm|journal))?(\.|$)') { return $false }
+    if ($name -match '\.log(\.|$)') { return $false }
     return $true
 }
 
