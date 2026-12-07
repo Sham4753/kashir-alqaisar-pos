@@ -1,5 +1,8 @@
 [CmdletBinding()]
-param()
+param(
+    [string]$RealDistRoot,
+    [string]$PythonExe = 'python.exe'
+)
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
@@ -53,6 +56,53 @@ try {
     $updateScript = Join-Path $unpackedRoot 'Apply_CAESAR_Update.ps1'
     $payloadRoot = Join-Path $unpackedRoot 'payload\CAESAR_POS'
     if (-not (Test-Path -LiteralPath $payloadRoot -PathType Container)) { throw 'Test ZIP has the wrong payload layout.' }
+
+    if (-not [string]::IsNullOrWhiteSpace($RealDistRoot)) {
+        $realDist = [IO.Path]::GetFullPath($RealDistRoot)
+        if (-not (Test-Path -LiteralPath $realDist -PathType Container)) { throw "Real dist tree not found: $realDist" }
+        $builder = Join-Path $repoRoot 'tools\build_update_package.py'
+        $realPackage = Join-Path $testRoot 'real-dist-update.zip'
+        & $PythonExe $builder --source $realDist --version ci-real-dist --output $realPackage
+        if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $realPackage -PathType Leaf)) {
+            throw 'build_update_package.py failed for the real dist tree.'
+        }
+
+        $tokens = $null
+        $parseErrors = $null
+        $updaterAst = [System.Management.Automation.Language.Parser]::ParseFile($updateScript, [ref]$tokens, [ref]$parseErrors)
+        if ($parseErrors.Count -gt 0) { throw 'Could not parse Apply_CAESAR_Update.ps1 for path-filter validation.' }
+        $metadataAst = $updaterAst.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-ThirdPartyLicenseMetadata' }, $true)
+        $validatorAst = $updaterAst.Find({ param($node) $node -is [System.Management.Automation.Language.FunctionDefinitionAst] -and $node.Name -eq 'Test-RelativePathAllowed' }, $true)
+        if (-not $metadataAst -or -not $validatorAst) { throw 'Updater path-filter helper functions were not found.' }
+        Invoke-Expression $metadataAst.Extent.Text
+        Invoke-Expression $validatorAst.Extent.Text
+
+        Add-Type -AssemblyName System.IO.Compression.FileSystem
+        $realArchive = [System.IO.Compression.ZipFile]::OpenRead($realPackage)
+        try {
+            $realPayloadPrefix = 'payload/CAESAR_POS/'
+            $realPayloadFiles = @($realArchive.Entries | Where-Object { -not $_.FullName.EndsWith('/') -and $_.FullName.Contains($realPayloadPrefix) })
+            if ($realPayloadFiles.Count -eq 0) { throw 'The real build package contains no payload files.' }
+            $sawLogin = $false
+            $sawLogo = $false
+            foreach ($entry in $realPayloadFiles) {
+                $prefixIndex = $entry.FullName.IndexOf($realPayloadPrefix, [StringComparison]::OrdinalIgnoreCase)
+                $relative = $entry.FullName.Substring($prefixIndex + $realPayloadPrefix.Length).Replace('/', '\')
+                if (-not (Test-RelativePathAllowed $relative)) { throw "Apply rejected a file emitted by build_update_package.py: $relative" }
+                if ($relative -match '(?i)(^|\\)login\.html$') { $sawLogin = $true }
+                if ($relative -match '(?i)(^|\\)(logo|caesar_icon|icon-\d+)[^\\]*\.(png|ico|svg|jpg|jpeg|webp)$') { $sawLogo = $true }
+            }
+            if (-not $sawLogin) { throw 'The real update package did not include login.html.' }
+            if (-not $sawLogo) { throw 'The real update package did not include a CAESAR logo/icon asset.' }
+        } finally { $realArchive.Dispose() }
+
+        foreach ($forbidden in @('vault\payload.bin', 'logs\server.txt', 'log\server.txt', 'app\server.log', 'app\login.log', 'app\server.log.1', 'app\app.log.old', 'app\license.json', 'app\restaurant.sqlite3', 'app\data.json')) {
+            if (Test-RelativePathAllowed $forbidden) { throw "Sensitive path was allowed by Test-RelativePathAllowed: $forbidden" }
+        }
+        foreach ($allowedLogName in @('app\login.html', 'app\logo.png', 'app\caesar_icon.png', 'app\catalogue.png')) {
+            if (-not (Test-RelativePathAllowed $allowedLogName)) { throw "Benign filename containing 'log' was rejected: $allowedLogName" }
+        }
+    }
 
     # Success: replace program files while preserving Vault and unrelated legacy files.
     $successRoot = Join-Path $testRoot 'success-install'

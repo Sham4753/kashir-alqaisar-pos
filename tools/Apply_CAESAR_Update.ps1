@@ -40,7 +40,8 @@ function Test-RelativePathAllowed([string] $RelativePath) {
     if ($knownStaticAsset) {
         foreach ($part in $parts[0..($parts.Length - 2)]) {
             $parent = $part.ToLowerInvariant()
-            if ($parent -match 'secret|vault|log|database|(^|[._-])data([._-]|$)' -or
+            if ($parent -match 'secret|vault|database|(^|[._-])data([._-]|$)' -or
+                $parent -in @('log', 'logs') -or
                 $parent -in @('license', 'licenses', 'backup', 'backups', 'sqlite', 'sqlite3', 'db', '__pycache__')) { return $false }
         }
         return $true
@@ -49,7 +50,9 @@ function Test-RelativePathAllowed([string] $RelativePath) {
     foreach ($part in $parts) {
         $lower = $part.ToLowerInvariant()
         $isLicenseDirectory = $partIndex -lt ($parts.Length - 1) -and $lower -in @('license', 'licenses')
-        if ($lower -match 'secret|vault|log|database|(^|[._-])data([._-]|$)' -or
+        $isLogDirectory = $partIndex -lt ($parts.Length - 1) -and $lower -in @('log', 'logs')
+        if ($lower -match 'secret|vault|database|(^|[._-])data([._-]|$)' -or
+            $isLogDirectory -or
             $isLicenseDirectory -or $lower -in @('backup', 'backups', 'sqlite', 'sqlite3', 'db', '__pycache__')) { return $false }
         $partIndex++
     }
