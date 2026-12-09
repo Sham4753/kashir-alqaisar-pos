@@ -277,12 +277,12 @@ class ClosingCountReportTests(unittest.TestCase):
         self.assertTrue(body['ok'])
         self.assertEqual(body['print']['type'], 'closing_count')
         self.assertEqual(body['report']['total_sales'], 90)
-        self.assertEqual(submit.call_args.args[4], 80)
+        self.assertEqual(submit.call_args.args[4], 58)
         text = submit.call_args.args[2]
         commands = [line[1:].split(server.RECEIPT_US) for line in text.splitlines()]
         self.assertEqual(commands[0][0], 'C')
         self.assertEqual(commands[0][1], 'جرد آخر النهار')
-        self.assertTrue(all(row[0] in {'C', 'KV', 'RULE', 'GAP'} for row in commands))
+        self.assertTrue(all(row[0] in {'C', 'KV', 'RULE', 'GAP', 'ROW'} for row in commands))
         labels = [row[1] for row in commands if row[0] == 'KV']
         self.assertIn('مشروبات', labels)
         self.assertIn('إجمالي المبيع', labels)

@@ -1385,7 +1385,8 @@ def add_product():
     p = {"id": payload.get('id'), "name": payload.get('name'), "price": payload.get('price'),
           "image": payload.get('image', ''), "barcode": barcode,
          "modifiers": sanitize_modifier_options(payload.get('modifiers', [])), "combo_items": payload.get('combo_items', []),
-         "kitchen_station": station, "unit": unit, "offer_id": payload.get('offer_id')}
+         "kitchen_station": station, "unit": unit, "offer_id": payload.get('offer_id'),
+         "include_in_daily_totals": payload.get('include_in_daily_totals') is True}
     if cat in data['menu']:
         data['menu'][cat].append(p)
     save(data); backup()
@@ -1422,6 +1423,8 @@ def update_product(pid):
                 for key in ('combo_items', 'offer_id'):
                     if key in payload:
                         p[key] = payload.get(key)
+                if 'include_in_daily_totals' in payload:
+                    p['include_in_daily_totals'] = payload.get('include_in_daily_totals') is True
                 save(data); backup()
                 return jsonify({"ok": True})
     return jsonify({"ok": False, "error": "المنتج غير موجود"}), 404
@@ -1741,6 +1744,7 @@ def approved_order_items(data, raw_items):
                          'base_price': base_price, 'modifier_total': modifier_total,
                          'price': sum_money((base_price, modifier_total)), 'quantity': qty,
                          'unit': snapshot_unit(product.get('unit')),
+                         'include_in_daily_totals': product.get('include_in_daily_totals') is True,
                          'unit_cost_snapshot': round(float(unit_cost), 4) if unit_cost is not None else None,
                          'modifiers': modifiers, 'note': sanitize_order_item_note(item.get('note', '')),
                          'kitchen_station': station, 'recipe_snapshot': recipe_snapshot})
@@ -4449,6 +4453,309 @@ def thermal_daily_items_structured(data, report):
     return '\n'.join(lines)
 
 
+def _daily_report_department_sections(data, orders, sales_total):
+    """يبني عرض أصناف حسب أقسام المنيو مع إبقاء حساب التقرير المالي القديم مستقلاً."""
+    category_by_id, categories_by_name = {}, {}
+    flagged_by_id, flagged_by_name = {}, {}
+    for category, products in (data.get('menu', {}) or {}).items():
+        if not isinstance(products, list):
+            continue
+        category_name = str(category or '').strip() or 'غير مصنف'
+        for product in products:
+            if not isinstance(product, dict):
+                continue
+            product_id = product.get('id')
+            name = str(product.get('name') or '').strip()
+            if product_id is not None:
+                category_by_id[str(product_id)] = category_name
+                flagged_by_id[str(product_id)] = product.get('include_in_daily_totals') is True
+            if name:
+                categories_by_name.setdefault(name, set()).add(category_name)
+                flagged_by_name.setdefault(name, []).append(product.get('include_in_daily_totals') is True)
+
+    def department_for(item, name):
+        product_id = item.get('product_id', item.get('id'))
+        if product_id not in (None, ''):
+            # A stale ID means the product was removed; do not reclassify it by a reused name.
+            return category_by_id.get(str(product_id), 'غير مصنف')
+        matches = categories_by_name.get(name, set())
+        return next(iter(matches)) if len(matches) == 1 else 'غير مصنف'
+
+    def selected_for_totals(item, name):
+        if 'include_in_daily_totals' in item:
+            return item.get('include_in_daily_totals') is True
+        product_id = item.get('product_id', item.get('id'))
+        if product_id not in (None, ''):
+            return flagged_by_id.get(str(product_id), False)
+        flags = flagged_by_name.get(name, [])
+        return len(flags) == 1 and flags[0]
+
+    grouped, totals_grouped, category_values = {}, {}, {}
+    cent = Decimal('0.01')
+    for order in orders:
+        order_rows, gross_by_category = [], {}
+        for item in order.get('items', []) or []:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get('name') or item.get('product_name') or '').strip()[:120]
+            if not name:
+                continue
+            try:
+                quantity = Decimal(str(item.get('quantity', item.get('qty', 1)) or 0))
+                if not quantity.is_finite() or quantity <= 0:
+                    continue
+            except (InvalidOperation, TypeError, ValueError):
+                continue
+            department = department_for(item, name)
+            try:
+                unit = snapshot_unit(item.get('unit'))
+            except (TypeError, ValueError):
+                unit = 'قطعة'
+            try:
+                price = Decimal(str(item.get('price', item.get('unit_price'))))
+                if not price.is_finite() or price < 0:
+                    price = None
+            except (InvalidOperation, TypeError, ValueError):
+                price = None
+            key = (department, name, unit, price)
+            row = grouped.setdefault(key, {'department': department, 'name': name, 'unit': unit,
+                                           'unit_price': price, 'quantity': Decimal('0'),
+                                           'gross': Decimal('0')})
+            row['quantity'] += quantity
+            gross = price * quantity if price is not None else Decimal('0')
+            row['gross'] += gross
+            order_rows.append((department, name, unit, price, quantity, gross))
+            if selected_for_totals(item, name):
+                total_key = (department, name, unit)
+                totals_grouped[total_key] = totals_grouped.get(total_key, Decimal('0')) + quantity
+            if gross > 0:
+                gross_by_category[department] = gross_by_category.get(department, Decimal('0')) + gross
+
+        target = Decimal(str(round_money(order.get('total', 0) or 0)))
+        gross_total = sum(gross_by_category.values(), Decimal('0'))
+        if gross_total <= 0:
+            continue
+        allocated = Decimal('0')
+        ordered_categories = sorted(gross_by_category.items(), key=lambda row: row[0].casefold())
+        for index, (department, gross) in enumerate(ordered_categories):
+            if index == len(ordered_categories) - 1:
+                share = target - allocated
+            else:
+                share = (target * gross / gross_total).quantize(cent, rounding=ROUND_HALF_UP)
+                allocated += share
+            category_values[department] = category_values.get(department, Decimal('0')) + share
+
+    rounded_category_values = {name: round_money(value) for name, value in category_values.items()}
+    section_adjustment = round_money(sales_total - sum_money(rounded_category_values.values()))
+    section_targets = dict(rounded_category_values)
+    for (department, name, unit, price), row in grouped.items():
+        row['total'] = None
+
+    rows_by_department = {}
+    for row in grouped.values():
+        rows_by_department.setdefault(row['department'], []).append(row)
+    sections = []
+    for department in sorted(rows_by_department, key=str.casefold):
+        item_rows = sorted(rows_by_department[department],
+                           key=lambda row: (row['name'].casefold(), row['unit'], str(row['unit_price'])))
+        target = Decimal(str(section_targets.get(department, 0)))
+        priced = [row for row in item_rows if row['gross'] > 0]
+        gross_total = sum((row['gross'] for row in priced), Decimal('0'))
+        allocated = Decimal('0')
+        if gross_total > 0:
+            for index, row in enumerate(priced):
+                if index == len(priced) - 1:
+                    share = target - allocated
+                else:
+                    share = (target * row['gross'] / gross_total).quantize(cent, rounding=ROUND_HALF_UP)
+                    allocated += share
+                row['total'] = float(share.quantize(cent, rounding=ROUND_HALF_UP))
+        details = []
+        for row in item_rows:
+            quantity = row['quantity'].quantize(cent, rounding=ROUND_HALF_UP)
+            unit_price = row['unit_price']
+            details.append({'name': row['name'], 'unit': row['unit'], 'quantity': float(quantity),
+                            'unit_price': float(unit_price) if unit_price is not None else None,
+                            'total': row['total']})
+        allocated_value = sum((Decimal(str(row['total'])) for row in details if row['total'] is not None),
+                              Decimal('0'))
+        sections.append({'name': department, 'amount': round_money(target), 'items': details,
+                         'unallocated_amount': round_money(target - allocated_value)})
+
+    count_totals = [{'department': department, 'name': name, 'unit': unit,
+                     'quantity': float(quantity.quantize(cent, rounding=ROUND_HALF_UP))}
+                    for (department, name, unit), quantity in sorted(
+                        totals_grouped.items(), key=lambda row: (row[0][0].casefold(), row[0][1].casefold(), row[0][2]))]
+    return sections, section_adjustment, count_totals
+
+
+def _daily_report_payment_summary(data, day, orders):
+    """قراءة إضافية لسجلات اليوم؛ لا تدخل هذه القيم في إعادة حساب المجاميع القديمة."""
+    channels = {'cash': 0, 'card': 0, 'sham_cash': 0}
+    for order in orders:
+        split = order_payment_channels(order)
+        channels['cash'] = sum_money((channels['cash'], split['cash']))
+        channels['card'] = sum_money((channels['card'], split['card']))
+        channels['sham_cash'] = sum_money((channels['sham_cash'], split['wallet/sham_cash']))
+
+    pending_total = 0
+    seen_pending = set()
+    for order in (data.get('orders', []) or []) + (data.get('orders_archive', []) or []):
+        if not isinstance(order, dict) or order.get('voided') or not is_pending_delivery_order(order):
+            continue
+        if str(order.get('timestamp') or order.get('date') or '')[:10] != day:
+            continue
+        order_id = str(order.get('id') or '')
+        if order_id and order_id in seen_pending:
+            continue
+        if order_id:
+            seen_pending.add(order_id)
+        pending_total = sum_money((pending_total, order.get('total', 0) or 0))
+
+    new_debts = 0
+    for debt in data.get('debts', []) or []:
+        if not isinstance(debt, dict) or debt.get('voided') or str(debt.get('date') or '')[:10] != day:
+            continue
+        amount = amount_in_base(data, debt.get('amount', 0), debt.get('currency', 'SYP'), debt.get('exchange_rate'))
+        new_debts = sum_money((new_debts, amount or 0))
+
+    advances = 0
+    purchases_paid = 0
+    for expense in data.get('expenses', []) or []:
+        if not isinstance(expense, dict) or str(expense.get('date') or '')[:10] != day:
+            continue
+        if (expense.get('voided') or expense.get('is_reversal')
+                or expense.get('reversal_of') not in (None, '', 0, '0')
+                or expense.get('reversed_by') not in (None, '', 0, '0')):
+            continue
+        if expense.get('employee_id') is not None and (
+                str(expense.get('category') or '') == 'سلفة موظف'
+                or str(expense.get('note') or '').strip().startswith('سلفة موظف')):
+            advances = sum_money((advances, expense_amount_base(data, expense)))
+        if expense.get('material_id') is not None:
+            paid = expense.get('paid_amount_base', expense.get('paid_amount', expense.get('amount_base', expense.get('amount', 0))))
+            try:
+                paid_base = Decimal(str(paid or 0))
+                if not paid_base.is_finite() or paid_base < 0:
+                    continue
+            except (InvalidOperation, TypeError, ValueError):
+                continue
+            purchases_paid = sum_money((purchases_paid, paid_base))
+
+    for payment in data.get('supplier_payments', []) or []:
+        if not isinstance(payment, dict) or payment.get('voided') or str(payment.get('date') or '')[:10] != day:
+            continue
+        purchases_paid = sum_money((purchases_paid, payment.get('amount', 0) or 0))
+
+    return {'cash_sales': round_money(channels['cash']), 'card_sales': round_money(channels['card']),
+            'sham_cash_sales': round_money(channels['sham_cash']),
+            'unpaid_delivery_total': round_money(pending_total), 'new_debts_total': round_money(new_debts),
+            'employee_advances_total': round_money(advances), 'purchase_payments_total': round_money(purchases_paid)}
+
+
+def _aggregate_report_number(value):
+    if value is None:
+        return '—'
+    try:
+        amount = Decimal(str(value))
+        if not amount.is_finite():
+            return '—'
+        return format(amount, ',.2f').rstrip('0').rstrip('.')
+    except (InvalidOperation, TypeError, ValueError):
+        return '—'
+
+
+def _aggregate_report_command(*parts):
+    return RECEIPT_RS + RECEIPT_US.join(
+        str(part).replace('\n', ' ').replace('\r', ' ').replace(RECEIPT_RS, '').replace(RECEIPT_US, '')
+        for part in parts
+    )
+
+
+def _aggregate_report_detail_commands(sections, width):
+    lines = [_aggregate_report_command('C', 'الأصناف حسب قسم المنيو', 1)]
+    if width != 50:
+        lines.append(_aggregate_report_command('ROW', 1, '40,20,20,20', 'r,c,c,c', 1,
+                                               'الصنف', 'العدد والوحدة', 'سعر الوحدة', 'القيمة'))
+    for section in sections or []:
+        lines.append(_aggregate_report_command('RULE'))
+        lines.append(_aggregate_report_command('C', section.get('name', ''), 1))
+        for item in section.get('items', []) or []:
+            qty_unit = _aggregate_report_number(item.get('quantity')) + ' ' + str(item.get('unit') or 'قطعة')
+            unit_price = _aggregate_report_number(item.get('unit_price'))
+            total = _aggregate_report_number(item.get('total'))
+            if width == 50:
+                lines.append(_aggregate_report_command('ROW', 0, '100', 'r', 0, item.get('name', '')))
+                lines.append(_aggregate_report_command('ROW', 1, '34,33,33', 'r,c,c', 0,
+                                                       qty_unit, unit_price, total))
+            else:
+                lines.append(_aggregate_report_command('ROW', 1, '40,20,20,20', 'r,c,c,c', 0,
+                                                       item.get('name', ''), qty_unit, unit_price, total))
+        if round_money(section.get('unallocated_amount', 0)):
+            lines.append(_aggregate_report_command('KV', 'قيمة غير موزعة',
+                                                   _aggregate_report_number(section.get('unallocated_amount'))))
+        lines.append(_aggregate_report_command('KV', 'مجموع القسم',
+                                               _aggregate_report_number(section.get('amount', 0)), 1))
+    return lines
+
+
+def _aggregate_report_count_commands(items):
+    if not items:
+        return []
+    lines = [_aggregate_report_command('RULE'), _aggregate_report_command('C', 'الإجماليات — عدد فقط', 1)]
+    for item in items:
+        lines.append(_aggregate_report_command('KV',
+                                               str(item.get('name', '')) + ' — ' + str(item.get('department', '')),
+                                               _aggregate_report_number(item.get('quantity')) + ' ' + str(item.get('unit') or 'قطعة')))
+    return lines
+
+
+def _aggregate_report_payment_commands(summary, include_channels):
+    summary = summary or {}
+    lines = [_aggregate_report_command('RULE'), _aggregate_report_command('C', 'الدفع والحسابات', 1)]
+    if include_channels:
+        for label, key in (('المبيع نقدًا', 'cash_sales'), ('المبيع بالبطاقة', 'card_sales'),
+                           ('شام كاش', 'sham_cash_sales')):
+            lines.append(_aggregate_report_command('KV', label, _aggregate_report_number(summary.get(key, 0))))
+    for label, key in (('توصيل غير مدفوع', 'unpaid_delivery_total'), ('دين جديد اليوم', 'new_debts_total'),
+                       ('سلف الموظفين اليوم', 'employee_advances_total'),
+                       ('مدفوعات المشتريات اليوم', 'purchase_payments_total')):
+        lines.append(_aggregate_report_command('KV', label, _aggregate_report_number(summary.get(key, 0))))
+    return lines
+
+
+def _aggregate_report_adjustment_commands(value):
+    amount = round_money(value or 0)
+    if not amount:
+        return []
+    return [_aggregate_report_command('KV', 'قيمة غير موزعة على الأقسام', _aggregate_report_number(amount))]
+
+
+def _aggregate_report_document(report, ticket_type, width, daily_renderer, closing_renderer):
+    """يستبدل عرض الأصناف القديم في الطباعة فقط؛ حقول الحسابات القديمة لا تتغير."""
+    layout_width = 50 if width in (50, 58) else ('A4' if width == 'A4' else 80)
+    if ticket_type == 'daily_report_v2':
+        legacy = daily_renderer({}, report).splitlines()
+        legacy_item_count = len(report.get('items', []) or [])
+        legacy_tail_start = 2 + legacy_item_count
+        detail_lines = _aggregate_report_detail_commands(report.get('department_sections', []), layout_width)
+        detail_lines.extend(_aggregate_report_adjustment_commands(report.get('department_section_adjustment', 0)))
+        detail_lines.extend(_aggregate_report_count_commands(report.get('totals_items', [])))
+        detail_lines.extend(_aggregate_report_payment_commands(report.get('payment_summary', {}), True))
+        # The former Sham Cash summary is represented once in the new payment block.
+        return '\n'.join(legacy[:2] + detail_lines + legacy[legacy_tail_start + 1:])
+
+    legacy = closing_renderer({}, report).splitlines()
+    legacy_sections = report.get('sections', []) or []
+    has_adjustment = bool(round_money(report.get('section_adjustment', 0)))
+    old_categories_end = 3 + len(legacy_sections) + (1 if has_adjustment else 0)
+    detail_lines = _aggregate_report_detail_commands(report.get('department_sections', []), layout_width)
+    detail_lines.extend(_aggregate_report_adjustment_commands(report.get('department_section_adjustment', 0)))
+    detail_lines.extend(_aggregate_report_count_commands(report.get('totals_items', [])))
+    detail_lines.extend(_aggregate_report_payment_commands(report.get('payment_summary', {}), False))
+    return '\n'.join(legacy[:old_categories_end] + detail_lines + legacy[old_categories_end:])
+
+
 def _daily_report_date(value):
     value = str(value or datetime.now().strftime('%Y-%m-%d')).strip()
     try:
@@ -4476,7 +4783,7 @@ def print_daily_items_report():
     if not day:
         return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
     data = load()
-    printer = selected_printer(data, 'report') or {}
+    printer = _report_printer_for_manual_print(data) or {}
     is_network = printer.get('connection_mode') == 'network'
     configured = bool(str(printer.get('network_host') or '').strip()) if is_network else bool(str(printer.get('printer_name') or '').strip())
     if not configured:
@@ -4484,8 +4791,7 @@ def print_daily_items_report():
     report = daily_items_report(data, day)
     print_order = {'id': 'DAILY-REPORT-' + day, 'timestamp': day + 'T23:59:59',
                    'type': 'daily_report', 'daily_report': report}
-    if routing_enabled(data):
-        print_order['report_view'] = enriched_report_view(data, day, 'daily-items')
+    print_order['report_view'] = enriched_report_view(data, day, 'daily-items')
     result = queue_thermal_print(data, print_order, 'daily_report', wait=True, manual=True)
     save(data)
     return jsonify({'ok': result.get('status') in {'queued', 'submitted', 'sent'},
@@ -4511,7 +4817,7 @@ def print_closing_count_report():
     if not day:
         return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
     data = load()
-    printer = selected_printer(data, 'report') or {}
+    printer = _report_printer_for_manual_print(data) or {}
     is_network = printer.get('connection_mode') == 'network'
     configured = bool(str(printer.get('network_host') or '').strip()) if is_network else bool(str(printer.get('printer_name') or '').strip())
     if not configured:
@@ -4519,8 +4825,7 @@ def print_closing_count_report():
     report = closing_count_report(data, day)
     print_order = {'id': 'CLOSING-COUNT-' + day, 'timestamp': day + 'T23:59:59',
                    'type': 'closing_count', 'closing_count': report}
-    if routing_enabled(data):
-        print_order['report_view'] = enriched_report_view(data, day, 'closing-count')
+    print_order['report_view'] = enriched_report_view(data, day, 'closing-count')
     result = queue_thermal_print(data, print_order, 'closing_count', wait=True, manual=True)
     save(data)
     return jsonify({'ok': result.get('status') in {'queued', 'submitted', 'sent'},
@@ -6213,8 +6518,6 @@ def _a4_render_command(text, width):
 def _dispatch_single_print_job(job):
     data, order, ticket_type, log_id = job
     printer = dict(data.get('settings', {}).get('printer', {}) or {})
-    if ticket_type in {'daily_report', 'closing_count'} and not printer.get('profile_id'):
-        printer['paper_width'] = 80
     if ticket_type == 'kitchen':
         # تذكرة العمل الداخلية لا تحمل أي صورة شعار/QR ولا تتكرر لنسخ العميل.
         printer['logo_data'] = ''
@@ -6226,8 +6529,14 @@ def _dispatch_single_print_job(job):
     # تذكرة المطبخ تبقى على القالب النصي المعتاد.
     if order.get('report_view') is not None:
         view_type = 'daily_report_v2' if ticket_type in {'daily_report', 'daily_report_v2'} else 'closing_count_v2'
-        document_text = enriched_document(data, order['report_view'], view_type, printer.get('paper_width', 80),
-                                          thermal_daily_items_structured, thermal_closing_count_structured)
+        if 'department_sections' in order['report_view']:
+            document_text = _aggregate_report_document(order['report_view'], view_type,
+                                                       printer.get('paper_width', 80),
+                                                       thermal_daily_items_structured,
+                                                       thermal_closing_count_structured)
+        else:
+            document_text = enriched_document(data, order['report_view'], view_type, printer.get('paper_width', 80),
+                                              thermal_daily_items_structured, thermal_closing_count_structured)
     elif ticket_type == 'receipt':
         document_text = thermal_receipt_structured(data, order)
     elif ticket_type == 'daily_report':
@@ -6400,11 +6709,38 @@ def printer_profiles_api():
     return jsonify({'ok': True, 'routing': routing})
 
 
+def _report_printer_for_manual_print(data):
+    """Use a saved report profile, or the existing single-printer setting without requiring a profile."""
+    printer = selected_printer(data, 'report')
+    if printer and (printer.get('network_host') if printer.get('connection_mode') == 'network'
+                    else printer.get('printer_name')):
+        return printer
+    if not routing_enabled(data) and sys.platform == 'win32':
+        default_name = str(get_default_windows_printer() or '').strip()
+        if default_name:
+            legacy = data.setdefault('settings', {}).setdefault('printer', {})
+            legacy['printer_name'] = default_name
+            legacy['connection_mode'] = 'windows'
+            return selected_printer(data, 'report')
+    return printer
+
+
 def enriched_report_view(data, day, kind):
-    # Every legacy financial field is reused verbatim; this is a read-only view.
+    # Legacy fields remain verbatim; all new detail is a read-only presentation layer.
     legacy = daily_items_report(data, day) if kind == 'daily-items' else closing_count_report(data, day)
+    orders = _report_period_orders(data, 'daily', day, day)
+    department_sections, department_adjustment, totals_items = _daily_report_department_sections(
+        data, orders, legacy.get('sales_total', legacy.get('total_sales', 0)))
+    payment_summary = _daily_report_payment_summary(data, day, orders)
+    legacy_sham_cash = (legacy.get('sham_cash_total', 0) if kind == 'daily-items'
+                        else (legacy.get('channels', {}) or {}).get('sham_cash', 0))
+    payment_summary['sham_cash_sales'] = round_money(legacy_sham_cash)
     return {**legacy, 'view_version': 2,
-            'item_details': item_details(_report_period_orders(data, 'daily', day, day))}
+            'item_details': item_details(orders),
+            'department_sections': department_sections,
+            'department_section_adjustment': department_adjustment,
+            'totals_items': totals_items,
+            'payment_summary': payment_summary}
 
 
 @app.route('/api/reports/daily-items/v2', methods=['GET'])
@@ -6429,7 +6765,7 @@ def print_enriched_report():
     if not day:
         return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
     data = load()
-    printer = selected_printer(data, 'report')
+    printer = _report_printer_for_manual_print(data)
     if not printer or not (printer.get('network_host') if printer.get('connection_mode') == 'network' else printer.get('printer_name')):
         return jsonify({'ok': False, 'error': 'حدد طابعة التقارير من الإعدادات أولًا'}), 400
     kind = 'daily-items' if '/daily-report/' in request.path else 'closing-count'
