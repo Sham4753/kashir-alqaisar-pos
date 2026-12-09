@@ -192,6 +192,28 @@ class DailyItemsReportTests(unittest.TestCase):
         response = self.request_api('get', '/api/reports/daily-items?date=not-a-date')
         self.assertEqual(response.status_code, 400)
 
+    def test_manual_report_print_without_printer_returns_400_without_changing_settings(self):
+        data = server.load()
+        data['settings'].pop('printer', None)
+        data['settings'].pop('printer_routing', None)
+        server.save(data)
+        before_settings = json.loads(json.dumps(server.load()['settings']))
+        paths = (
+            '/api/printer/daily-report/print',
+            '/api/printer/closing-count/print',
+            '/api/printer/daily-report/v2/print',
+            '/api/printer/closing-count/v2/print',
+        )
+        with patch.object(server.sys, 'platform', 'win32'), \
+             patch.object(server, 'get_default_windows_printer', return_value='Windows Default') as get_default:
+            for path in paths:
+                with self.subTest(path=path):
+                    response = self.request_api('post', path, json={'date': self.today})
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(response.get_json()['error'], 'حدد طابعة حرارية أو عنوان طابعة الشبكة أولاً')
+                    self.assertEqual(server.load()['settings'], before_settings)
+            get_default.assert_not_called()
+
     def test_print_uses_current_paper_width_and_keeps_legacy_daily_totals(self):
         self.set_role('manager')
         with patch.object(server, 'submit_network_raw_print', return_value={
@@ -247,6 +269,7 @@ class DailyItemsReportTests(unittest.TestCase):
              'include_in_daily_totals': True},
         ]}
         stamp = self.today + 'T12:00:00'
+        yesterday = (datetime.strptime(self.today, '%Y-%m-%d') - timedelta(days=1)).strftime('%Y-%m-%d')
         data['orders'] = [
             {'id': 'ORD-PAID', 'timestamp': stamp, 'subtotal': 300, 'discount_total': 30,
              'rounding_adjustment': 3, 'total': 273, 'payment': 'نقدي', 'cash_amount': 273,
@@ -260,6 +283,9 @@ class DailyItemsReportTests(unittest.TestCase):
              'items': [{'product_id': 1, 'name': 'ملغى', 'price': 500, 'quantity': 1}]},
             {'id': 'ORD-PENDING', 'timestamp': stamp, 'type': 'ديليفري', 'payment_status': 'pending_delivery',
              'total': 40, 'items': [{'product_id': 1, 'name': 'معلق', 'price': 40, 'quantity': 1}]},
+            {'id': 'ORD-PENDING-OLD', 'timestamp': yesterday + 'T12:00:00', 'type': 'ديليفري',
+             'payment_status': 'pending_delivery', 'total': 65,
+             'items': [{'product_id': 1, 'name': 'معلق من يوم سابق', 'price': 65, 'quantity': 1}]},
         ]
         # A current product edit must not override an explicit false sale snapshot.
         data['menu']['الشاورما'][0]['include_in_daily_totals'] = True
@@ -272,7 +298,7 @@ class DailyItemsReportTests(unittest.TestCase):
              'category': 'سلفة موظف', 'note': 'سلفة موظف: اختبار'},
         ]
         data['supplier_payments'] = [{'id': 1, 'date': self.today, 'amount': 5}]
-        server.save(data, stale_order_ids + ['ORD-PAID', 'ORD-VOID', 'ORD-PENDING'])
+        server.save(data, stale_order_ids + ['ORD-PAID', 'ORD-VOID', 'ORD-PENDING', 'ORD-PENDING-OLD'])
         legacy = server.daily_items_report(server.load(), self.today)
 
         response = self.request_api('get', '/api/reports/daily-items/v2?date=' + self.today)
@@ -282,7 +308,8 @@ class DailyItemsReportTests(unittest.TestCase):
         self.assertEqual(body['sales_total'], 273)
         self.assertEqual(body['payment_summary'], {
             'cash_sales': 273, 'card_sales': 0, 'sham_cash_sales': 0,
-            'unpaid_delivery_total': 40, 'new_debts_total': 25,
+            'unpaid_delivery_total': 40, 'unpaid_delivery_current_total': 105,
+            'new_debts_total': 25,
             'employee_advances_total': 8, 'purchase_payments_total': 20,
         })
         self.assertEqual(len(body['department_sections']), 1)
@@ -291,6 +318,8 @@ class DailyItemsReportTests(unittest.TestCase):
         self.assertEqual(section['amount'], 273)
         items = {row['name']: row for row in section['items']}
         self.assertEqual(set(items), {'شاورما عادية', 'شاورما دبل'})
+        self.assertNotIn('معلق', items)
+        self.assertNotIn('معلق من يوم سابق', items)
         self.assertEqual(items['شاورما عادية']['unit'], 'ساندويشة')
         self.assertEqual(items['شاورما عادية']['unit_price'], 100)
         self.assertEqual(items['شاورما عادية']['total'], 91)
@@ -308,8 +337,14 @@ class DailyItemsReportTests(unittest.TestCase):
         self.assertIn('شاورما عادية', printed)
         self.assertIn('شاورما دبل', printed)
         self.assertNotIn('ملغى', printed)
-        self.assertNotIn('معلق', printed)
         self.assertNotIn('ORD-PAID', printed)
+        self.assertIn('توصيل غير مدفوع اليوم', printed)
+        self.assertIn('إجمالي التوصيل المعلق حالياً', printed)
+        self.assertIn('ديون الزبائن الجديدة اليوم', printed)
+        printed_table = server._aggregate_report_document(
+            body, 'daily_report_v2', 80, server.thermal_daily_items_structured,
+            server.thermal_closing_count_structured)
+        self.assertIn('القيمة بعد الخصم', printed_table)
 
     def test_deleted_product_is_unclassified_and_missing_historical_price_is_transparent(self):
         data = server.load()

@@ -166,7 +166,7 @@ def command(*parts):
 def detail_commands(rows, width):
     lines = [command('C', 'تفاصيل الأصناف — قبل الخصم والتسوية'), command('C', 'الكمية والوحدة | سعر الوحدة | الإجمالي')]
     if width != 50:
-        lines.append(command('ROW', 1, '40,20,20,20', 'r,c,c,c', 1, 'الصنف', 'الكمية', 'السعر', 'القيمة'))
+        lines.append(command('ROW', 1, '40,20,20,20', 'r,c,c,c', 1, 'الصنف', 'الكمية', 'السعر', 'القيمة بعد الخصم'))
     for item in rows:
         qty_unit = number(item['quantity']) + ' ' + item['unit']
         if width == 50:

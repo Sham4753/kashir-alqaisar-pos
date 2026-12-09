@@ -309,7 +309,8 @@ class Phase5PrinterTests(unittest.TestCase):
                     if width != 'A4': self.assertEqual(thermal.call_args.args[4], width)
                     self.assertIn('12,500', text); self.assertIn('26,405', text); self.assertIn('وجبة', text)
                     self.assertIn('اسم عربي طويل جدًا للاختبار دون قص الاسم أو استبداله بنقاط', text)
-                    self.assertNotIn('ORD-', text); self.assertNotIn('ملغى', text); self.assertNotIn('معلق', text)
+                    self.assertNotIn('ORD-', text); self.assertNotIn('ملغى', text)
+                    self.assertNotIn('\x02معلق\n', text)
 
     def test_default_invoice_profile_not_legacy_target(self):
         self.configure()
@@ -320,14 +321,16 @@ class Phase5PrinterTests(unittest.TestCase):
         self.assertEqual(log['status'], 'submitted')
         self.assertEqual(submit.call_args.args[0], '127.0.0.1')
 
-    def test_manual_reports_can_use_windows_default_without_a_saved_profile(self):
+    def test_manual_reports_do_not_use_windows_default_or_change_settings(self):
         data = server.load()
         data['settings']['printer'] = {'paper_width': 80}
+        before = deepcopy(data['settings'])
         with patch.object(server.sys, 'platform', 'win32'), \
-             patch.object(server, 'get_default_windows_printer', return_value='Windows Default'):
+             patch.object(server, 'get_default_windows_printer', return_value='Windows Default') as get_default:
             printer = server._report_printer_for_manual_print(data)
-        self.assertEqual(printer['printer_name'], 'Windows Default')
-        self.assertEqual(printer['connection_mode'], 'windows')
+        self.assertEqual(printer, {'paper_width': 80})
+        self.assertEqual(data['settings'], before)
+        get_default.assert_not_called()
         self.assertFalse(server.routing_enabled(data))
 
 
@@ -347,6 +350,8 @@ class Phase5RenderTests(unittest.TestCase):
             self.assertEqual(sum(line.startswith(server.RECEIPT_RS + 'ROW') for line in commands), count)
             self.assertIn('1,000 قطعة', '\n'.join(commands))
             self.assertIn('1,234,567,000', '\n'.join(commands))
+            if width != 50:
+                self.assertIn('القيمة بعد الخصم', '\n'.join(commands))
         self.assertEqual(detail_commands(rows, 50)[2].split(server.RECEIPT_US)[5:], ['منتج'])
         self.assertEqual(len(detail_commands(rows, 80)[-1].split(server.RECEIPT_US)[5:]), 4)
         for width, dots in ((50, 320), (80, 576)):

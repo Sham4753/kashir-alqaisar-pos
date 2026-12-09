@@ -4599,18 +4599,20 @@ def _daily_report_payment_summary(data, day, orders):
         channels['sham_cash'] = sum_money((channels['sham_cash'], split['wallet/sham_cash']))
 
     pending_total = 0
+    pending_current_total = 0
     seen_pending = set()
     for order in (data.get('orders', []) or []) + (data.get('orders_archive', []) or []):
         if not isinstance(order, dict) or order.get('voided') or not is_pending_delivery_order(order):
-            continue
-        if str(order.get('timestamp') or order.get('date') or '')[:10] != day:
             continue
         order_id = str(order.get('id') or '')
         if order_id and order_id in seen_pending:
             continue
         if order_id:
             seen_pending.add(order_id)
-        pending_total = sum_money((pending_total, order.get('total', 0) or 0))
+        order_total = order.get('total', 0) or 0
+        pending_current_total = sum_money((pending_current_total, order_total))
+        if str(order.get('timestamp') or order.get('date') or '')[:10] == day:
+            pending_total = sum_money((pending_total, order_total))
 
     new_debts = 0
     for debt in data.get('debts', []) or []:
@@ -4649,7 +4651,9 @@ def _daily_report_payment_summary(data, day, orders):
 
     return {'cash_sales': round_money(channels['cash']), 'card_sales': round_money(channels['card']),
             'sham_cash_sales': round_money(channels['sham_cash']),
-            'unpaid_delivery_total': round_money(pending_total), 'new_debts_total': round_money(new_debts),
+            'unpaid_delivery_total': round_money(pending_total),
+            'unpaid_delivery_current_total': round_money(pending_current_total),
+            'new_debts_total': round_money(new_debts),
             'employee_advances_total': round_money(advances), 'purchase_payments_total': round_money(purchases_paid)}
 
 
@@ -4676,7 +4680,7 @@ def _aggregate_report_detail_commands(sections, width):
     lines = [_aggregate_report_command('C', 'الأصناف حسب قسم المنيو', 1)]
     if width != 50:
         lines.append(_aggregate_report_command('ROW', 1, '40,20,20,20', 'r,c,c,c', 1,
-                                               'الصنف', 'العدد والوحدة', 'سعر الوحدة', 'القيمة'))
+                                               'الصنف', 'العدد والوحدة', 'سعر الوحدة', 'القيمة بعد الخصم'))
     for section in sections or []:
         lines.append(_aggregate_report_command('RULE'))
         lines.append(_aggregate_report_command('C', section.get('name', ''), 1))
@@ -4717,7 +4721,9 @@ def _aggregate_report_payment_commands(summary, include_channels):
         for label, key in (('المبيع نقدًا', 'cash_sales'), ('المبيع بالبطاقة', 'card_sales'),
                            ('شام كاش', 'sham_cash_sales')):
             lines.append(_aggregate_report_command('KV', label, _aggregate_report_number(summary.get(key, 0))))
-    for label, key in (('توصيل غير مدفوع', 'unpaid_delivery_total'), ('دين جديد اليوم', 'new_debts_total'),
+    for label, key in (('توصيل غير مدفوع اليوم', 'unpaid_delivery_total'),
+                       ('إجمالي التوصيل المعلق حالياً', 'unpaid_delivery_current_total'),
+                       ('ديون الزبائن الجديدة اليوم', 'new_debts_total'),
                        ('سلف الموظفين اليوم', 'employee_advances_total'),
                        ('مدفوعات المشتريات اليوم', 'purchase_payments_total')):
         lines.append(_aggregate_report_command('KV', label, _aggregate_report_number(summary.get(key, 0))))
@@ -6710,19 +6716,8 @@ def printer_profiles_api():
 
 
 def _report_printer_for_manual_print(data):
-    """Use a saved report profile, or the existing single-printer setting without requiring a profile."""
-    printer = selected_printer(data, 'report')
-    if printer and (printer.get('network_host') if printer.get('connection_mode') == 'network'
-                    else printer.get('printer_name')):
-        return printer
-    if not routing_enabled(data) and sys.platform == 'win32':
-        default_name = str(get_default_windows_printer() or '').strip()
-        if default_name:
-            legacy = data.setdefault('settings', {}).setdefault('printer', {})
-            legacy['printer_name'] = default_name
-            legacy['connection_mode'] = 'windows'
-            return selected_printer(data, 'report')
-    return printer
+    """Return only an explicitly saved report printer; manual printing never edits settings."""
+    return selected_printer(data, 'report')
 
 
 def enriched_report_view(data, day, kind):
@@ -6767,7 +6762,7 @@ def print_enriched_report():
     data = load()
     printer = _report_printer_for_manual_print(data)
     if not printer or not (printer.get('network_host') if printer.get('connection_mode') == 'network' else printer.get('printer_name')):
-        return jsonify({'ok': False, 'error': 'حدد طابعة التقارير من الإعدادات أولًا'}), 400
+        return jsonify({'ok': False, 'error': 'حدد طابعة حرارية أو عنوان طابعة الشبكة أولاً'}), 400
     kind = 'daily-items' if '/daily-report/' in request.path else 'closing-count'
     ticket = 'daily_report_v2' if kind == 'daily-items' else 'closing_count_v2'
     report = enriched_report_view(data, day, kind)
