@@ -84,8 +84,9 @@ class ThemePaletteTests(unittest.TestCase):
         self.assertNotIn('body.caesar-page-index .category.active { background: var(--q-brand) !important;', self.palette)
 
     def test_pos_cart_is_compact_single_total_and_adapts_to_a_bottom_sheet(self):
-        self.assertIn('minmax(330px, 370px) minmax(280px, 320px)', self.pos)
-        self.assertIn('grid-template-areas: "main order delivery";', self.pos)
+        self.assertIn('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px);', self.pos)
+        self.assertIn('grid-template-areas: "main order";', self.pos)
+        self.assertNotIn('grid-template-areas: "main order delivery";', self.pos)
         self.assertIn('position: fixed;', self.pos)
         self.assertIn('body.caesar-page-index.cart-open .order-panel', self.pos)
         self.assertIn('body.caesar-page-index .mobile-cart-bar', self.pos)

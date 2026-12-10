@@ -9,6 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 BASE = '96851c59d274e19a91d5ed63a6ea9d90043a730'
 CONTRACT = ROOT / 'tests/feature_contracts/pr-f.json'
+PR_E_CONTRACT = ROOT / 'tests/feature_contracts/pr-e.json'
 
 
 class PRFBoundaries(unittest.TestCase):
@@ -16,6 +17,7 @@ class PRFBoundaries(unittest.TestCase):
     def setUpClass(cls):
         cls.spec = json.loads(CONTRACT.read_text(encoding='utf-8'))
         cls.server_spec = cls.spec['modules']['server.py']
+        cls.pr_e_server_spec = json.loads(PR_E_CONTRACT.read_text(encoding='utf-8'))['modules']['server.py']
         cls.before_source = subprocess.check_output(
             ['git', 'show', f'{BASE}:app/server.py'], cwd=ROOT).decode('utf-8-sig')
         cls.after_source = (ROOT / 'app/server.py').read_text(encoding='utf-8-sig')
@@ -29,8 +31,12 @@ class PRFBoundaries(unittest.TestCase):
         changed = {name for name in self.before_defs.keys() & self.after_defs.keys()
                    if ast.dump(self.before_defs[name]) != ast.dump(self.after_defs[name])}
         added = self.after_defs.keys() - self.before_defs.keys()
-        self.assertEqual(changed, set(self.server_spec['changed_from_main']))
-        self.assertEqual(added, set(self.server_spec['added_from_main']))
+        expected_changed = (set(self.server_spec['changed_from_main']) |
+                            set(self.pr_e_server_spec.get('changed_definitions', [])))
+        expected_added = (set(self.server_spec['added_from_main']) |
+                          set(self.pr_e_server_spec.get('added_definitions', [])))
+        self.assertEqual(changed, expected_changed)
+        self.assertEqual(added, expected_added)
         for name in self.before_defs.keys() - changed:
             self.assertEqual(ast.dump(self.before_defs[name]), ast.dump(self.after_defs[name]), name)
 
@@ -50,7 +56,10 @@ class PRFBoundaries(unittest.TestCase):
         self.assertEqual(ast.get_source_segment(self.before_source, self.before_defs['approved_order_items']), approved)
 
     def test_all_non_definition_statements_remain_identical(self):
-        ignored = set(self.server_spec['changed_from_main']) | set(self.server_spec['added_from_main'])
+        ignored = (set(self.server_spec['changed_from_main']) |
+                   set(self.server_spec['added_from_main']) |
+                   set(self.pr_e_server_spec.get('changed_definitions', [])) |
+                   set(self.pr_e_server_spec.get('added_definitions', [])))
         kind = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
         def fingerprints(tree):

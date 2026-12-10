@@ -2178,8 +2178,9 @@ def orders():
         # حاجز متانة: لا يجوز أن يصل إيصال أو نبضة درج إلى العتاد قبل أن
         # تصبح الفاتورة نفسها قابلة للاسترجاع من SQLite والنسخ الاحتياطي.
         save(data, [o['id']]); backup()
-        receipt_print = (queue_thermal_print(data, o, 'receipt') if not is_pending_delivery_order(o) else
-                         {'ok': True, 'status': 'deferred', 'message': 'يطبع إيصال الزبون بعد تسوية الطلب'})
+        receipt_print = (queue_thermal_print(data, o, 'receipt', force=True)
+                         if is_pending_delivery_order(o) else
+                         queue_thermal_print(data, o, 'receipt'))
         kitchen_print = queue_thermal_print(data, o, 'kitchen') if kitchen_release == 'now' else {
             'ok': True, 'status': 'deferred', 'message': 'تذكرة المطبخ مؤجلة حتى إطلاق الطلب'}
         o['print_status'] = {'receipt': receipt_print, 'kitchen': kitchen_print}
@@ -6299,6 +6300,7 @@ def thermal_receipt_text(data, order, ticket_type='receipt'):
         total_lines.append('الإجمالي: ' + display_amount(total))
         if is_pending_delivery_order(order):
             total_lines.append('حالة الدفع: معلق')
+            total_lines.append('توصيل - غير مدفوع')
         else:
             total_lines.append('طريقة الدفع: ' + str(order.get('payment', '')))
         if not is_pending_delivery_order(order) and 'cash_received' in order and round_money(cash or 0) > 0:
@@ -6464,6 +6466,7 @@ def thermal_receipt_structured(data, order):
     lines.append(cmd('ROW', 1, '55,45', 'r,l', 1, 'الإجمالي', money_text(total, True)))
     if is_pending_delivery_order(order):
         lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'حالة الدفع', 'معلق'))
+        lines.append(cmd('ROW', 0, '100', 'r', 1, 'توصيل - غير مدفوع'))
     else:
         lines.append(cmd('ROW', 1, '55,45', 'r,l', 0, 'طريقة الدفع', str(order.get('payment', ''))))
     cash = order_payment_channels(order)['cash']
@@ -6633,11 +6636,11 @@ def _print_worker():
 threading.Thread(target=_print_worker, name='caesar-print-worker', daemon=True).start()
 
 
-def queue_thermal_print(data, order, ticket_type='receipt', wait=False, manual=False):
+def queue_thermal_print(data, order, ticket_type='receipt', wait=False, manual=False, force=False):
     """يسجل أمر الطباعة ويضعه في queue؛ لا ينتظر الطابعة ولا يؤخر حفظ الفاتورة."""
     printer = selected_printer(data, 'report' if ticket_type in {'daily_report', 'closing_count', 'daily_report_v2', 'closing_count_v2'} else 'invoice') or {}
     if ticket_type == 'receipt':
-        enabled = bool(printer.get('auto_print_receipt'))
+        enabled = bool(force or printer.get('auto_print_receipt'))
     elif ticket_type == 'kitchen':
         enabled = bool(printer.get('auto_print_kitchen'))
     elif ticket_type in {'daily_report', 'closing_count', 'daily_report_v2', 'closing_count_v2'}:

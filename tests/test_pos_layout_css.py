@@ -5,6 +5,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / 'app'
 CSS = (APP / 'pos-modern.css').read_text(encoding='utf-8')
+PHASE_CSS = (APP / 'phase4-pos.css').read_text(encoding='utf-8')
+LAYOUT_CSS = CSS + '\n' + PHASE_CSS
 HTML = (APP / 'index.html').read_text(encoding='utf-8')
 
 
@@ -12,11 +14,12 @@ class PosLayoutTests(unittest.TestCase):
     def test_desktop_uses_catalog_and_compact_cart_columns(self):
         rules = re.findall(r'body\.caesar-page-index \.app \{([^}]*)\}', CSS)
         desktop = rules[0]
-        self.assertIn('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px) minmax(280px, 320px);', desktop)
-        self.assertIn('grid-template-areas: "main order delivery";', desktop)
+        self.assertIn('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px);', desktop)
+        self.assertIn('grid-template-areas: "main order";', desktop)
+        self.assertNotIn('delivery', desktop)
         self.assertNotIn('!important', desktop)
 
-    def test_tablet_and_mobile_use_fixed_cart_drawer_and_bottom_trigger(self):
+    def test_tablet_and_mobile_keep_cart_drawer_without_delivery_drawer(self):
         self.assertIn('@media (max-width: 1080px)', CSS)
         self.assertRegex(CSS, r'\.order-panel\s*\{[^}]*position:\s*fixed;')
         self.assertRegex(CSS, r'\.mobile-cart-bar\s*\{[^}]*position:\s*fixed;')
@@ -26,27 +29,46 @@ class PosLayoutTests(unittest.TestCase):
         self.assertIn('aria-controls="orderPanel"', HTML)
         self.assertIn('id="cartScrim"', HTML)
         self.assertIn('id="closeCartButton"', HTML)
+        self.assertNotIn('grid-area: delivery;', LAYOUT_CSS)
 
-    def test_delivery_panel_is_a_persistent_column_on_desktop_and_tablet(self):
-        self.assertIn('grid-area: delivery;', CSS)
-        self.assertIn('grid-template-areas: "main delivery";', CSS)
-        tablet = CSS.split('@media (min-width: 601px) and (max-width: 1080px) {', 1)[1].split('@media (max-width: 600px)', 1)[0]
-        self.assertIn('position: relative;', tablet)
-        self.assertIn('opacity: 1;', tablet)
-        self.assertIn('visibility: visible;', tablet)
-        self.assertIn('body.caesar-page-index .pending-delivery-toggle { display: none; }', tablet)
-        self.assertIn('function syncPendingDeliveryAccessibility()', HTML)
-        self.assertIn("window.matchMedia('(max-width: 600px)')", HTML)
+    def test_pending_delivery_is_a_dropdown_anchored_under_its_trigger(self):
+        self.assertIn('.pending-delivery-dropdown { position: relative;', CSS)
+        panel_rule = CSS.split('body.caesar-page-index .pending-delivery-panel {', 1)[1].split('}', 1)[0]
+        self.assertIn('position: absolute;', panel_rule)
+        self.assertIn('inset-block-start: calc(100% + 8px);', panel_rule)
+        self.assertIn('opacity: 0;', panel_rule)
+        self.assertIn('visibility: hidden;', panel_rule)
+        self.assertIn('body.caesar-page-index.pending-delivery-open .pending-delivery-panel', CSS)
+        self.assertNotIn('grid-area: delivery;', LAYOUT_CSS)
+        self.assertLess(HTML.index('id="pendingDeliveryToggle"'), HTML.index('id="pendingDeliveryPanel"'))
+        for role_id in ('cashierReprintButton', 'pendingDeliveryToggle', 'pendingDeliveryPanel', 'quickShamCashButton'):
+            self.assertRegex(HTML, rf'id="{role_id}"[^>]*data-role="pos-operations"')
+        self.assertIn('aria-controls="pendingDeliveryPanel"', HTML)
+        self.assertIn('aria-expanded="false"', HTML)
+        self.assertIn("requirement==='pos-operations'?['cashier','supervisor','manager'].includes(role)", HTML)
 
-    def test_delivery_drawer_and_toggle_are_limited_to_mobile(self):
-        mobile = re.findall(r'@media \(max-width: 600px\) \{([\s\S]*?)\n\}', CSS)[-1]
-        self.assertIn('position: fixed;', mobile)
-        self.assertIn('visibility: hidden;', mobile)
-        self.assertIn('body.caesar-page-index.pending-delivery-open .pending-delivery-panel', mobile)
-        self.assertIn('body.caesar-page-index .pending-delivery-toggle { display: inline-flex; }', mobile)
-        self.assertIn('body.caesar-page-index:is(.cart-open, .pending-delivery-open) .pending-delivery-toggle { display: none; }', mobile)
-        self.assertIn('id="pendingDeliveryToggle"', HTML)
+    def test_pending_delivery_dropdown_supports_pointer_escape_and_keyboard_focus(self):
+        self.assertIn("event.target.closest('#pendingDeliveryDropdown')", HTML)
+        self.assertIn("event.key==='Escape'", HTML)
+        self.assertIn("document.getElementById('pendingDeliveryToggle').focus()", HTML)
+        self.assertIn("toggle.setAttribute('aria-expanded',String(open))", HTML)
+        self.assertIn("togglePendingDeliveryPanel(false)", HTML)
         self.assertIn('id="pendingDeliveryClose"', HTML)
+        self.assertIn('pending-delivery-actions', HTML)
+        self.assertIn("textContent='طباعة'", HTML)
+        self.assertIn("textContent='تسوية'", HTML)
+        self.assertIn("order.daily_no||order.display_no||order.id", HTML)
+        self.assertIn("api('/api/printer/orders/'+encodeURIComponent(order.id)+'/print'", HTML)
+        self.assertIn("JSON.stringify({type:'receipt'})", HTML)
+        self.assertIn("return'عمر الطلب: أقل من دقيقة'", HTML)
+        self.assertIn("return'عمر الطلب: '+minutes+' '+unit", HTML)
+        self.assertIn("['cashier','supervisor','manager'].includes(state.user?.role)", HTML)
+
+    def test_tablet_and_mobile_use_fixed_cart_drawer(self):
+        self.assertIn('body.caesar-page-index.cart-open .order-panel', CSS)
+        self.assertIn('body.caesar-page-index.cart-open .cart-scrim', CSS)
+        self.assertIn('id="openCartButton"', HTML)
+        self.assertIn('id="cartScrim"', HTML)
 
     def test_cashier_tools_category_all_search_and_theme_status_remain_visible(self):
         for button in ('clearButton', 'undoButton', 'holdButton', 'heldOrdersButton'):
@@ -91,17 +113,20 @@ class PosLayoutTests(unittest.TestCase):
         for counter in ('counterOrders', 'counterReady', 'counterSales'):
             self.assertIn(f'id="{counter}"', HTML)
 
-    def test_basket_has_one_total_optional_note_and_fixed_checkout(self):
+    def test_basket_has_one_total_optional_note_and_cash_and_wallet_actions(self):
         self.assertEqual(HTML.count('id="total"'), 1)
         self.assertNotIn('id="subtotal"', HTML)
         self.assertIn('mobileCartTotal', HTML)
         self.assertIn("noteToggle.innerHTML=svgIcon('note')", HTML)
         self.assertIn('note.hidden=!note.value', HTML)
         self.assertIn('id="checkoutButton"', HTML)
+        self.assertIn('id="quickShamCashButton"', HTML)
         self.assertIn('min-height: 58px !important;', CSS)
         self.assertIn('id="printState" aria-live="polite"', HTML)
+        self.assertIn("openPayment('شام كاش')", HTML)
+        self.assertIn('paymentEl.method.value=paymentMethod', HTML)
 
-    def test_delivery_counter_api_and_accessible_drawer_state_are_wired(self):
+    def test_delivery_counter_api_and_accessible_dropdown_state_are_wired(self):
         self.assertIn("api('/api/delivery/orders')", HTML)
         self.assertIn('refreshDeliveryBadge()', HTML)
         self.assertIn('function syncCartAccessibility()', HTML)

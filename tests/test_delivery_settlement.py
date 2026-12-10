@@ -2,6 +2,7 @@ import datetime
 import copy
 import importlib
 import unittest
+from unittest.mock import patch
 
 import test_security_and_print as fx
 
@@ -49,10 +50,38 @@ class DeliverySettlementTests(unittest.TestCase):
         self.assertEqual(order['cash_amount'], 0)
         self.assertEqual(order['card_amount'], 0)
         self.assertEqual(order['kitchen_release'], 'now')
-        self.assertEqual(order['print_status']['receipt']['status'], 'deferred')
+        self.assertNotEqual(order['print_status']['receipt']['status'], 'deferred')
         self.assertIn('الزبون: علي حسن', server.thermal_receipt_text(server.load(), order))
         self.assertIn('هاتف الزبون: 09 99', server.thermal_receipt_text(server.load(), order))
         self.assertIn('الزبون: علي حسن', server.thermal_receipt_text(server.load(), order, 'kitchen'))
+
+    def test_pending_delivery_forces_receipt_print_and_print_failure_does_not_fail_save(self):
+        self.login()
+        calls = []
+
+        def failed_printer(data, order, ticket_type='receipt', wait=False, manual=False, force=False):
+            calls.append((ticket_type, force))
+            return {'ok': False, 'status': 'failed', 'type': ticket_type,
+                    'message': 'تعذر الوصول إلى الطابعة'}
+
+        with patch.object(server, 'queue_thermal_print', side_effect=failed_printer):
+            created = self.create_delivery()
+
+        self.assertEqual(created.status_code, 200, created.get_json())
+        result = created.get_json()
+        self.assertEqual(result['payment_status'], 'pending_delivery')
+        self.assertEqual(result['print']['receipt']['status'], 'failed')
+        self.assertIn(('receipt', True), calls)
+        self.assertEqual(result['daily_no'], server.load()['orders'][-1]['daily_no'])
+        order = self.client.get(f"/api/order/{result['id']}").get_json()
+        self.assertIn('حالة الدفع: معلق', server.thermal_receipt_text(server.load(), order))
+        self.assertIn('توصيل - غير مدفوع', server.thermal_receipt_text(server.load(), order))
+        structured = server.thermal_receipt_structured(server.load(), order)
+        self.assertIn('حالة الدفع', structured)
+        self.assertIn('توصيل - غير مدفوع', structured)
+        data = server.load()
+        self.assertEqual(data.get('cash_movements', []), [])
+        self.assertEqual(data.get('payment_movements', []), [])
 
     def test_pending_delivery_is_not_a_sale_or_cash_movement_before_settlement(self):
         self.login()
@@ -170,6 +199,26 @@ class DeliverySettlementTests(unittest.TestCase):
         self.assertEqual(len(server.load()['cash_movements']), 1)
         analytics = self.client.get('/api/analytics?period=daily').get_json()
         self.assertEqual(analytics['total_sales'], 20)
+
+    def test_settlement_queues_paid_receipt_after_paid_state_is_saved(self):
+        self.login()
+        created = self.create_delivery()
+        self.assertEqual(created.status_code, 200, created.get_json())
+        order_id = created.get_json()['id']
+        queued = []
+
+        def capture_print(data, order, ticket_type):
+            queued.append((ticket_type, order.get('payment_status'), order.get('payment')))
+            return {'status': 'queued', 'message': 'test receipt queued'}
+
+        with patch.object(server, 'queue_thermal_print', side_effect=capture_print):
+            response = self.client.post(f'/api/delivery/orders/{order_id}/settle', json={
+                'payment': 'نقدي', 'cash_received': 20, 'rounding_adjustment': 0
+            })
+
+        self.assertEqual(response.status_code, 200, response.get_json())
+        self.assertEqual(queued, [('receipt', 'paid', 'نقدي')])
+        self.assertEqual(response.get_json()['print']['receipt']['status'], 'queued')
 
     def test_mixed_settlement_splits_cash_and_card_movements(self):
         self.login()
