@@ -1,0 +1,73 @@
+{
+  "feature": "pr-f",
+  "base": "96851c59d274e19a91d5ed63a6ea9d90043a730",
+  "markup_added": {
+    "menu_manager.html": [
+      [
+        "input",
+        [
+          [
+            "id",
+            "prodIncludeInDailyTotals"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "newProdIncludeInDailyTotals"
+          ]
+        ]
+      ]
+    ]
+  },
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "add_product",
+        "approved_order_items",
+        "print_closing_count_report",
+        "print_daily_items_report",
+        "update_product"
+      ],
+      "added_definitions": [
+        "_aggregate_report_adjustment_commands",
+        "_aggregate_report_command",
+        "_aggregate_report_count_commands",
+        "_aggregate_report_detail_commands",
+        "_aggregate_report_document",
+        "_aggregate_report_number",
+        "_aggregate_report_payment_commands",
+        "_daily_report_department_sections",
+        "_daily_report_payment_summary",
+        "_report_printer_for_manual_print"
+      ],
+      "removed_statements": [],
+      "added_statements": [],
+      "changed_from_main": [
+        "_dispatch_single_print_job",
+        "add_product",
+        "approved_order_items",
+        "enriched_report_view",
+        "print_closing_count_report",
+        "print_daily_items_report",
+        "print_enriched_report",
+        "update_product"
+      ],
+      "added_from_main": [
+        "_aggregate_report_adjustment_commands",
+        "_aggregate_report_command",
+        "_aggregate_report_count_commands",
+        "_aggregate_report_detail_commands",
+        "_aggregate_report_document",
+        "_aggregate_report_number",
+        "_aggregate_report_payment_commands",
+        "_daily_report_department_sections",
+        "_daily_report_payment_summary",
+        "_report_printer_for_manual_print"
+      ]
+    }
+  }
+}

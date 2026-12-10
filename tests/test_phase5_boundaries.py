@@ -18,7 +18,7 @@ class Phase5Boundaries(unittest.TestCase):
     def baseline(self, path):
         return subprocess.check_output(['git', 'show', f'{BASE}:{path}'], cwd=ROOT).decode('utf-8-sig')
 
-    def test_unaffected_functions_and_unit_only_order_approval(self):
+    def test_unaffected_functions_and_explicit_order_snapshot_fields(self):
         before = self.baseline('app/server.py')
         after = (ROOT / 'app/server.py').read_text(encoding='utf-8-sig')
         def functions(source):
@@ -32,8 +32,10 @@ class Phase5Boundaries(unittest.TestCase):
         self.assertEqual({name for name in old if old[name] != new.get(name)}, allowed)
         for name in old.keys() - allowed:
             self.assertEqual(old[name], new.get(name), name)
-        self.assertEqual(old['approved_order_items'], new['approved_order_items'].replace(
-            "                         'unit': snapshot_unit(product.get('unit')),\n", ''))
+        approved = new['approved_order_items']
+        approved = approved.replace("                         'unit': snapshot_unit(product.get('unit')),\n", '')
+        approved = approved.replace("                         'include_in_daily_totals': product.get('include_in_daily_totals') is True,\n", '')
+        self.assertEqual(old['approved_order_items'], approved)
 
     def test_rbac_only_adds_explicit_manager_routes(self):
         before = ast.parse(self.baseline('app/permissions.py'))

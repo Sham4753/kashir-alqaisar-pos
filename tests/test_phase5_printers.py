@@ -226,6 +226,27 @@ class Phase5PrinterTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(server.load()['menu']['السندويشات'][-1]['unit'], 'قطعة')
 
+    def test_daily_totals_product_flag_defaults_off_and_is_snapshotted_on_sale(self):
+        response = self.client.post('/api/product', json={
+            'category': 'السندويشات', 'id': 3, 'name': 'خبز إضافي', 'price': 5, 'unit': 'قطعة',
+        })
+        self.assertEqual(response.status_code, 200)
+        saved_product = next(row for row in server.load()['menu']['السندويشات'] if row['id'] == 3)
+        self.assertFalse(saved_product['include_in_daily_totals'])
+        response = self.client.put('/api/product/3', json={
+            'name': 'خبز إضافي', 'price': 5, 'include_in_daily_totals': True,
+        })
+        self.assertEqual(response.status_code, 200)
+        response = self.client.put('/api/product/1', json={'include_in_daily_totals': True})
+        self.assertEqual(response.status_code, 200)
+        saved_product = next(row for row in server.load()['menu']['السندويشات'] if row['id'] == 1)
+        self.assertTrue(saved_product['include_in_daily_totals'])
+        self.seed()
+        response = self.sale()
+        self.assertEqual(response.status_code, 200)
+        snapshots = {row['product_id']: row['include_in_daily_totals'] for row in server.load()['orders'][0]['items']}
+        self.assertEqual(snapshots, {1: True, 2: False})
+
     def test_invalid_preexisting_unit_metadata_does_not_block_sale_or_rewrite_product(self):
         data = server.load()
         data['menu']['السندويشات'][0]['unit'] = 'وحدة\x01قديمة'
@@ -286,9 +307,10 @@ class Phase5PrinterTests(unittest.TestCase):
                     self.assertEqual(body['report'], old)
                     text = a4.call_args.args[1] if width == 'A4' else thermal.call_args.args[2]
                     if width != 'A4': self.assertEqual(thermal.call_args.args[4], width)
-                    self.assertIn('12,500', text); self.assertIn('25,000', text); self.assertIn('وجبة', text)
+                    self.assertIn('12,500', text); self.assertIn('26,405', text); self.assertIn('وجبة', text)
                     self.assertIn('اسم عربي طويل جدًا للاختبار دون قص الاسم أو استبداله بنقاط', text)
-                    self.assertNotIn('ORD-', text); self.assertNotIn('ملغى', text); self.assertNotIn('معلق', text)
+                    self.assertNotIn('ORD-', text); self.assertNotIn('ملغى', text)
+                    self.assertNotIn('\x02معلق\n', text)
 
     def test_default_invoice_profile_not_legacy_target(self):
         self.configure()
@@ -298,6 +320,18 @@ class Phase5PrinterTests(unittest.TestCase):
             log = server.queue_thermal_print(data, {'id': 'TEST', 'items': []}, 'receipt', wait=True)
         self.assertEqual(log['status'], 'submitted')
         self.assertEqual(submit.call_args.args[0], '127.0.0.1')
+
+    def test_manual_reports_do_not_use_windows_default_or_change_settings(self):
+        data = server.load()
+        data['settings']['printer'] = {'paper_width': 80}
+        before = deepcopy(data['settings'])
+        with patch.object(server.sys, 'platform', 'win32'), \
+             patch.object(server, 'get_default_windows_printer', return_value='Windows Default') as get_default:
+            printer = server._report_printer_for_manual_print(data)
+        self.assertEqual(printer, {'paper_width': 80})
+        self.assertEqual(data['settings'], before)
+        get_default.assert_not_called()
+        self.assertFalse(server.routing_enabled(data))
 
 
 class Phase5RenderTests(unittest.TestCase):
@@ -316,6 +350,8 @@ class Phase5RenderTests(unittest.TestCase):
             self.assertEqual(sum(line.startswith(server.RECEIPT_RS + 'ROW') for line in commands), count)
             self.assertIn('1,000 قطعة', '\n'.join(commands))
             self.assertIn('1,234,567,000', '\n'.join(commands))
+            if width != 50:
+                self.assertIn('القيمة بعد الخصم', '\n'.join(commands))
         self.assertEqual(detail_commands(rows, 50)[2].split(server.RECEIPT_US)[5:], ['منتج'])
         self.assertEqual(len(detail_commands(rows, 80)[-1].split(server.RECEIPT_US)[5:]), 4)
         for width, dots in ((50, 320), (80, 576)):
