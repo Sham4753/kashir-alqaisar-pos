@@ -54,6 +54,12 @@ if (-not (Test-Path -LiteralPath $PosHtmlPath) -or -not (Test-Path -LiteralPath 
 }
 $PosHtml = Get-Content -LiteralPath $PosHtmlPath -Raw
 $PosCss = Get-Content -LiteralPath $PosCssPath -Raw
+if (-not $PosCss.Contains('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px);')) {
+    throw "POS desktop grid is stale; expected the current catalogue/order layout."
+}
+if (-not $PosHtml.Contains('id="pendingDeliveryDropdown"') -or -not $PosCss.Contains('.pending-delivery-dropdown { position: relative;')) {
+    throw "Pending-delivery dropdown is missing from POS source; refusing to build a stale interface."
+}
 foreach ($CounterId in @('counterOrders', 'counterReady', 'counterSales')) {
     if (-not $PosHtml.Contains("id=`"$CounterId`"")) {
         throw "POS counter '$CounterId' is missing from app\index.html; refusing to build an incomplete interface."
@@ -375,8 +381,11 @@ foreach ($CounterId in @('counterOrders', 'counterReady', 'counterSales')) {
 if (-not $BundledHtml.Contains('/api/dashboard/counters') -or -not $BundledCss.Contains('.counter-strip { display: flex;')) {
     throw "Bundled POS counter API binding or visibility fallback is missing from the built package."
 }
-if (-not $BundledCss.Contains('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px) minmax(280px, 320px);')) {
-    throw "Bundled POS desktop grid is stale; expected the current catalogue/order/delivery layout."
+if (-not $BundledCss.Contains('grid-template-columns: minmax(0, 1fr) minmax(330px, 370px);')) {
+    throw "Bundled POS desktop grid is stale; expected the current catalogue/order layout."
+}
+if (-not $BundledHtml.Contains('id="pendingDeliveryDropdown"') -or -not $BundledCss.Contains('.pending-delivery-dropdown { position: relative;')) {
+    throw "Bundled POS pending-delivery dropdown is missing from the built package."
 }
 foreach ($Asset in $Phase4Assets) {
     $SourceAsset = Join-Path $App $Asset
@@ -391,7 +400,7 @@ foreach ($Asset in $Phase4Assets) {
 if (-not $BundledHtml.Contains('/phase4.css?v=20261206-phase4') -or -not $BundledHtml.Contains('/icons.js?v=20261206-phase4')) {
     throw "Bundled POS does not load the approved Phase 4 offline design assets."
 }
-Write-Host "Built package contains the account-selection page, verified three-column POS layout and Phase 4 offline design."
+Write-Host "Built package contains the account-selection page, verified two-column POS layout, anchored pending-delivery dropdown, and Phase 4 offline design."
 Write-Host "Built package contains all three visible POS counter cards."
 Write-Host "4/6 - Creating versioned customer and manual-update packages..."
 $VersionMatch = [regex]::Match((Get-Content -LiteralPath (Join-Path $App "server.py") -Raw -Encoding UTF8), 'CURRENT_VERSION\s*=\s*"([A-Za-z0-9._-]+)"')
