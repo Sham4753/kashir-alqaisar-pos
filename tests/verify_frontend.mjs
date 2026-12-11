@@ -64,10 +64,13 @@ for (const required of [
   'id="customerPhone"',
   'id="pendingDeliveryList"',
   'id="pendingDeliveryToggle"',
+  'id="pendingDeliveryCount"',
+  'id="pendingDeliveryToggleCount"',
   'id="managerApprovalFields"',
   'id="confirmPaymentButton"',
   'id="printState" aria-live="polite"',
   'id="cashierReprintButton"',
+  'id="quickShamCashButton"',
   'id="reprintOrdersList"',
   'id="reprintSearch"',
   "noteToggle.innerHTML=svgIcon('note')",
@@ -106,6 +109,7 @@ for (const route of [
   '/api/dashboard/daily',
   '/api/delivery/orders',
   '/api/delivery/orders/',
+  '/api/printer/orders/',
   '/api/orders',
   '/api/held-orders'
 ]) requireText(html, route, `مسار API أساسي مفقود: ${route}`);
@@ -130,7 +134,9 @@ for (const source of [
   "openDeliverySettlement(order)",
   "createPendingDelivery()",
   'function updatePaymentPreview(clearError=true)',
-  'function openPayment()',
+  "function openPayment(paymentMethod='نقدي')",
+  "openPayment('شام كاش')",
+  'paymentEl.method.value=paymentMethod',
   'paymentMoney(total)',
   'updatePaymentPreview(false)',
   "paymentEl.approval.hidden=!needsManager",
@@ -157,9 +163,20 @@ if (html.includes("if(method==='شام كاش')payload.sham_cash_amount=")) {
 }
 for (const source of [
   'id="pendingDeliveryPanel"',
+  'aria-controls="pendingDeliveryPanel"',
+  'data-role="pos-operations"',
+  "requirement==='pos-operations'?['cashier','supervisor','manager'].includes(role)",
+  "event.key==='Escape'",
+  "event.target.closest('#pendingDeliveryDropdown')",
+  "textContent='طباعة'",
+  "textContent='تسوية'",
+  "order.daily_no||order.display_no||order.id",
+  "result.print?.receipt",
+  "['cashier','supervisor','manager'].includes(state.user?.role)",
   'state.settlingOrder?\'تأكيد التسوية\':\'تأكيد الدفع\'',
   "result.print?.kitchen",
-  'لم تتأكد طباعة تذكرة المطبخ'
+  'فاتورة الزبون: ',
+  'تذكرة المطبخ: '
 ]) requireText(html, source, `واجهة التوصيل المعلقة أو الطباعة غير مكتملة: ${source}`);
 for (const [source, content] of [
   ['id="pendingDeliveryReportBody"', analyticsHtml],

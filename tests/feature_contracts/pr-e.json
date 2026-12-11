@@ -1,0 +1,46 @@
+{
+  "feature": "pr-e",
+  "base": "cbbff2bdac7a69da3c654f1b84644f7cfaef8e6b",
+  "markup_removed": {
+    "index.html": [
+      ["button", [["id", "cashierReprintButton"], ["data-role", "cashier"]]],
+      ["aside", [["id", "pendingDeliveryPanel"], ["data-role", "cashier"]]],
+      ["button", [["id", "pendingDeliveryToggle"], ["data-role", "cashier"]]],
+      ["span", [["id", "pendingDeliveryToggleCount"]]],
+      ["span", [["id", "pendingDeliveryCount"]]],
+      ["button", [["id", "pendingDeliveryClose"]]],
+      ["div", [["id", "pendingDeliveryList"]]]
+    ]
+  },
+  "markup_added": {
+    "index.html": [
+      ["button", [["id", "cashierReprintButton"], ["data-role", "pos-operations"]]],
+      ["div", [["id", "pendingDeliveryDropdown"]]],
+      ["button", [["id", "pendingDeliveryToggle"], ["data-role", "pos-operations"]]],
+      ["span", [["id", "pendingDeliveryToggleCount"]]],
+      ["aside", [["id", "pendingDeliveryPanel"], ["data-role", "pos-operations"]]],
+      ["span", [["id", "pendingDeliveryCount"]]],
+      ["button", [["id", "pendingDeliveryClose"]]],
+      ["div", [["id", "pendingDeliveryList"]]],
+      ["button", [["id", "quickShamCashButton"], ["data-role", "pos-operations"]]]
+    ]
+  },
+  "api_added": {
+    "index.html": {
+      "/api/printer/orders/": 1
+    }
+  },
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "orders",
+        "queue_thermal_print",
+        "thermal_receipt_text",
+        "thermal_receipt_structured"
+      ],
+      "added_definitions": [],
+      "removed_statements": [],
+      "added_statements": []
+    }
+  }
+}
