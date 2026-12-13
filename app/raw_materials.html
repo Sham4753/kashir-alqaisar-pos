@@ -67,7 +67,8 @@
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                     <select id="paymentSupplier" class="border border-gray-300 rounded-lg px-3 py-2.5"><option value="">اختر المورد</option></select>
                     <input type="number" id="supplierPaymentAmount" class="border border-gray-300 rounded-lg px-3 py-2.5" placeholder="المبلغ" step="0.01" min="0">
-                    <select id="supplierPaymentMethod" class="border border-gray-300 rounded-lg px-3 py-2.5"><option value="نقدي">نقدي من الصندوق</option><option value="بطاقة">بطاقة</option></select>
+                    <select id="supplierPaymentMethod" class="border border-gray-300 rounded-lg px-3 py-2.5"><option value="نقدي">نقدي من الصندوق</option><option value="شام كاش">شام كاش (لا يمس النقدي)</option><option value="من جيب المالك">من جيب المالك</option><option value="بطاقة">بطاقة</option></select>
+                    <input type="date" id="supplierPaymentDate" class="border border-gray-300 rounded-lg px-3 py-2.5" title="تاريخ الدفع">
                     <input type="text" id="supplierPaymentRef" class="border border-gray-300 rounded-lg px-3 py-2.5" placeholder="رقم السند (اختياري)">
                 </div>
                 <input type="text" id="supplierPaymentNote" class="w-full border border-gray-300 rounded-lg px-3 py-2.5" placeholder="ملاحظة الدفعة (اختياري)">
@@ -91,6 +92,8 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <input type="number" id="newPaid" class="border border-gray-300 rounded-lg px-4 py-2.5" placeholder="المدفوع" step="0.01" min="0">
                 <select id="newPaymentMethod" class="border border-gray-300 rounded-lg px-4 py-2.5"><option value="نقدي">نقدي من الصندوق</option><option value="بطاقة">بطاقة</option></select>
+                <input type="date" id="newPurchaseDate" class="border border-gray-300 rounded-lg px-4 py-2.5" title="يوم الشراء على الحساب">
+                <input type="date" id="newReceivedAt" class="border border-gray-300 rounded-lg px-4 py-2.5" title="يوم الاستلام (اتركه فارغاً للمعلق)">
                 <input type="text" id="newInvoice" class="border border-gray-300 rounded-lg px-4 py-2.5" placeholder="رقم الفاتورة">
             </div>
             <input type="text" id="newNotes" class="w-full border border-gray-300 rounded-lg px-4 py-2.5" placeholder="ملاحظات الشراء">
@@ -235,10 +238,10 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const amount = Number(document.getElementById('supplierPaymentAmount').value);
             if (!supplierId || !amount || amount <= 0) return showToast(' اختر المورد وأدخل مبلغ الدفعة');
             try {
-                const response = await fetch('/api/suppliers/' + supplierId + '/payments', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount, payment:document.getElementById('supplierPaymentMethod').value, reference_no:document.getElementById('supplierPaymentRef').value.trim(), note:document.getElementById('supplierPaymentNote').value.trim()})});
+                const response = await fetch('/api/suppliers/' + supplierId + '/payments', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({amount, payment:document.getElementById('supplierPaymentMethod').value, payment_date:document.getElementById('supplierPaymentDate').value, reference_no:document.getElementById('supplierPaymentRef').value.trim(), note:document.getElementById('supplierPaymentNote').value.trim()})});
                 const data = await response.json();
                 if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر تسجيل الدفعة');
-                ['supplierPaymentAmount','supplierPaymentRef','supplierPaymentNote'].forEach(id => document.getElementById(id).value = '');
+                ['supplierPaymentAmount','supplierPaymentDate','supplierPaymentRef','supplierPaymentNote'].forEach(id => document.getElementById(id).value = '');
                 await loadMaterials();
                 showToast(' تم تسجيل الدفعة، المتبقي: ' + formatPrice(data.remaining_due));
             } catch (e) { showToast(' ' + e.message); }
@@ -413,6 +416,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const supplier_id = parseInt(document.getElementById('newSupplier').value) || null;
             const paid_amount = parseFloat(document.getElementById('newPaid').value || price) || 0;
             const invoice_no = document.getElementById('newInvoice').value.trim();
+            const purchase_date = document.getElementById('newPurchaseDate').value;
+            const received_at = document.getElementById('newReceivedAt').value;
             const notes = document.getElementById('newNotes').value.trim();
             const payment = document.getElementById('newPaymentMethod').value;
             if (!name || !quantity || !unit || !price) return showToast(' املأ جميع الحقول');
@@ -421,7 +426,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const res = await fetch('/api/materials', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, quantity, unit, price, supplier_id, paid_amount, payment, invoice_no, notes })
+                body: JSON.stringify({ name, quantity, unit, price, supplier_id, paid_amount, payment, invoice_no, notes, purchase_date, received_at })
             });
             const data = await res.json();
             if (data.ok) {
