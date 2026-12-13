@@ -1,0 +1,18 @@
+{
+  "feature": "pr-s",
+  "base": "ce27015",
+  "branch": "feature/pr-s-startup-performance",
+  "startup": {
+    "critical_order": ["python_imports", "sqlite_open", "load_without_maintenance", "license_check", "waitress_bind", "first_http_response"],
+    "deferred_after_first_response": ["compact_old_archive", "prune_stale_held_orders", "build_backup_bundle", "Pillow", "paper_printing", "print_routing"],
+    "target_ms": 2999,
+    "vault_policy": "temporary synthetic Vault only; never read or mutate a real Vault"
+  },
+  "safety": [
+    "license verification and access control remain enforced",
+    "load(run_maintenance=True) preserves the existing maintenance behavior",
+    "no database schema, payload, license, or permission semantics are changed",
+    "printing dependencies load lazily only on print/image paths"
+  ],
+  "measurement": "tools/bench_startup.py"
+}

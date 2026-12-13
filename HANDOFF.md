@@ -12,6 +12,14 @@
 
 **تاريخ الحالة:** 2026-12-11. هذا موجز تنفيذي متغير، وليس مكانًا لتخزين الأسرار. راجع `AGENTS.md` و`AI_HANDOFF_AR.md` و`docs/OPERATIONS_AND_RECOVERY_AR.md` قبل أي تعديل. الحالة الحالية أدناه تتقدم على السجل التاريخي اللاحق.
 
+## PR-S الحالي — أداء بدء التشغيل
+
+- الفرع `feature/pr-s-startup-performance` مبني مباشرة من `main@ce27015` (`pre-pr-g-20261213`)، ويؤجل الصيانة اليومية الثقيلة (`compact_old_archive` و`prune_stale_held_orders`) إلى عامل يبدأ بعد أول رد HTTP. يبقى `load(run_maintenance=True)` السلوك الكامل الافتراضي، بينما مسار الإقلاع يستخدم لقطة SQLite بلا صيانة قبل فحص الترخيص وبدء Waitress.
+- استيرادات Pillow وArabic shaping وReportLab وQR والطباعة صارت كسولة؛ لا تُحمّل قبل أول شاشة، وتُحمّل عند مسارات الصور/التقارير/الطباعة فقط. لا تغييرات في البيانات أو الترخيص أو الصلاحيات أو مخطط SQLite.
+- أضيفت `tools/bench_startup.py` لقياس قابل لإعادة التشغيل بـ`-X importtime` وجدول مراحل الاستيراد، SQLite/load، الترخيص، وأول رد، مع Vault مؤقتة فقط. آخر median: import `536.141 ms` (`app.server` cumulative `536141 µs`)، SQLite/load `3.198 ms`، الترخيص `0.007 ms`، أول رد `18.336 ms`، والمجموع الحرج `558.228 ms`؛ `Pillow` و`Waitress` غير محملين مبكرًا. التقرير في `tools/results/pr-s-startup.md` وJSON بجواره.
+- الاختبارات المركزة PR-S: **2 ناجحان**؛ `node tests/verify_frontend.mjs` ناجح؛ `py_compile` و`git diff --check` ناجحان. اختبارا PR-P اللذان يحتاجان اعتماديات subprocess لم يُشغلا بنجاح على Linux لأن الاختبار يفرض `PYTHONPATH` لا يتضمن الاعتماديات المؤقتة؛ البيئة المرفقة Windows (`python.exe`) لا تعمل على Linux، ونسخة cryptography المضمّنة غير متوافقة مع ABI Linux. استُخدمت حزم متوافقة مؤقتة تحت `/tmp/prs-deps` فقط للقياس وPR-S، ولم تُعدّل الحزمة أو Vault. لم يُختبر Windows الفعلي أو Waitress على Windows أو الطباعة/العتاد.
+- عقد السلوك والتشغيل الآمن: `tests/feature_contracts/pr-s.json` و`tests/test_pr_s_startup.py`. لم تُقرأ أو تُعدّل Vault حقيقية.
+
 ## PR-P الحالي — تحسين النسخ الاحتياطي الدوري
 
 - الفرع `work-from-main-820cfc4` مبني مباشرة من `main` عند `820cfc4f12d7bba983e79f8f0d9a095cd5eb644b`. ينقل `backup()` الدوري بناء الحزمة والكتابة الذرية إلى عامل تسلسلي بعد أخذ لقطة مستقلة خارج `DATA_LOCK`; يبقى `force=True` متزامنًا. لا تغييرات في `save()`، ولا بدء لـPR-G أو PR-I أو PR-J.
