@@ -1,5 +1,15 @@
 # موجز التسليم الحالي — CAESAR POS
 
+**تاريخ الحالة:** 2026-12-13.
+
+## PR-G — صور المنتجات
+
+التنفيذ مستمر على الفرع `feature/pr-g-images` من الأساس `ce27015`، وDraft PR #36: https://github.com/Sham4753/kashir-alqaisar-pos/pull/36 . لم يُدمج. نجحت فحوص `test_pr_g_boundaries.py` و`test_pr_f_boundaries.py` و`test_phase6_boundaries.py`: **8 passed, 5 subtests**. كما نجحت فحوص النسخ والاستعادة المرتبطة: **7 passed**. نجحت كذلك الواجهة و`py_compile` و`git diff --check`، وأضيف تحقق hash/size عند استعادة manifest دوري.
+
+تشغيل `pytest -q` من جذر المستودع يجمع اختبارات مكتبات Windows المضمنة ويخلطها مع حزم Linux، فظهر فشل تجميع بيئي في cryptography/PIL؛ لا يُنسب هذا الفشل إلى PR-G. التشغيل المعزول المستخدم يقتصر على `tests` مع `PYTEST_DISABLE_PLUGIN_AUTOLOAD=1`. لم تُقرأ أو تُعدّل `C:\CAESAR_Vault` أو بيانات تشغيلية، ولم يُختبر Windows فعليًا أو CI بعد آخر دفع. الخطوة التالية هي commit وpush ثم انتظار CI وتوثيق أي فشل حرفيًا؛ لا دمج قبل موافقة المالك بعبارة «بخير».
+
+# موجز التسليم الحالي — CAESAR POS
+
 **تاريخ الحالة:** 2026-12-11. هذا موجز تنفيذي متغير، وليس مكانًا لتخزين الأسرار. راجع `AGENTS.md` و`AI_HANDOFF_AR.md` و`docs/OPERATIONS_AND_RECOVERY_AR.md` قبل أي تعديل. الحالة الحالية أدناه تتقدم على السجل التاريخي اللاحق.
 
 ## PR-P الحالي — تحسين النسخ الاحتياطي الدوري

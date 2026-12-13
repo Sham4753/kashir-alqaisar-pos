@@ -12,7 +12,7 @@ class PRGBoundaries(unittest.TestCase):
         source = (ROOT / 'app/server.py').read_text(encoding='utf-8')
         for token in ('IMAGE_MAX_DIMENSION = 800', 'image_thumb_url', 'migrate_product_images',
                       'conditional=True, etag=True', "Cache-Control'] = 'public, max-age=31536000, immutable'",
-                      "'images': _image_backup_payload()", '_backup_executor = None'):
+                      "'images': _image_manifest", '_backup_executor = None'):
             self.assertIn(token, source)
         self.assertNotIn('base64', source[source.find("def add_product"):source.find("def delete_product")])
 
