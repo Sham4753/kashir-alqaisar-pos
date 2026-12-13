@@ -74,6 +74,15 @@ def run_server() -> None:
         _log_error("Flask server thread crashed:\n" + traceback.format_exc())
 
 
+def _finalize_backup_on_shutdown() -> None:
+    """ينشئ لقطة أخيرة وينتظر عامل النسخ قبل خروج العملية."""
+    try:
+        server.backup(force=True)
+        server.wait_for_backup_worker()
+    except BaseException:  # noqa: BLE001 - لا نخفي خطأ إغلاق الواجهة
+        _log_error("فشل إنشاء النسخة الاحتياطية عند إغلاق البرنامج:\n" + traceback.format_exc())
+
+
 def main() -> None:
     # Optional bundled fixed WebView2 runtime for fully offline Windows machines.
     if getattr(sys, "frozen", False):
@@ -122,7 +131,11 @@ def main() -> None:
     # Ctrl+A) فتبقى تعمل دائماً وبلا أي قيد عبر text_select=True أعلاه، بصرف
     # النظر عن قيمة debug هنا - فهي اختصارات يتعامل معها محرك المتصفح مباشرة.
     debug_mode = os.environ.get("CAESAR_WEBVIEW_DEBUG", "0") == "1"
-    webview.start(gui="edgechromium", debug=debug_mode)
+    try:
+        webview.start(gui="edgechromium", debug=debug_mode)
+    finally:
+        # لا يعتمد هذا المسار على atexit الخاص بـ ThreadPoolExecutor.
+        _finalize_backup_on_shutdown()
 
 
 if __name__ == "__main__":

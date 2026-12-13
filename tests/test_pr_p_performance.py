@@ -10,6 +10,7 @@ import tempfile
 import textwrap
 import time
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -133,6 +134,45 @@ class PRPPerformanceSafetyTests(unittest.TestCase):
                 {"CAESAR_VAULT_DIR": vault},
             )
             self.assertEqual(json.loads(result.stdout.strip().splitlines()[-1]), {"orders": 1, "found": True})
+
+    def test_failed_background_backup_resets_throttle_for_retry(self):
+        from app import server
+
+        original_at = server._last_backup_at
+        original_date = server._last_backup_date
+        original_executor = server._backup_executor
+        try:
+            server._last_backup_at = 123.0
+            server._last_backup_date = "2099-01-01"
+            with patch.object(server, "build_backup_bundle", side_effect=OSError("disk full")):
+                with self.assertRaises(OSError):
+                    server._write_background_backup({}, "retry-test", "2099-01-01")
+            self.assertEqual(server._last_backup_at, 0.0)
+            self.assertEqual(server._last_backup_date, "")
+
+            class ImmediateExecutor:
+                def submit(self, function, *args):
+                    function(*args)
+                    return object()
+
+            with patch.object(server, "load", return_value={"orders": []}), \
+                 patch.object(server, "_get_backup_executor", return_value=ImmediateExecutor()), \
+                 patch.object(server, "_write_background_backup") as write:
+                server.backup(force=False)
+            write.assert_called_once()
+        finally:
+            server._last_backup_at = original_at
+            server._last_backup_date = original_date
+            server._backup_executor = original_executor
+
+    def test_desktop_shutdown_forces_backup_and_waits_for_worker(self):
+        import caesar_desktop
+
+        events = []
+        with patch.object(caesar_desktop.server, "backup", side_effect=lambda force=False: events.append(("backup", force))), \
+             patch.object(caesar_desktop.server, "wait_for_backup_worker", side_effect=lambda: events.append(("wait",))):
+            caesar_desktop._finalize_backup_on_shutdown()
+        self.assertEqual(events, [("backup", True), ("wait",)])
 
 
 if __name__ == "__main__":

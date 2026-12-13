@@ -974,10 +974,16 @@ def _write_backup_bundle(bundle, ts, today):
 
 def _write_background_backup(state, ts, today):
     """يبني ويكتب نسخة من حالة خاصة بالعامل، ولا يلمس كائن طلب حي."""
+    global _last_backup_at, _last_backup_date
     try:
         bundle = build_backup_bundle(state)
         _write_backup_bundle(bundle, ts, today)
     except Exception:
+        # لا نمنع المحاولة التالية بسبب نافذة النسخ التي حُجزت لهذه المهمة
+        # الفاشلة. يجب تعديل المؤشرين تحت القفل نفسه الذي يحميهما في backup().
+        with _backup_state_lock:
+            _last_backup_at = 0.0
+            _last_backup_date = ''
         error_logger.error('فشل إنشاء النسخة الاحتياطية الخلفية', exc_info=True)
         raise
 
@@ -989,6 +995,14 @@ def _get_backup_executor():
             from concurrent.futures import ThreadPoolExecutor
             _backup_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='caesar-backup')
         return _backup_executor
+
+
+def wait_for_backup_worker():
+    """ينتظر انتهاء النسخ المرسلة للعامل دون إنشاء مهمة جديدة."""
+    with _backup_state_lock:
+        executor = _backup_executor
+    if executor is not None:
+        executor.shutdown(wait=True)
 
 
 def backup(force=False):
