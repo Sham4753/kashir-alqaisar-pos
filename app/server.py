@@ -921,6 +921,8 @@ def save(data, changed_order_ids=None):
 
 _last_backup_at = 0.0
 _last_backup_date = ''
+_backup_state_lock = threading.Lock()
+_backup_executor = None
 BACKUP_FORMAT_VERSION = 2
 DAILY_BACKUP_RETENTION_DAYS = 90
 
@@ -960,31 +962,65 @@ def _prune_backup_family(prefix, keep):
             error_logger.warning('تعذر تقليم النسخة الاحتياطية %s', old, exc_info=True)
 
 
+def _write_backup_bundle(bundle, ts, today):
+    """يكتب حزمة النسخ بعد أخذ اللقطة، من دون إمساك DATA_LOCK."""
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    atomic_write_json(os.path.join(BACKUP_DIR, f'backup_{ts}.json'), bundle)
+    # اليومية منفصلة عن حد النسخ السريعة؛ يحدّثها آخر حفظ ناجح في اليوم.
+    atomic_write_json(os.path.join(BACKUP_DIR, f'daily_{today}.json'), bundle)
+    _prune_backup_family('backup_', 30)
+    _prune_backup_family('daily_', DAILY_BACKUP_RETENTION_DAYS)
+
+
+def _write_background_backup(state, ts, today):
+    """يبني ويكتب نسخة من حالة خاصة بالعامل، ولا يلمس كائن طلب حي."""
+    try:
+        bundle = build_backup_bundle(state)
+        _write_backup_bundle(bundle, ts, today)
+    except Exception:
+        error_logger.error('فشل إنشاء النسخة الاحتياطية الخلفية', exc_info=True)
+        raise
+
+
+def _get_backup_executor():
+    global _backup_executor
+    with _backup_state_lock:
+        if _backup_executor is None:
+            from concurrent.futures import ThreadPoolExecutor
+            _backup_executor = ThreadPoolExecutor(max_workers=1, thread_name_prefix='caesar-backup')
+        return _backup_executor
+
+
 def backup(force=False):
-    """يأخذ لقطة احتياطية مؤرشفة من data.json. ملاحظة مهمة: هذا منفصل تماماً عن
-    save() — كل عملية تُحفظ فوراً وبأمان عبر save() (كتابة ذرية + نسخة فلاش
-    فورية) بغض النظر عن هذه الدالة؛ هذه فقط تلتقط "صورة تاريخية" إضافية بمجلد
-    backups/ يمكن الرجوع إليها لاحقاً. لتفادي نسخ الملف بالكامل عشرات المرات
-    خلال ثوانٍ (مثلاً عند إضافة عدة أصناف متتالية لنفس الطلب)، لا تُنشئ لقطة
-    جديدة إن كان آخر لقطة أُخذت قبل أقل من 20 ثانية — إلا إذا force=True
-    (يُستخدم بزر "نسخة احتياطية الآن" اليدوي بالإعدادات) أو إذا تغيّر التاريخ
-    منذ آخر لقطة (ضمان نسخة واحدة على الأقل يومياً حتى بيوم هادئ قليل العمليات)."""
+    """يأخذ لقطة احتياطية مؤرشفة من ``data.json``.
+
+    هذه الدالة منفصلة تماماً عن ``save()`` — كل عملية تُحفظ فوراً وبأمان عبر
+    ``save()`` (SQLite + كتابة ذرية + نسخة فلاش فورية) بغض النظر عن هذه الدالة؛
+    أما هذه فهي "صورة تاريخية" إضافية في ``backups/``. النسخ الدورية تبني
+    لقطة مستقلة وتكتبها في عامل خلفي خارج ``DATA_LOCK``، بينما ``force=True``
+    يبقى متزامناً حتى يضمن زر "نسخة احتياطية الآن" أن الملف موجود قبل الرد.
+    لا تُنشئ النسخ الدورية لقطة جديدة قبل 20 ثانية، أو مرة واحدة على الأقل عند
+    تغيّر التاريخ."""
     global _last_backup_at, _last_backup_date
-    with DATA_LOCK:
-        now = time.monotonic()
-        today = datetime.now().strftime('%Y-%m-%d')
+    now = time.monotonic()
+    today = datetime.now().strftime('%Y-%m-%d')
+    with _backup_state_lock:
         day_changed = today != _last_backup_date
         if not force and not day_changed and (now - _last_backup_at) < 20:
             return
         _last_backup_at = now
         _last_backup_date = today
         ts = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
-        bundle = build_backup_bundle()
-        atomic_write_json(os.path.join(BACKUP_DIR, f'backup_{ts}.json'), bundle)
-        # اليومية منفصلة عن حد النسخ السريعة؛ يحدّثها آخر حفظ ناجح في اليوم.
-        atomic_write_json(os.path.join(BACKUP_DIR, f'daily_{today}.json'), bundle)
-        _prune_backup_family('backup_', 30)
-        _prune_backup_family('daily_', DAILY_BACKUP_RETENTION_DAYS)
+
+    # لا نمسك DATA_LOCK أثناء فك JSON أو نسخ الأرشيف أو الكتابة الذرية. تعيد
+    # load() كائناً مستقلاً، لذلك تبقى اللقطة ثابتة حتى لو بدأ بيع متزامن بعده.
+    state = load()
+    future = _get_backup_executor().submit(_write_background_backup, state, ts, today)
+    if force:
+        # النسخة اليدوية تظل متزامنة: عند نجاح الطلب تكون الملفات قابلة للفحص
+        # فوراً، كما تتطلب اختبارات الاستعادة ومسار "نسخة الآن". إدراجها في
+        # العامل نفسه يمنع أن تكتب لقطة دورية أقدم فوق النسخة اليدوية.
+        future.result()
 
 def ensure_ids(data):
     """يضمن أن كل سجل بالقوائم (موظفين/ديون/مواد) عنده id فريد.
