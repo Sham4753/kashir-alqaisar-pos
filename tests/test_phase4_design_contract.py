@@ -83,7 +83,8 @@ class Phase4DesignContractTests(unittest.TestCase):
     def baseline(self, path):
         if not shutil.which("git"):
             self.skipTest("git unavailable in source-only distribution")
-        result = subprocess.run(["git", "show", f"{BASE}:{path}"], cwd=ROOT, capture_output=True)
+        repo_path = path[7:] if path.startswith("app/../") else path
+        result = subprocess.run(["git", "show", f"{BASE}:{repo_path}"], cwd=ROOT, capture_output=True)
         if result.returncode:
             self.skipTest("approved main baseline unavailable in source-only/shallow checkout")
         return result.stdout
@@ -131,7 +132,8 @@ class Phase4DesignContractTests(unittest.TestCase):
         for name in sorted(modules):
             with self.subTest(module=name):
                 before = self.baseline(f'app/{name}')
-                after = (APP / name).read_bytes()
+                after_path = ROOT / name[3:] if name.startswith("../") else APP / name
+                after = after_path.read_bytes()
                 edits = [spec['modules'][name] for spec in specs if name in spec.get('modules', {})]
                 if not edits:
                     # Git for Windows may check text out with CRLF. Normalize

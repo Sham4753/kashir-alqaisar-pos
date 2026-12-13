@@ -2,6 +2,14 @@
 
 **تاريخ الحالة:** 2026-12-11. هذا موجز تنفيذي متغير، وليس مكانًا لتخزين الأسرار. راجع `AGENTS.md` و`AI_HANDOFF_AR.md` و`docs/OPERATIONS_AND_RECOVERY_AR.md` قبل أي تعديل. الحالة الحالية أدناه تتقدم على السجل التاريخي اللاحق.
 
+## PR-P الحالي — تحسين النسخ الاحتياطي الدوري
+
+- الفرع `work-from-main-820cfc4` مبني مباشرة من `main` عند `820cfc4f12d7bba983e79f8f0d9a095cd5eb644b`. ينقل `backup()` الدوري بناء الحزمة والكتابة الذرية إلى عامل تسلسلي بعد أخذ لقطة مستقلة خارج `DATA_LOCK`; يبقى `force=True` متزامنًا. لا تغييرات في `save()`، ولا بدء لـPR-G أو PR-I أو PR-J.
+- أضيفت اختبارات بيع متزامن من 8 خيوط واختبار قتل العملية أثناء النسخ الخلفي مع بقاء البيع في SQLite، وعقد صريح تحت `tests/feature_contracts/pr-p.json` يحمي كل ما عدا نطاق PR-P.
+- `python3 -m unittest discover -s tests -p 'test*.py'`: **294 ناجحًا**. الأمر المطابق لـCI، `PYTHONPATH=.:tests PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 python3 -m pytest -q tests tools/tests`: **319 ناجحًا، اختبار واحد فاشل بيئيًا، 469 subtests**؛ و`--collect-only -q` جمع **320 اختبارًا**، أي 318 الأصلية + اختبارَي PR-P. الفشل الوحيد اختبار أداة البناء في وضع `python -I` لأن cryptography غير متاح في user site، وليس فشلًا في PR-P.
+- فحص الواجهة و`py_compile` و`git diff --check` ناجحة. لم تُقرأ أو تُعدّل `C:\CAESAR_Vault` أو أي بيانات تشغيلية. لا توجد آلية shutdown صريحة تستدعي `backup(force=True)`؛ عند تغيّر اليوم تُؤخذ النسخة في أول استدعاء لاحق لـ`backup()`. لا يوجد اختبار إغلاق/انقطاع كهرباء قبل بدء العامل؛ يوجد اختبار قتل أثناء الكتابة يثبت بقاء البيع المحفوظ.
+- تقرير القياس العربي في `docs/PR_P_PERFORMANCE_AR.md` وجدول الأرقام الكامل في وصف Draft PR. المراجعة والدمج ما زالا مطلوبين؛ لا دمج.
+
 ## PR-E الحالي — إيصال التوصيل المعلق والقائمة المنسدلة
 
 - الفرع `feature/pr-e-pending-delivery-dropdown` مبني على رأس `main` المتحقق `cbbff2bdac7a69da3c654f1b84644f7cfaef8e6b`، ورأس التنفيذ `df9d685cadbc35190972f12a058255f01923daa9`. PR المستقل للمراجعة [#34](https://github.com/Sham4753/kashir-alqaisar-pos/pull/34) مفتوح إلى `main`؛ لم يُدمج.

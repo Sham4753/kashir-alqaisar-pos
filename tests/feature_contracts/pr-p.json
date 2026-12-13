@@ -1,0 +1,20 @@
+{
+  "feature": "pr-p",
+  "modules": {
+    "server.py": {
+      "changed_definitions": ["backup"],
+      "added_definitions": ["_get_backup_executor", "_write_background_backup", "_write_backup_bundle", "wait_for_backup_worker"],
+      "removed_statements": [],
+      "added_statements": [
+        "cb28154791ddb0d3e5b38add2176281f4ed87deba27920979c62a5d1536389b1",
+        "7838a0557ae6ce25f4f5414586a5da4cd97ff0d691164d6499ed79f8430aa172"
+      ]
+    },
+    "../caesar_desktop.py": {
+      "changed_definitions": ["main"],
+      "added_definitions": ["_finalize_backup_on_shutdown"],
+      "removed_statements": ["534742a27e37486cdb9f31b47f504ea2e72dc37e61ea3ef8cee2d110011b4878"],
+      "added_statements": []
+    }
+  }
+}

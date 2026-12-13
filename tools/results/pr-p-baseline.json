@@ -1,0 +1,326 @@
+[
+  {
+    "orders": 500,
+    "python": "3.12.3",
+    "vault": "temporary",
+    "measurements": [
+      {
+        "label": "add_product_api",
+        "samples_ms": [
+          11.095,
+          10.286
+        ],
+        "median_ms": 10.69,
+        "min_ms": 10.286,
+        "max_ms": 11.095
+      },
+      {
+        "label": "create_order_api",
+        "samples_ms": [
+          10.055,
+          9.867
+        ],
+        "median_ms": 9.961,
+        "min_ms": 9.867,
+        "max_ms": 10.055
+      },
+      {
+        "label": "save",
+        "samples_ms": [
+          61.593,
+          59.653
+        ],
+        "median_ms": 60.623,
+        "min_ms": 59.653,
+        "max_ms": 61.593
+      },
+      {
+        "label": "backup_periodic",
+        "samples_ms": [
+          51.857,
+          52.76
+        ],
+        "median_ms": 52.308,
+        "min_ms": 51.857,
+        "max_ms": 52.76
+      },
+      {
+        "label": "backup_force",
+        "samples_ms": [
+          120.997,
+          66.976
+        ],
+        "median_ms": 93.986,
+        "min_ms": 66.976,
+        "max_ms": 120.997
+      },
+      {
+        "label": "api_menu",
+        "samples_ms": [
+          11.059,
+          10.559
+        ],
+        "median_ms": 10.809,
+        "min_ms": 10.559,
+        "max_ms": 11.059
+      },
+      {
+        "label": "api_orders_page_200",
+        "samples_ms": [
+          7.006,
+          6.955
+        ],
+        "median_ms": 6.98,
+        "min_ms": 6.955,
+        "max_ms": 7.006
+      },
+      {
+        "label": "api_orders_page_200_offset",
+        "samples_ms": [
+          6.86,
+          6.741
+        ],
+        "median_ms": 6.8,
+        "min_ms": 6.741,
+        "max_ms": 6.86
+      },
+      {
+        "label": "api_orders_full_list",
+        "samples_ms": [
+          6.634,
+          6.977
+        ],
+        "median_ms": 6.805,
+        "min_ms": 6.634,
+        "max_ms": 6.977
+      },
+      {
+        "label": "print_simulation_raster",
+        "samples_ms": [
+          89.438,
+          84.666
+        ],
+        "median_ms": 87.052,
+        "min_ms": 84.666,
+        "max_ms": 89.438
+      }
+    ],
+    "slowest_median": "backup_force"
+  },
+  {
+    "orders": 5000,
+    "python": "3.12.3",
+    "vault": "temporary",
+    "measurements": [
+      {
+        "label": "add_product_api",
+        "samples_ms": [
+          83.125,
+          80.713
+        ],
+        "median_ms": 81.919,
+        "min_ms": 80.713,
+        "max_ms": 83.125
+      },
+      {
+        "label": "create_order_api",
+        "samples_ms": [
+          86.057,
+          81.292
+        ],
+        "median_ms": 83.675,
+        "min_ms": 81.292,
+        "max_ms": 86.057
+      },
+      {
+        "label": "save",
+        "samples_ms": [
+          572.82,
+          547.909
+        ],
+        "median_ms": 560.364,
+        "min_ms": 547.909,
+        "max_ms": 572.82
+      },
+      {
+        "label": "backup_periodic",
+        "samples_ms": [
+          119.46,
+          586.702
+        ],
+        "median_ms": 353.081,
+        "min_ms": 119.46,
+        "max_ms": 586.702
+      },
+      {
+        "label": "backup_force",
+        "samples_ms": [
+          1176.386,
+          614.568
+        ],
+        "median_ms": 895.477,
+        "min_ms": 614.568,
+        "max_ms": 1176.386
+      },
+      {
+        "label": "api_menu",
+        "samples_ms": [
+          81.696,
+          81.044
+        ],
+        "median_ms": 81.37,
+        "min_ms": 81.044,
+        "max_ms": 81.696
+      },
+      {
+        "label": "api_orders_page_200",
+        "samples_ms": [
+          53.7,
+          54.302
+        ],
+        "median_ms": 54.001,
+        "min_ms": 53.7,
+        "max_ms": 54.302
+      },
+      {
+        "label": "api_orders_page_200_offset",
+        "samples_ms": [
+          54.878,
+          53.724
+        ],
+        "median_ms": 54.301,
+        "min_ms": 53.724,
+        "max_ms": 54.878
+      },
+      {
+        "label": "api_orders_full_list",
+        "samples_ms": [
+          54.671,
+          55.231
+        ],
+        "median_ms": 54.951,
+        "min_ms": 54.671,
+        "max_ms": 55.231
+      },
+      {
+        "label": "print_simulation_raster",
+        "samples_ms": [
+          162.307,
+          158.022
+        ],
+        "median_ms": 160.165,
+        "min_ms": 158.022,
+        "max_ms": 162.307
+      }
+    ],
+    "slowest_median": "backup_force"
+  },
+  {
+    "orders": 50000,
+    "python": "3.12.3",
+    "vault": "temporary",
+    "measurements": [
+      {
+        "label": "add_product_api",
+        "samples_ms": [
+          798.947,
+          862.982
+        ],
+        "median_ms": 830.965,
+        "min_ms": 798.947,
+        "max_ms": 862.982
+      },
+      {
+        "label": "create_order_api",
+        "samples_ms": [
+          806.083,
+          794.652
+        ],
+        "median_ms": 800.367,
+        "min_ms": 794.652,
+        "max_ms": 806.083
+      },
+      {
+        "label": "save",
+        "samples_ms": [
+          5661.216,
+          5637.239
+        ],
+        "median_ms": 5649.228,
+        "min_ms": 5637.239,
+        "max_ms": 5661.216
+      },
+      {
+        "label": "backup_periodic",
+        "samples_ms": [
+          1262.93,
+          5931.882
+        ],
+        "median_ms": 3597.406,
+        "min_ms": 1262.93,
+        "max_ms": 5931.882
+      },
+      {
+        "label": "backup_force",
+        "samples_ms": [
+          12104.825,
+          6269.139
+        ],
+        "median_ms": 9186.982,
+        "min_ms": 6269.139,
+        "max_ms": 12104.825
+      },
+      {
+        "label": "api_menu",
+        "samples_ms": [
+          823.501,
+          823.414
+        ],
+        "median_ms": 823.457,
+        "min_ms": 823.414,
+        "max_ms": 823.501
+      },
+      {
+        "label": "api_orders_page_200",
+        "samples_ms": [
+          528.208,
+          539.292
+        ],
+        "median_ms": 533.75,
+        "min_ms": 528.208,
+        "max_ms": 539.292
+      },
+      {
+        "label": "api_orders_page_200_offset",
+        "samples_ms": [
+          541.94,
+          526.465
+        ],
+        "median_ms": 534.203,
+        "min_ms": 526.465,
+        "max_ms": 541.94
+      },
+      {
+        "label": "api_orders_full_list",
+        "samples_ms": [
+          531.356,
+          536.428
+        ],
+        "median_ms": 533.892,
+        "min_ms": 531.356,
+        "max_ms": 536.428
+      },
+      {
+        "label": "print_simulation_raster",
+        "samples_ms": [
+          885.625,
+          902.006
+        ],
+        "median_ms": 893.815,
+        "min_ms": 885.625,
+        "max_ms": 902.006
+      }
+    ],
+    "slowest_median": "backup_force"
+  }
+]
