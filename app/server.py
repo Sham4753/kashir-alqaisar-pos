@@ -731,6 +731,8 @@ def _image_manifest(include_payload=False):
 
 def _restore_image_backup(images, payload=None):
     if not isinstance(images, dict): raise ValueError('صور النسخة الاحتياطية غير صالحة')
+    if not images:
+        return None
     payload = payload if isinstance(payload, dict) else {}
     staging = tempfile.mkdtemp(prefix='.images_restore_', dir=VAULT_DIR)
     try:
