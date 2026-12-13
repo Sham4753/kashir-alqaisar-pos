@@ -784,7 +784,7 @@ def _verify_product_images_in_sqlite():
         snapshot = json.loads(row['payload']) if row else {}
     finally:
         conn.close()
-    products = _product_rows(snapshot)
+    products = [product for product in _product_rows(snapshot) if product.get('image_url')]
     for product in products:
         url = product.get('image_url')
         if not url or not url.startswith('/images/'):
@@ -816,19 +816,32 @@ def migrate_product_images():
         safety = os.path.join(BACKUP_DIR, IMAGE_MIGRATION_BACKUP_PREFIX + stamp + '.json')
         atomic_write_json(safety, build_backup_bundle(data, include_image_payload=True))
     created = []
+    migrated = 0
+    migrated_keys = set()
     original = json.loads(Path(safety).read_text(encoding='utf-8'))['state']
     try:
         for product in legacy:
-            before = set(os.listdir(IMAGES_DIR))
-            links = _store_product_image(product['image'])
-            created.extend(set(os.listdir(IMAGES_DIR)) - before)
+            try:
+                before = set(os.listdir(IMAGES_DIR))
+                links = _store_product_image(product['image'])
+                created.extend(set(os.listdir(IMAGES_DIR)) - before)
+            except Exception as exc:
+                error_logger.warning('تعذر ترحيل صورة منتج؛ ستبقى الصورة الأصلية: %s', exc)
+                continue
             product.update(links)
             del product['image']
+            migrated += 1
+            migrated_keys.add(str(product.get('id') or product.get('name') or migrated))
+        if not migrated:
+            return 0
         save(data)
         _verify_product_images_in_sqlite()
-        if any('base64' in json.dumps(value, ensure_ascii=False) for value in (load(), load_snapshot_only())):
-            raise RuntimeError('بقيت بيانات Base64 بعد ترحيل الصور')
-        return len(legacy)
+        remaining = {str(product.get('id') or product.get('name')): product
+                     for product in _product_rows(load())}
+        if any(isinstance(remaining.get(key, {}).get('image'), str)
+               and remaining[key]['image'].startswith('data:image/') for key in migrated_keys):
+            raise RuntimeError('بقيت بيانات Base64 في image لمنتج مرحّل')
+        return migrated
     except Exception:
         save(original)
         for name in set(created):
