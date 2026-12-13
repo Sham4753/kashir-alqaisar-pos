@@ -2,6 +2,7 @@ import os, sys, json, shutil, threading, hashlib, hmac, base64, secrets, tempfil
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import zipfile
+from pathlib import Path
 import binascii
 from xml.sax.saxutils import escape as xml_escape
 from PIL import Image, ImageDraw, ImageFont
@@ -116,6 +117,11 @@ BACKUP_DIR = os.path.join(VAULT_DIR, 'backups')
 FLASH_BACKUP = os.path.join(VAULT_DIR, 'data_backup.json')
 FACTORY_FILE = os.path.join(BASE_DIR, 'factory_data.json')
 MAX_LOGO_DATA_URL_CHARS = 250_000  # يكفي لصورة PNG مجهزة حتى 180 KiB مع بادئة Base64.
+IMAGE_MAX_DIMENSION = 800
+IMAGE_THUMB_DIMENSION = 320
+IMAGES_DIR = os.path.join(VAULT_DIR, 'images')
+IMAGE_THUMBS_DIR = os.path.join(IMAGES_DIR, 'thumbs')
+IMAGE_MIGRATION_BACKUP_PREFIX = 'pre_image_migration_'
 
 # Structured order storage is maintained alongside the legacy JSON snapshot during
 # the migration window. The operational database remains inside VAULT_DIR.
@@ -140,6 +146,7 @@ def feature_is_enabled(data, key):
 
 os.makedirs(VAULT_DIR, exist_ok=True)
 os.makedirs(BACKUP_DIR, exist_ok=True)
+os.makedirs(IMAGE_THUMBS_DIR, exist_ok=True)
 
 if not os.path.exists(DATA_FILE):
     if os.path.exists(FLASH_BACKUP):
@@ -636,6 +643,138 @@ def migrate_printer_settings(data):
     return changed
 
 
+def _image_filename(value):
+    name = os.path.basename(str(value or ''))
+    if not re.fullmatch(r'[0-9a-f]{64}\.webp', name):
+        return None
+    return name
+
+
+def _image_data_url_to_bytes(value):
+    if not isinstance(value, str) or not value.startswith('data:image/') or ',' not in value:
+        raise ValueError('صيغة صورة المنتج غير صالحة')
+    header, encoded = value.split(',', 1)
+    if ';base64' not in header.lower() or len(encoded) > 8_000_000:
+        raise ValueError('صورة المنتج كبيرة أو غير مشفرة Base64')
+    try:
+        raw = base64.b64decode(encoded, validate=True)
+        image = Image.open(BytesIO(raw))
+        image.verify()
+        image = Image.open(BytesIO(raw)).convert('RGBA')
+    except Exception as exc:
+        raise ValueError('تعذر قراءة صورة المنتج') from exc
+    image.thumbnail((IMAGE_MAX_DIMENSION, IMAGE_MAX_DIMENSION), Image.Resampling.LANCZOS)
+    output = BytesIO()
+    image.save(output, format='WEBP', quality=82, method=6)
+    return output.getvalue()
+
+
+def _write_product_image(webp_bytes):
+    digest = hashlib.sha256(webp_bytes).hexdigest()
+    filename = digest + '.webp'
+    target = os.path.join(IMAGES_DIR, filename)
+    thumb_target = os.path.join(IMAGE_THUMBS_DIR, filename)
+    if not os.path.exists(target):
+        fd, temp = tempfile.mkstemp(prefix='.image_', suffix='.webp', dir=IMAGES_DIR)
+        try:
+            with os.fdopen(fd, 'wb') as handle:
+                handle.write(webp_bytes); handle.flush(); os.fsync(handle.fileno())
+            os.replace(temp, target)
+        except Exception:
+            try: os.unlink(temp)
+            except OSError: pass
+            raise
+    if not os.path.exists(thumb_target):
+        image = Image.open(BytesIO(webp_bytes)).convert('RGBA')
+        image.thumbnail((IMAGE_THUMB_DIMENSION, IMAGE_THUMB_DIMENSION), Image.Resampling.LANCZOS)
+        out = BytesIO(); image.save(out, format='WEBP', quality=76, method=6)
+        fd, temp = tempfile.mkstemp(prefix='.thumb_', suffix='.webp', dir=IMAGE_THUMBS_DIR)
+        try:
+            with os.fdopen(fd, 'wb') as handle:
+                handle.write(out.getvalue()); handle.flush(); os.fsync(handle.fileno())
+            os.replace(temp, thumb_target)
+        except Exception:
+            try: os.unlink(temp)
+            except OSError: pass
+            raise
+    return filename
+
+
+def _store_product_image(value):
+    if not value:
+        return {'image_url': '', 'image_thumb_url': ''}
+    if isinstance(value, str) and value.startswith('/images/'):
+        filename = _image_filename(value.rsplit('/', 1)[-1])
+        if filename and os.path.exists(os.path.join(IMAGES_DIR, filename)):
+            return {'image_url': '/images/' + filename, 'image_thumb_url': '/images/thumbs/' + filename}
+    return (lambda filename: {'image_url': '/images/' + filename, 'image_thumb_url': '/images/thumbs/' + filename})(
+        _write_product_image(_image_data_url_to_bytes(value)))
+
+
+def _image_backup_payload():
+    result = {}
+    for directory, prefix in ((IMAGES_DIR, ''), (IMAGE_THUMBS_DIR, 'thumbs/')):
+        try: names = os.listdir(directory)
+        except OSError: names = []
+        for name in names:
+            if not _image_filename(name): continue
+            path = os.path.join(directory, name)
+            try:
+                with open(path, 'rb') as handle: result[prefix + name] = base64.b64encode(handle.read()).decode('ascii')
+            except OSError: raise ValueError('تعذر تضمين صورة في النسخة الاحتياطية')
+    return result
+
+
+def _restore_image_backup(images):
+    if not isinstance(images, dict): raise ValueError('صور النسخة الاحتياطية غير صالحة')
+    staging = tempfile.mkdtemp(prefix='.images_restore_', dir=VAULT_DIR)
+    try:
+        os.makedirs(os.path.join(staging, 'thumbs'), exist_ok=True)
+        for relative, encoded in images.items():
+            if not isinstance(relative, str) or not (relative.startswith('thumbs/') or _image_filename(relative)):
+                raise ValueError('مسار صورة النسخة الاحتياطية غير صالح')
+            filename = relative.split('/')[-1]
+            if not _image_filename(filename): raise ValueError('اسم صورة النسخة الاحتياطية غير صالح')
+            target = os.path.join(staging, relative)
+            with open(target, 'wb') as handle: handle.write(base64.b64decode(encoded, validate=True))
+        previous = os.path.join(BACKUP_DIR, 'images_pre_restore_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
+        if os.path.isdir(IMAGES_DIR): os.replace(IMAGES_DIR, previous)
+        os.replace(staging, IMAGES_DIR)
+        return os.path.basename(previous) if os.path.isdir(previous) else None
+    except Exception:
+        shutil.rmtree(staging, ignore_errors=True)
+        raise
+
+
+def migrate_product_images():
+    """ترحيل صور data URLs بعد نسخة أمان كاملة، دون حذف الأصل قبل التحقق."""
+    data = load()
+    products = [p for rows in data.get('menu', {}).values() for p in rows if isinstance(p, dict)]
+    legacy = [p for p in products if isinstance(p.get('image'), str) and p['image'].startswith('data:image/')]
+    if not legacy: return 0
+    stamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+    safety = os.path.join(BACKUP_DIR, IMAGE_MIGRATION_BACKUP_PREFIX + stamp + '.json')
+    atomic_write_json(safety, build_backup_bundle(data))
+    changed = []
+    try:
+        for product in legacy:
+            links = _store_product_image(product['image'])
+            product.update(links)
+            del product['image']
+            changed.append(product)
+        atomic_write_json(DATA_FILE, data)
+        verify = load()
+        for product in [p for rows in verify.get('menu', {}).values() for p in rows if isinstance(p, dict)]:
+            if product.get('image_url') and not os.path.exists(os.path.join(VAULT_DIR, product['image_url'].lstrip('/'))):
+                raise RuntimeError('فشل التحقق من صورة مرحّلة')
+        return len(changed)
+    except Exception:
+        restored, error = validate_backup_bundle(json.loads(Path(safety).read_text(encoding='utf-8'))) if False else (None, None)
+        original = json.loads(Path(safety).read_text(encoding='utf-8'))
+        atomic_write_json(DATA_FILE, original['state'])
+        raise
+
+
 def atomic_write_json(path, data):
     """يكتب JSON ذرياً حتى لا تُتلف الفاتورة أو انقطاع الكهرباء ملف البيانات."""
     directory = os.path.dirname(path) or '.'
@@ -923,7 +1062,7 @@ _last_backup_at = 0.0
 _last_backup_date = ''
 _backup_state_lock = threading.Lock()
 _backup_executor = None
-BACKUP_FORMAT_VERSION = 2
+BACKUP_FORMAT_VERSION = 3
 DAILY_BACKUP_RETENTION_DAYS = 90
 
 
@@ -946,6 +1085,7 @@ def build_backup_bundle(data=None):
         'created_at': datetime.now().isoformat(),
         'state': state_copy,
         'archive_cold': cold,
+        'images': _image_backup_payload(),
     }
 
 
@@ -999,10 +1139,14 @@ def _get_backup_executor():
 
 def wait_for_backup_worker():
     """ينتظر انتهاء النسخ المرسلة للعامل دون إنشاء مهمة جديدة."""
+    global _backup_executor
     with _backup_state_lock:
         executor = _backup_executor
     if executor is not None:
         executor.shutdown(wait=True)
+        with _backup_state_lock:
+            if _backup_executor is executor:
+                _backup_executor = None
 
 
 def backup(force=False):
@@ -1381,6 +1525,21 @@ def local_license():
     with open(path, encoding='utf-8') as f:
         return jsonify(json.load(f))
 
+@app.route('/images/<path:filename>', methods=['GET'])
+def product_image(filename):
+    safe = filename.replace('\\', '/')
+    if safe.startswith('thumbs/'):
+        directory, name = IMAGE_THUMBS_DIR, safe.split('/', 1)[1]
+    else:
+        directory, name = IMAGES_DIR, safe
+    if not _image_filename(name) or '/' in name:
+        return jsonify({'ok': False, 'error': 'مسار الصورة غير صالح'}), 404
+    path = os.path.join(directory, name)
+    if not os.path.isfile(path): return jsonify({'ok': False, 'error': 'الصورة غير موجودة'}), 404
+    response = send_file(path, mimetype='image/webp', conditional=True, etag=True, max_age=31536000)
+    response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+    return response
+
 @app.route('/api/menu', methods=['GET'])
 def get_menu():
     return jsonify(load().get('menu', {}))
@@ -1433,11 +1592,13 @@ def add_product():
     except ValueError as exc:
         return jsonify({'ok': False, 'error': str(exc)}), 400
     p = {"id": payload.get('id'), "name": payload.get('name'), "price": payload.get('price'),
-          "image": payload.get('image', ''), "barcode": barcode,
+          "image_url": '', "image_thumb_url": '', "barcode": barcode,
          "modifiers": sanitize_modifier_options(payload.get('modifiers', [])), "combo_items": payload.get('combo_items', []),
          "kitchen_station": station, "unit": unit, "offer_id": payload.get('offer_id'),
          "include_in_daily_totals": payload.get('include_in_daily_totals') is True}
     if cat in data['menu']:
+        try: p.update(_store_product_image(payload.get('image_url') or payload.get('image', '')))
+        except ValueError as exc: return jsonify({'ok': False, 'error': str(exc)}), 400
         data['menu'][cat].append(p)
     save(data); backup()
     return jsonify({"ok": True})
@@ -1461,8 +1622,10 @@ def update_product(pid):
                 p['name'] = payload.get('name', p['name'])
                 p['price'] = payload.get('price', p['price'])
                 p['barcode'] = barcode
-                if 'image' in payload:
-                    p['image'] = payload.get('image', '')
+                if 'image_url' in payload or 'image' in payload:
+                    try:
+                        p.pop('image', None); p.update(_store_product_image(payload.get('image_url') or payload.get('image', '')))
+                    except ValueError as exc: return jsonify({'ok': False, 'error': str(exc)}), 400
                 if 'modifiers' in payload:
                     p['modifiers'] = sanitize_modifier_options(payload.get('modifiers', []))
                 if 'kitchen_station' in payload:
@@ -2815,7 +2978,8 @@ def validate_backup_bundle(bundle):
         return None, 'صيغة النسخة الاحتياطية غير مدعومة'
     state = bundle.get('state')
     cold = bundle.get('archive_cold')
-    if not isinstance(state, dict) or not isinstance(cold, dict):
+    images = bundle.get('images', {})
+    if not isinstance(state, dict) or not isinstance(cold, dict) or not isinstance(images, dict):
         return None, 'محتوى النسخة الاحتياطية غير صالح'
     if not isinstance(state.get('orders', []), list) or not isinstance(state.get('orders_archive', []), list):
         return None, 'بيانات فواتير النسخة الاحتياطية غير صالحة'
@@ -2850,6 +3014,13 @@ def restore_backup():
         return jsonify({'ok': False, 'error': error}), 400
     current = load()
     _preserve_current_restore_credentials(bundle['state'], current)
+    try:
+        for relative, encoded in bundle.get('images', {}).items():
+            if not isinstance(relative, str) or not isinstance(encoded, str): raise ValueError('صور النسخة الاحتياطية غير صالحة')
+            if not (_image_filename(relative) or (relative.startswith('thumbs/') and _image_filename(relative[7:]))): raise ValueError('مسار صورة النسخة الاحتياطية غير صالح')
+            base64.b64decode(encoded, validate=True)
+    except Exception as exc:
+        return jsonify({'ok': False, 'error': str(exc)}), 400
     # لا نكمل إن تعذر إنشاء نقطة أمان كاملة قبل لمس الحالة الحالية.
     backup(force=True)
     restored = bundle['state']
@@ -2887,6 +3058,7 @@ def restore_backup():
             finally:
                 conn.close()
             atomic_write_json(DATA_FILE, restored)
+            _restore_image_backup(bundle.get('images', {}))
         except Exception as exc:
             if moved_old and os.path.isdir(previous_cold):
                 failed_cold = os.path.join(BACKUP_DIR, f'archive_cold_failed_restore_{timestamp}')
@@ -9092,6 +9264,12 @@ def sync_status():
         'settings_revision': hashlib.sha256(settings_payload.encode('utf-8')).hexdigest()[:16],
         'updated_at': datetime.now().isoformat(),
     })
+
+# Migrate legacy product data URLs only after the complete server is loaded; tests use CAESAR_VAULT_DIR.
+try:
+    migrate_product_images()
+except Exception:
+    error_logger.error('فشل ترحيل صور المنتجات؛ بقيت البيانات الأصلية دون حذف', exc_info=True)
 
 if __name__ == '__main__':
     print('='*50)
