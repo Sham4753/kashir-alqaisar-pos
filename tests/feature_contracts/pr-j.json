@@ -1,0 +1,19 @@
+{
+  "feature": "pr-j",
+  "base": "ce27015",
+  "scope": "keyboard shortcuts for operational navigation",
+  "shortcuts": {
+    "F1": "shift.html",
+    "F2": "raw_materials.html",
+    "F3": "expenses.html#worker-advances",
+    "F4": "debts.html",
+    "F6": "orders_list.html#pending",
+    "F7": "debts.html#customers",
+    "F8": "#quickShamCashButton",
+    "F9": "shift.html"
+  },
+  "reserved_keys": ["F5", "F11", "F12"],
+  "safety": ["preventDefault for used keys", "ignore editable fields", "disabled while screen locked", "permission denial is short notification", "no business logic or Vault changes"],
+  "configuration": "manager settings local shortcut destinations",
+  "ui": ["shortcut labels on quick links", "shortcut list in settings", "quick links for inventory, materials, worker advances"]
+}
