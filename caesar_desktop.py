@@ -6,7 +6,6 @@ import time
 import os
 import sys
 import traceback
-import webview
 
 from app import server
 
@@ -84,6 +83,8 @@ def _finalize_backup_on_shutdown() -> None:
 
 
 def main() -> None:
+    import webview
+
     # Optional bundled fixed WebView2 runtime for fully offline Windows machines.
     if getattr(sys, "frozen", False):
         fixed_runtime = os.path.join(getattr(sys, "_MEIPASS", ""), "WebView2Runtime")

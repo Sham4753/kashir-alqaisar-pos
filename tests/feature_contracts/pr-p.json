@@ -13,7 +13,7 @@
     "../caesar_desktop.py": {
       "changed_definitions": ["main"],
       "added_definitions": ["_finalize_backup_on_shutdown"],
-      "removed_statements": [],
+      "removed_statements": ["534742a27e37486cdb9f31b47f504ea2e72dc37e61ea3ef8cee2d110011b4878"],
       "added_statements": []
     }
   }

@@ -79,6 +79,8 @@ class PRPPerformanceSafetyTests(unittest.TestCase):
             self.assertEqual(report, {"errors": [], "orders": 8, "unique_ids": 8})
 
     def test_kill_during_background_backup_preserves_saved_sale(self):
+        if not hasattr(signal, "SIGKILL"):
+            self.skipTest("SIGKILL is not available on Windows")
         with tempfile.TemporaryDirectory(prefix="caesar-prp-kill-") as vault:
             vault_path = Path(vault)
             Path(vault, "data.json").write_text(json.dumps(FIXTURE, ensure_ascii=False), encoding="utf-8")
