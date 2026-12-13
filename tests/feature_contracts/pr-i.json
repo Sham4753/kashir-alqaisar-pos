@@ -1,8 +1,50 @@
 {
   "feature": "pr-i",
-  "base": "ce27015",
-  "scope": "supplier deferred purchases and manager-only settlement",
-  "server_definitions": ["supplier_due_invoices", "supplier_due_invoices_api", "supplier_payments", "add_material", "_daily_expense_totals"],
-  "required_payment_methods": ["نقدي", "شام كاش", "من جيب المالك"],
-  "data_safety": ["legacy materials and paid supplier payments remain unchanged", "synthetic Vault tests only"]
+  "base": "2fc994437cec6cf213dac899ece1837853524c92",
+  "scope": "supplier deferred purchases, FIFO settlement, dated supplier payments, and manager-only settlement",
+  "server_definitions": [
+    "supplier_due_invoices",
+    "supplier_due_invoices_api",
+    "supplier_payments",
+    "add_material",
+    "receive_material",
+    "_daily_expense_totals",
+    "closing_count_report",
+    "thermal_closing_count_structured",
+    "thermal_daily_items_structured",
+    "financial_report_payload",
+    "record_cash_movement"
+  ],
+  "required_payment_methods": [
+    "نقدي",
+    "شام كاش",
+    "من جيب المالك"
+  ],
+  "data_safety": [
+    "legacy materials and paid supplier payments remain unchanged",
+    "synthetic Vault tests only"
+  ],
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "_daily_expense_totals",
+        "add_material",
+        "closing_count_report",
+        "financial_report_payload",
+        "record_cash_movement",
+        "supplier_payments",
+        "thermal_closing_count_structured",
+        "thermal_daily_items_structured"
+      ],
+      "added_definitions": [
+        "_record_supplier_audit",
+        "_supplier_invoice_rows",
+        "_supplier_payment_date",
+        "_supplier_payment_method",
+        "receive_material",
+        "supplier_due_invoices",
+        "supplier_due_invoices_api"
+      ]
+    }
+  }
 }

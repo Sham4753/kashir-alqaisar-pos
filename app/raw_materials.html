@@ -66,12 +66,15 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
                     <select id="paymentSupplier" class="border border-gray-300 rounded-lg px-3 py-2.5"><option value="">اختر المورد</option></select>
+                    <select id="supplierDueInvoice" class="border border-gray-300 rounded-lg px-3 py-2.5"><option value="">الفاتورة المستحقة (FIFO)</option></select>
                     <input type="number" id="supplierPaymentAmount" class="border border-gray-300 rounded-lg px-3 py-2.5" placeholder="المبلغ" step="0.01" min="0">
                     <select id="supplierPaymentMethod" class="border border-gray-300 rounded-lg px-3 py-2.5"><option value="نقدي">نقدي من الصندوق</option><option value="شام كاش">شام كاش (لا يمس النقدي)</option><option value="من جيب المالك">من جيب المالك</option><option value="بطاقة">بطاقة</option></select>
                     <input type="date" id="supplierPaymentDate" class="border border-gray-300 rounded-lg px-3 py-2.5" title="تاريخ الدفع">
                     <input type="text" id="supplierPaymentRef" class="border border-gray-300 rounded-lg px-3 py-2.5" placeholder="رقم السند (اختياري)">
                 </div>
                 <input type="text" id="supplierPaymentNote" class="w-full border border-gray-300 rounded-lg px-3 py-2.5" placeholder="ملاحظة الدفعة (اختياري)">
+                <div id="supplierPaymentEffect" class="text-xs text-slate-600">سيُخصم من الصندوق عند اختيار الدفع النقدي.</div>
+                <div id="supplierDueBadge" class="hidden rounded-lg bg-red-50 border border-red-200 text-red-700 px-3 py-2 text-sm font-bold"></div>
                 <button onclick="recordSupplierPayment()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700 transition">تسجيل دفعة المورد</button>
                 <div id="supplierPaymentsList" class="space-y-2 max-h-56 overflow-y-auto"></div>
             </div>
@@ -93,7 +96,8 @@
                 <input type="number" id="newPaid" class="border border-gray-300 rounded-lg px-4 py-2.5" placeholder="المدفوع" step="0.01" min="0">
                 <select id="newPaymentMethod" class="border border-gray-300 rounded-lg px-4 py-2.5"><option value="نقدي">نقدي من الصندوق</option><option value="بطاقة">بطاقة</option></select>
                 <input type="date" id="newPurchaseDate" class="border border-gray-300 rounded-lg px-4 py-2.5" title="يوم الشراء على الحساب">
-                <input type="date" id="newReceivedAt" class="border border-gray-300 rounded-lg px-4 py-2.5" title="يوم الاستلام (اتركه فارغاً للمعلق)">
+                <input type="date" id="newReceivedAt" class="border border-gray-300 rounded-lg px-4 py-2.5" title="يوم الاستلام الاختياري">
+                <label class="flex items-center gap-2 text-sm text-amber-700"><input type="checkbox" id="newPendingReceipt"> تأجيل الاستلام (لا يضيف للمخزون حتى زر تم الاستلام)</label>
                 <input type="text" id="newInvoice" class="border border-gray-300 rounded-lg px-4 py-2.5" placeholder="رقم الفاتورة">
             </div>
             <input type="text" id="newNotes" class="w-full border border-gray-300 rounded-lg px-4 py-2.5" placeholder="ملاحظات الشراء">
@@ -221,10 +225,29 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 const paymentCurrent = paymentSelect.value;
                 paymentSelect.innerHTML = '<option value="">اختر المورد</option>' + options;
                 if (paymentCurrent) paymentSelect.value = paymentCurrent;
+                await loadDueInvoices();
                 const box = document.getElementById('supplierSummary');
                 box.innerHTML = suppliers.length ? suppliers.map(s => `<div class="flex items-center justify-between gap-3 p-3 rounded-lg border bg-indigo-50 border-indigo-100"><div><div class="font-bold text-indigo-900">${escapeHtml(s.name)}</div><div class="text-xs text-gray-500">${escapeHtml(s.phone || 'بدون هاتف')} · ${s.purchase_count} مشتريات · مدفوع ${formatPrice(s.paid_total || 0)}</div></div><div class="text-left"><div class="text-xs text-gray-500">المستحق</div><div class="font-bold ${s.due_total > 0 ? 'text-red-600' : 'text-green-600'}">${formatPrice(s.due_total)}</div>${s.due_total > 0 ? `<button onclick="selectSupplierForPayment(${s.id})" class="mt-1 text-xs bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded">تسجيل دفعة</button>` : ''}</div></div>`).join('') : '<p class="text-sm text-gray-400 text-center">لا يوجد موردون بعد</p>';
             } catch(e) { console.error(e); }
         }
+
+        async function loadDueInvoices() {
+            try {
+                const r = await fetch('/api/suppliers/due-invoices'); const d = await r.json();
+                const invoices = d.invoices || [];
+                const select = document.getElementById('supplierDueInvoice');
+                select.innerHTML = '<option value="">الفواتير المستحقة (FIFO)</option>' + invoices.map(i => `<option value="${i.id}">${escapeHtml(i.name)}${i.invoice_no ? ' · ' + escapeHtml(i.invoice_no) : ''} — ${formatPrice(i.due_amount)}</option>`).join('');
+                const badge = document.getElementById('supplierDueBadge');
+                badge.textContent = invoices.length ? `فواتير مستحقة غير مدفوعة: ${formatPrice(d.total || 0)}` : 'لا توجد فواتير مستحقة';
+                badge.classList.toggle('hidden', !invoices.length);
+            } catch (e) {}
+        }
+        document.addEventListener('change', e => {
+            if (e.target.id === 'supplierPaymentMethod') {
+                const labels = {'نقدي':'سيُخصم من الصندوق.', 'شام كاش':'لن يؤثر على الصندوق، وسيُسجّل في حركات شام كاش.', 'من جيب المالك':'لن يؤثر على الصندوق، وسيُسجّل على ذمة المالك.', 'بطاقة':'سيُسجّل على حركة البطاقات.'};
+                document.getElementById('supplierPaymentEffect').textContent = labels[e.target.value] || '';
+            }
+        });
 
         function selectSupplierForPayment(id) {
             document.getElementById('paymentSupplier').value = id;
@@ -399,7 +422,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                     <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-200">
                         <div><span class="font-bold">${esc(m.name)}</span><div class="text-xs text-gray-500">${esc((suppliers.find(s => s.id === m.supplier_id)?.name) || 'بدون مورد')}${m.invoice_no ? ' · فاتورة ' + esc(m.invoice_no) : ''}</div></div>
                         <span class="text-gray-600">${m.quantity} ${esc(m.unit)}</span>
-                        <div class="text-left"><span class="text-red-500 font-bold">${formatPrice(m.price||0)}</span><div class="text-xs text-gray-500">مدفوع ${formatPrice(m.paid_amount ?? m.price ?? 0)}</div></div>
+                        <div class="text-left"><span class="text-red-500 font-bold">${formatPrice(m.price||0)}</span><div class="text-xs text-gray-500">مدفوع ${formatPrice(m.paid_amount ?? m.price ?? 0)}</div>${m.received_at ? '<div class="text-xs text-emerald-600">تم الاستلام</div>' : `<button onclick="receiveMaterial(${m.id})" class="text-xs text-amber-700 underline">تم الاستلام</button>`}</div>
                     </div>`;
                 }).join('');
             }
@@ -418,6 +441,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const invoice_no = document.getElementById('newInvoice').value.trim();
             const purchase_date = document.getElementById('newPurchaseDate').value;
             const received_at = document.getElementById('newReceivedAt').value;
+            const pending_receipt = document.getElementById('newPendingReceipt').checked;
             const notes = document.getElementById('newNotes').value.trim();
             const payment = document.getElementById('newPaymentMethod').value;
             if (!name || !quantity || !unit || !price) return showToast(' املأ جميع الحقول');
@@ -426,7 +450,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const res = await fetch('/api/materials', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, quantity, unit, price, supplier_id, paid_amount, payment, invoice_no, notes, purchase_date, received_at })
+                body: JSON.stringify({ name, quantity, unit, price, supplier_id, paid_amount, payment, invoice_no, notes, purchase_date, received_at, pending_receipt })
             });
             const data = await res.json();
             if (data.ok) {
@@ -444,6 +468,12 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             } else {
                 showToast(' فشل الإضافة');
             }
+        }
+
+        async function receiveMaterial(id) {
+            const r = await fetch('/api/materials/' + id + '/receive', {method:'POST'}); const d = await r.json();
+            if (!r.ok || !d.ok) return showToast(' ' + (d.error || 'تعذر تسجيل الاستلام'));
+            await loadMaterials(); showToast(' تم استلام الفاتورة وإضافة الكمية للمخزون');
         }
 
         // ===== تعديل =====
