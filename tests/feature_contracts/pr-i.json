@@ -46,5 +46,78 @@
         "supplier_due_invoices_api"
       ]
     }
+  },
+  "markup_added": {
+    "raw_materials.html": [
+      [
+        "select",
+        [
+          [
+            "id",
+            "supplierDueInvoice"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "supplierPaymentDate"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "supplierPaymentEffect"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "supplierDueBadge"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "newPurchaseDate"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "newReceivedAt"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "newPendingReceipt"
+          ]
+        ]
+      ]
+    ]
+  },
+  "api_added": {
+    "raw_materials.html": {
+      "/api/suppliers/due-invoices": 1,
+      "/api/materials/": 1
+    }
   }
 }
