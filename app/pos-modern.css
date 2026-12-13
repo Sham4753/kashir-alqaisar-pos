@@ -643,3 +643,13 @@ body.caesar-page-index .mixed-payment-fields label { align-self: end; color: var
   }
   body.caesar-page-index .top-actions .connection-chip::before { width: 7px; height: 7px; flex-basis: 7px; }
 }
+
+/* PR-G product imagery and selectable card density. */
+body.caesar-page-index .card-size-controls { display:flex; gap:4px; margin-inline-start:auto; }
+body.caesar-page-index .card-size-controls button { border:1px solid var(--q-line); border-radius:7px; padding:5px 8px; color:var(--q-muted); background:var(--q-surface); font:inherit; font-size:9px; font-weight:800; }
+body.caesar-page-index .card-size-controls button.active { color:var(--q-on-brand); background:var(--q-brand); border-color:var(--q-brand); }
+body.caesar-page-index .product-card { display:flex; flex-direction:column; gap:6px; }
+body.caesar-page-index .product-image { width:100%; height:auto; aspect-ratio:4 / 3; border-radius:10px; object-fit:cover; }
+body.caesar-page-index[data-card-size="small"] .products { grid-template-columns:repeat(auto-fill,minmax(145px,1fr)); }
+body.caesar-page-index[data-card-size="large"] .products { grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); }
+body.caesar-page-index[data-card-size="large"] .product-image { aspect-ratio:4 / 3; }

@@ -1,0 +1,105 @@
+{
+  "feature": "pr-g",
+  "scope": {
+    "server.py": [
+      "product image vault storage",
+      "image migration rollback",
+      "image HTTP caching",
+      "backup image payload",
+      "executor reset"
+    ],
+    "index.html": [
+      "lazy image loading",
+      "4:3 product image",
+      "small medium large card sizes"
+    ],
+    "menu_manager.html": [
+      "image_url payload"
+    ],
+    "qr_menu.html": [
+      "thumbnail lazy loading"
+    ]
+  },
+  "invariants": [
+    "no product data URL is persisted after migration",
+    "image writes are atomic",
+    "restore validates image payload",
+    "CAESAR_VAULT_DIR is used by tests"
+  ],
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "build_backup_bundle",
+        "restore_backup",
+        "start_flask",
+        "validate_backup_bundle"
+      ],
+      "added_definitions": [
+        "_image_data_url_to_bytes",
+        "_image_filename",
+        "_image_manifest",
+        "_product_rows",
+        "_restore_image_backup",
+        "_store_product_image",
+        "_verify_product_images_in_sqlite",
+        "_write_product_image",
+        "migrate_product_images",
+        "product_image"
+      ],
+      "removed_statements": [
+        "a49d30ae9c74e1097b1f00677d1bc50e939fc8d2188456cf5d8f45090004def3"
+      ],
+      "added_statements": [
+        "0ec7f4a1a1220c07f3756b0a1a646546504b435c867541e241d02138e0f1c75b",
+        "1d502d02ce3445967edc6d11974bdf5f17ba2688a2f620fdc18526ecaf9745d2",
+        "2d17e74e18affdfbbb06f391e776a76c39b629c27c8024deb701f8478b71410c",
+        "518a218898a3c2fffac98bf64a86a0951f5173a6f9fc7df2ddb0504523b38aaf",
+        "534192678b10dadf54496e21e872cdfeef9b42922299755eeffa60fabaee4c5c",
+        "59051b17634cdcb5a576ceb58fdc0a4e5652ed3b60d66667e92ddefd931abeca",
+        "dafc6973ce2b0ca530f2f5f70b7898a68f99128f7563c6d2eb4e098a03b6f117",
+        "f75303142aad7991ce340d3502fb078c79be06f869a30181f4d7dd63ada08f4a"
+      ]
+    },
+    "../caesar_desktop.py": {
+      "changed_definitions": [
+        "main"
+      ],
+      "added_definitions": [
+        "_finalize_backup_on_shutdown"
+      ],
+      "removed_statements": [],
+      "added_statements": []
+    }
+  },
+  "markup_added": {
+    "index.html": [
+      [
+        "button",
+        [
+          [
+            "data-card-size",
+            "small"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "data-card-size",
+            "medium"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "data-card-size",
+            "large"
+          ]
+        ]
+      ]
+    ]
+  }
+}

@@ -277,7 +277,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 document.getElementById('prodComboItems').value = (prod.combo_items || []).join(', ');
                 document.getElementById('prodKitchenStation').value = prod.kitchen_station || 'main';
                 document.getElementById('prodOfferId').value = prod.offer_id || '';
-                currentProdImage = prod.image || '';
+                currentProdImage = prod.image_url || prod.image || '';
                 const preview = document.getElementById('prodImagePreview');
                 const removeBtn = document.getElementById('prodImageRemoveBtn');
                 document.getElementById('prodImageInput').value = '';
@@ -382,7 +382,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const res = await fetch('/api/product/' + currentProdId, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name: n, price: p, image: currentProdImage, barcode: document.getElementById('prodBarcode').value.trim(), ...(document.getElementById('prodUnit').value !== document.getElementById('prodUnit').dataset.original ? {unit: document.getElementById('prodUnit').value.trim()} : {}), include_in_daily_totals: document.getElementById('prodIncludeInDailyTotals').checked, modifiers: parseModifierOptions(document.getElementById('prodModifiers').value), combo_items: document.getElementById('prodComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('prodKitchenStation').value, offer_id: parseInt(document.getElementById('prodOfferId').value) || null })
+                body: JSON.stringify({ name: n, price: p, image_url: currentProdImage, barcode: document.getElementById('prodBarcode').value.trim(), ...(document.getElementById('prodUnit').value !== document.getElementById('prodUnit').dataset.original ? {unit: document.getElementById('prodUnit').value.trim()} : {}), include_in_daily_totals: document.getElementById('prodIncludeInDailyTotals').checked, modifiers: parseModifierOptions(document.getElementById('prodModifiers').value), combo_items: document.getElementById('prodComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('prodKitchenStation').value, offer_id: parseInt(document.getElementById('prodOfferId').value) || null })
             });
             const data = await res.json();
             if (data.ok) {
@@ -422,7 +422,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const res = await fetch('/api/product', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ category: currentProdCat, id: maxId + 1, name: n, price: p, image: newProdImage, barcode: document.getElementById('newProdBarcode').value.trim(), unit: document.getElementById('newProdUnit').value.trim(), include_in_daily_totals: document.getElementById('newProdIncludeInDailyTotals').checked, modifiers: parseModifierOptions(document.getElementById('newProdModifiers').value), combo_items: document.getElementById('newProdComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('newProdKitchenStation').value, offer_id: parseInt(document.getElementById('newProdOfferId').value) || null })
+                body: JSON.stringify({ category: currentProdCat, id: maxId + 1, name: n, price: p, image_url: newProdImage, barcode: document.getElementById('newProdBarcode').value.trim(), unit: document.getElementById('newProdUnit').value.trim(), include_in_daily_totals: document.getElementById('newProdIncludeInDailyTotals').checked, modifiers: parseModifierOptions(document.getElementById('newProdModifiers').value), combo_items: document.getElementById('newProdComboItems').value.split(',').map(x=>x.trim()).filter(Boolean), kitchen_station: document.getElementById('newProdKitchenStation').value, offer_id: parseInt(document.getElementById('newProdOfferId').value) || null })
             });
             const data = await res.json();
             if (data.ok) {
