@@ -32,6 +32,13 @@ class SupplierDeferredTests(unittest.TestCase):
  def test_legacy_vault_unchanged(self):
   before=json.dumps(server.load()['materials'],sort_keys=True,ensure_ascii=False); server.supplier_summary(server.load()); after=json.dumps(server.load()['materials'],sort_keys=True,ensure_ascii=False); self.assertEqual(before,after)
 
+ def test_due_invoice_feed_is_manager_only_and_includes_supplier_name(self):
+  response=self.req('/api/suppliers/due-invoices')
+  self.assertEqual(response.status_code,200)
+  body=response.get_json(); self.assertEqual(body['count'],1); self.assertEqual(body['invoices'][0]['supplier_name'],'مورد')
+  self.assertEqual(body['invoices'][0]['due_amount'],100)
+  self.role('cashier'); response=self.req('/api/suppliers/due-invoices'); self.assertIn(response.status_code,(401,403))
+
  def test_supplier_payments_are_fifo_and_due_total_matches(self):
   d=server.load(); d['materials']=[
    {'id':2,'name':'ثانية','quantity':1,'unit':'كغ','price':200,'paid_amount':0,'supplier_id':1,'purchase_date':self.day},
