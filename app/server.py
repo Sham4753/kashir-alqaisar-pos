@@ -3718,7 +3718,7 @@ def record_inventory_movement(data, material_name, quantity, movement_type, *, u
     return movement
 
 
-def record_cash_movement(data, direction, amount, category, *, channel='cash', reference_type='', reference_id='', supplier_id=None, note='', currency=None, exchange_rate=None, base_amount=None):
+def record_cash_movement(data, direction, amount, category, *, channel='cash', reference_type='', reference_id='', supplier_id=None, note='', currency=None, exchange_rate=None, base_amount=None, movement_date=None):
     """سجل تدفق نقدي مستقل عن مصروف الربح والخسارة لمنع عدّ شراء المورد مرتين."""
     amount = positive_amount(amount)
     base_amount = positive_amount(base_amount if base_amount is not None else amount)
@@ -3726,9 +3726,12 @@ def record_cash_movement(data, direction, amount, category, *, channel='cash', r
         return None
     snap = currency_snapshot(data, {'currency': currency} if currency else {'currency': 'SYP', 'exchange_rate': 1})
     movements = data.setdefault('cash_movements', [])
+    timestamp = str(movement_date or '').strip()
+    if timestamp and len(timestamp) == 10:
+        timestamp += 'T12:00:00'
     movement = {
         'id': max([int(row.get('id', 0) or 0) for row in movements if isinstance(row, dict)] or [0]) + 1,
-        'timestamp': datetime.now().isoformat(), 'direction': direction, 'channel': channel, 'amount': amount,
+        'timestamp': timestamp or datetime.now().isoformat(), 'direction': direction, 'channel': channel, 'amount': amount,
         'amount_base': round_money(base_amount),
         'currency': snap['currency'], 'exchange_rate': exchange_rate if exchange_rate is not None else snap['exchange_rate'],
         'category': category, 'reference_type': reference_type, 'reference_id': str(reference_id or ''),
@@ -3807,6 +3810,65 @@ def financial_cash_movements(data, period=None, date_from='', date_to=''):
                                   'reference_id': order_id, 'category': 'تحصيل دين'})
     return movements
 
+
+def _supplier_payment_method(value):
+    allowed = {'نقدي', 'شام كاش', 'من جيب المالك', 'بطاقة'}
+    text = str(value or 'نقدي').strip()
+    return text if text in allowed else None
+
+def _supplier_payment_date(value):
+    today = datetime.now().date()
+    text = str(value or today.isoformat()).strip()[:10]
+    try:
+        parsed = datetime.strptime(text, '%Y-%m-%d').date()
+    except ValueError:
+        return None
+    if parsed > today or parsed < today - timedelta(days=31):
+        return None
+    return text
+
+
+def _supplier_invoice_rows(data, supplier_id=None):
+    return sorted([m for m in data.get('materials', []) or []
+                   if not m.get('voided') and (supplier_id is None or m.get('supplier_id') == supplier_id)],
+                  key=lambda m: (str(m.get('purchase_date', m.get('date', '')))[:10], int(m.get('id', 0) or 0)))
+
+
+def supplier_due_invoices(data, supplier_id=None):
+    """توزيع دفعات المورد العامة على الفواتير FIFO مع دعم material_id القديم."""
+    rows = {m.get('id'): {**m, 'paid_total': round_money(m.get('paid_amount', m.get('price', 0)) or 0)}
+            for m in _supplier_invoice_rows(data, supplier_id)}
+    for payment in data.get('supplier_payments', []) or []:
+        if payment.get('voided'):
+            continue
+        amount = float(payment.get('amount', 0) or 0)
+        mid = payment.get('material_id')
+        if mid in rows:
+            rows[mid]['paid_total'] = round_money(rows[mid]['paid_total'] + amount)
+            continue
+        for material in _supplier_invoice_rows(data, payment.get('supplier_id')):
+            if material.get('id') not in rows:
+                continue
+            remaining = max(0, round_money(float(material.get('price', 0) or 0) - rows[material.get('id')]['paid_total']))
+            applied = min(remaining, amount)
+            rows[material.get('id')]['paid_total'] = round_money(rows[material.get('id')]['paid_total'] + applied)
+            amount = round_money(amount - applied)
+            if amount <= 0:
+                break
+    result = []
+    for material in _supplier_invoice_rows(data, supplier_id):
+        row = rows[material.get('id')]
+        due = round_money(max(0, float(material.get('price', 0) or 0) - row['paid_total']))
+        if due:
+            row['due_amount'] = due
+            result.append(row)
+    return result
+
+
+def _record_supplier_audit(data, action, details):
+    data.setdefault('audit_log', []).append({'action': action, 'timestamp': datetime.now().isoformat(),
+        'username': session.get('username', 'نظام محلي'), 'role': session.get('role', ''), **details})
+    data['audit_log'] = data['audit_log'][-500:]
 
 def supplier_payment_rows(data, supplier_id):
     return [row for row in data.get('supplier_payments', []) if row.get('supplier_id') == supplier_id and not row.get('voided')]
@@ -3900,6 +3962,8 @@ def get_supplier_summary():
 
 @app.route('/api/suppliers/<int:sid>/payments', methods=['GET', 'POST'])
 def supplier_payments(sid):
+    if request.method == 'POST' and not has_role('manager'):
+        return permission_error()
     data = load()
     supplier = supplier_by_id(data, sid)
     if not supplier:
@@ -3909,28 +3973,58 @@ def supplier_payments(sid):
 
     payload = request.get_json(silent=True) or {}
     amount = positive_amount(payload.get('amount'))
-    payment_method = str(payload.get('payment', 'نقدي') or 'نقدي')
-    if amount is None or payment_method not in {'نقدي', 'بطاقة'}:
+    payment_method = _supplier_payment_method(payload.get('payment', 'نقدي'))
+    if amount is None or payment_method is None:
         return jsonify({'ok': False, 'error': 'مبلغ وطريقة دفع صحيحتان مطلوبان'}), 400
     summary = next((row for row in supplier_summary(data) if row.get('id') == sid), None)
     due = float(summary.get('due_total', 0) or 0) if summary else 0
     if amount > round_money(due):
         return jsonify({'ok': False, 'error': 'دفعة المورد أكبر من الرصيد المستحق'}), 400
+    payment_date = _supplier_payment_date(payload.get('payment_date'))
+    if not payment_date:
+        return jsonify({'ok': False, 'error': 'تاريخ الدفع غير صالح؛ يجب أن يكون اليوم أو خلال آخر 31 يوماً'}), 400
     payments = data.setdefault('supplier_payments', [])
+    reference_no = str(payload.get('reference_no', '') or '').strip()[:100]
+    if reference_no and any(str(row.get('reference_no', '')).strip() == reference_no and not row.get('voided') for row in payments):
+        return jsonify({'ok': False, 'error': 'رقم السند مستخدم مسبقاً؛ لمنع تكرار الدفع'}), 409
+    if any(row.get('supplier_id') == sid and not row.get('voided')
+           and round_money(row.get('amount', 0)) == amount and row.get('payment') == payment_method
+           and str(row.get('payment_date', ''))[:10] == payment_date
+           and str(row.get('created_by', '')) == str(session.get('username', 'نظام محلي'))
+           and not reference_no for row in payments):
+        return jsonify({'ok': False, 'error': 'دفعة مشابهة مسجلة مسبقاً؛ لمنع الضغط المكرر'}), 409
     payment = {
         'id': max([int(row.get('id', 0) or 0) for row in payments if isinstance(row, dict)] or [0]) + 1,
         'supplier_id': sid, 'amount': amount, 'payment': payment_method,
-        'reference_no': str(payload.get('reference_no', '') or '')[:100],
+        'payment_date': payment_date,
+        'reference_no': reference_no,
         'note': str(payload.get('note', '') or '')[:240], 'date': datetime.now().isoformat(),
         'created_by': session.get('username', 'نظام محلي')
     }
     payments.append(payment)
-    record_cash_movement(data, 'out', amount, 'دفعة مورد',
-                         channel='card' if payment_method == 'بطاقة' else 'cash',
-                         reference_type='supplier_payment', reference_id=payment['id'], supplier_id=sid,
-                         note='دفعة للمورد: ' + supplier.get('name', ''))
+    if payment_method in {'نقدي', 'بطاقة'}:
+        record_cash_movement(data, 'out', amount, 'دفعة مورد',
+                             channel='cash' if payment_method == 'نقدي' else 'card',
+                             reference_type='supplier_payment', reference_id=payment['id'], supplier_id=sid,
+                             note=f"دفعة للمورد: {supplier.get('name', '')} — {payment_method}")
+    elif payment_method == 'شام كاش':
+        record_payment_movement(data, 'out', amount, channel='wallet/sham_cash', reference_type='supplier_payment', reference_id=payment['id'], note=f"دفعة للمورد: {supplier.get('name', '')} — شام كاش")
+    _record_supplier_audit(data, 'supplier_payment', {'supplier_id': sid, 'payment_id': payment['id'], 'amount': amount,
+        'payment': payment_method, 'payment_date': payment['payment_date'], 'note': payment['note']})
     save(data); backup()
     return jsonify({'ok': True, 'payment': payment, 'remaining_due': max(0, round_money(due - amount))}), 201
+
+
+@app.route('/api/suppliers/due-invoices', methods=['GET'])
+def supplier_due_invoices_api():
+    data = load(); rows = supplier_due_invoices(data)
+    today = datetime.now().strftime('%Y-%m-%d')
+    supplier_names = {str(supplier.get('id')): supplier.get('name', '')
+                      for supplier in data.get('suppliers', []) or []}
+    for row in rows:
+        row['overdue'] = str(row.get('purchase_date') or row.get('date', ''))[:10] < today
+        row['supplier_name'] = supplier_names.get(str(row.get('supplier_id')), '')
+    return jsonify({'ok': True, 'count': len(rows), 'total': round_money(sum(r['due_amount'] for r in rows)), 'invoices': rows})
 
 
 @app.route('/api/inventory/movements', methods=['GET'])
@@ -4013,12 +4107,16 @@ def add_material():
         return jsonify({'ok': False, 'error': 'المورد المختار غير موجود'}), 404
     materials = data.setdefault('materials', [])
     new_id = max([int(m.get('id', 0) or 0) for m in materials if isinstance(m, dict)] or [0]) + 1
+    purchase_date = str(payload.get('purchase_date') or datetime.now().strftime('%Y-%m-%d'))[:10]
+    pending_receipt = payload.get('pending_receipt') is True
+    received_at = None if pending_receipt else (str(payload.get('received_at') or '').strip()[:30] or datetime.now().isoformat())
     material = {
         'id': new_id, 'name': name, 'quantity': quantity, 'unit': unit, 'price': price,
         'paid_amount': paid_amount, 'supplier_id': supplier_id,
         'invoice_no': str(payload.get('invoice_no', '') or '').strip()[:100],
         'notes': str(payload.get('notes', '') or '').strip()[:240], 'payment': payment_method,
-        'date': datetime.now().isoformat(), 'created_by': session.get('username', 'نظام محلي')
+        'date': datetime.now().isoformat(), 'purchase_date': purchase_date,
+        'received_at': received_at, 'pending_receipt': pending_receipt, 'created_by': session.get('username', 'نظام محلي')
     }
     materials.append(material)
     data.setdefault('expenses', []).append({
@@ -4027,17 +4125,38 @@ def add_material():
         'payment': payment_method, 'invoice_no': material['invoice_no'],
         'created_by': session.get('username', 'نظام محلي')
     })
-    sync_inventory_add(data, name, unit, quantity)
-    record_inventory_movement(data, name, quantity, 'purchase', unit=unit,
-                              reference_type='material_purchase', reference_id=new_id,
-                              note=('فاتورة مورد: ' + material['invoice_no']) if material['invoice_no'] else 'شراء مادة خام')
+    if material.get('received_at'):
+        sync_inventory_add(data, name, unit, quantity)
+    if material.get('received_at'):
+        record_inventory_movement(data, name, quantity, 'purchase', unit=unit,
+                                  reference_type='material_purchase', reference_id=new_id,
+                                  note=('فاتورة مورد: ' + material['invoice_no']) if material['invoice_no'] else 'شراء مادة خام')
     if paid_amount:
         record_cash_movement(data, 'out', paid_amount, 'شراء مواد خام',
                              channel='card' if payment_method == 'بطاقة' else 'cash',
                              reference_type='material_purchase', reference_id=new_id, supplier_id=supplier_id,
                              note='شراء: ' + name)
+    _record_supplier_audit(data, 'supplier_purchase', {'material_id': new_id, 'supplier_id': supplier_id, 'price': price, 'paid_amount': paid_amount, 'purchase_date': material['purchase_date'], 'received_at': material['received_at']})
     save(data); backup()
-    return jsonify({"ok": True, "id": new_id, "due_amount": round(price - paid_amount, 2)})
+    return jsonify({"ok": True, "id": new_id, "due_amount": round(price - paid_amount, 2), 'received_at': material['received_at']})
+
+@app.route('/api/materials/<int:mid>/receive', methods=['POST'])
+def receive_material(mid):
+    if not has_role('manager'):
+        return permission_error()
+    data = load()
+    target = next((m for m in data.get('materials', []) if m.get('id') == mid and not m.get('voided')), None)
+    if not target:
+        return jsonify({'ok': False, 'error': 'الفاتورة غير موجودة'}), 404
+    if target.get('received_at'):
+        return jsonify({'ok': True, 'already_received': True, 'material': target})
+    target['received_at'] = datetime.now().isoformat(); target['pending_receipt'] = False
+    sync_inventory_add(data, target.get('name'), target.get('unit'), target.get('quantity'))
+    record_inventory_movement(data, target.get('name'), target.get('quantity'), 'purchase', unit=target.get('unit', ''),
+                              reference_type='material_purchase', reference_id=mid, note='تم استلام فاتورة مؤجلة')
+    _record_supplier_audit(data, 'supplier_purchase_received', {'material_id': mid})
+    save(data); backup()
+    return jsonify({'ok': True, 'material': target})
 
 @app.route('/api/materials/<int:mid>', methods=['PUT'])
 def update_material(mid):
@@ -4552,8 +4671,17 @@ def _daily_expense_totals(data, day):
         else:
             key = 'other_expenses_total'
         totals[key] += amount
-    return {key: float(value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+    result = {key: float(value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
             for key, value in totals.items()}
+    result['purchases_on_account'] = round_money(sum_money(float(m.get('price', 0) or 0) for m in data.get('materials', []) or []
+        if not m.get('voided') and str(m.get('purchase_date', m.get('date', '')))[:10] == day
+        and float(m.get('paid_amount', m.get('price', 0)) or 0) < float(m.get('price', 0) or 0)))
+    result['supplier_payments_today'] = round_money(sum_money(float(x.get('amount', 0) or 0) for x in data.get('supplier_payments', []) or []
+        if not x.get('voided') and str(x.get('payment_date', x.get('date', '')))[:10] == day))
+    result['owner_pocket_supplier_payments'] = round_money(sum_money(float(x.get('amount', 0) or 0) for x in data.get('supplier_payments', []) or []
+        if not x.get('voided') and x.get('payment') == 'من جيب المالك' and str(x.get('payment_date', x.get('date', '')))[:10] == day))
+    result['supplier_due_current'] = round_money(sum_money(row.get('due_total', 0) for row in supplier_summary(data)))
+    return result
 
 
 def daily_items_report(data, report_date=None):
@@ -4696,8 +4824,12 @@ def closing_count_report(data, report_date=None):
     return {
         'date': day, 'currency': 'SYP', 'sections': sections,
         'section_adjustment': section_adjustment, 'total_sales': sales_total,
-        'channels': channels, 'expenses': expenses,
+        'channels': channels, 'expenses': {key: expenses[key] for key in ('purchases_total', 'payroll_total', 'other_expenses_total')},
         'supplier_due': supplier_due, 'customer_debt': customer_debt,
+        'purchases_on_account': expenses.get('purchases_on_account', 0),
+        'supplier_payments_today': expenses.get('supplier_payments_today', 0),
+        'owner_pocket_supplier_payments': expenses.get('owner_pocket_supplier_payments', 0),
+        'supplier_due_current': expenses.get('supplier_due_current', supplier_due),
         'net_total': net_total, **cashbook,
     }
 
@@ -4727,9 +4859,12 @@ def thermal_closing_count_structured(data, report):
             lines.append(cmd('KV', label, money(value)))
     lines.append(cmd('RULE'))
     expenses = report.get('expenses', {}) or {}
-    for label, key in (('المشتريات', 'purchases_total'), ('الرواتب', 'payroll_total'),
-                       ('مصاريف أخرى', 'other_expenses_total')):
+    for label, key in (('المشتريات', 'purchases_total'), ('الرواتب', 'payroll_total'), ('مصاريف أخرى', 'other_expenses_total')):
         lines.append(cmd('KV', label, money(expenses.get(key, 0))))
+    for label, key in (('المشتريات على الحساب', 'purchases_on_account'), ('مدفوعات الموردين اليوم', 'supplier_payments_today'), ('من جيب المالك للموردين', 'owner_pocket_supplier_payments')):
+        value = report.get(key, 0)
+        if round_money(value):
+            lines.append(cmd('KV', label, money(value)))
     for label, key in (('دين علينا (حتى الآن)', 'supplier_due'), ('ديون لنا (حتى الآن)', 'customer_debt')):
         value = report.get(key, 0)
         if round_money(value):
@@ -4772,6 +4907,10 @@ def thermal_daily_items_structured(data, report):
                        ('الرواتب', 'payroll_total'), ('مصاريف أخرى', 'other_expenses_total'),
                        ('الصافي', 'net_total')):
         lines.append(cmd('C', f"{label} = {money(report.get(key, 0))} ل.س"))
+    for label, key in (('المشتريات على الحساب', 'purchases_on_account'), ('فواتير مستحقة غير مدفوعة', 'supplier_due_current'),
+                       ('مدفوعات موردين سابقة', 'supplier_payments_today'), ('من جيب المالك', 'owner_pocket_supplier_payments')):
+        if round_money(report.get(key, 0)):
+            lines.append(cmd('C', f"{label} = {money(report.get(key, 0))} ل.س"))
     return '\n'.join(lines)
 
 
@@ -5238,6 +5377,8 @@ def financial_report_payload(data, period='daily', date_from='', date_to='', cas
     card_in = sum_money(cash_movement_amount_base(data, m) for m in cashbook if m.get('channel') == 'card' and m.get('direction') == 'in')
     card_out = sum_money(cash_movement_amount_base(data, m) for m in cashbook if m.get('channel') == 'card' and m.get('direction') == 'out')
     wallet_sales = sum_money(order_payment_channels(order)['wallet/sham_cash'] for order in orders)
+    report_day = date_to or date_from or (datetime.now().strftime('%Y-%m-%d') if period == 'daily' else '')
+    supplier_metrics = _daily_expense_totals(data, report_day) if report_day else {'purchases_on_account': 0, 'supplier_payments_today': 0, 'owner_pocket_supplier_payments': 0, 'supplier_due_current': round_money(sum_money(row.get('due_total', 0) for row in supplier_summary(data)))}
     return {
         'period': period, 'from': date_from, 'to': date_to, 'cashier_filter': cashier_filter,
         'cashier_summary': cashier_summary, 'orders': orders,
@@ -5250,7 +5391,12 @@ def financial_report_payload(data, period='daily', date_from='', date_to='', cas
             'rounding_adjustments': sum_money(order.get('rounding_adjustment', 0) or 0 for order in orders),
             'cash_in': round_money(cash_in), 'cash_out': round_money(cash_out), 'cash_balance': round_money(cash_in - cash_out),
             'card_in': round_money(card_in), 'card_out': round_money(card_out), 'card_balance': round_money(card_in - card_out),
-            'sham_cash_sales': round_money(wallet_sales)
+            'sham_cash_sales': round_money(wallet_sales),
+            'purchases_on_account': supplier_metrics.get('purchases_on_account', 0),
+            'supplier_payments_today': supplier_metrics.get('supplier_payments_today', 0),
+            'owner_pocket_supplier_payments': supplier_metrics.get('owner_pocket_supplier_payments', 0),
+            'supplier_due_current': supplier_metrics.get('supplier_due_current', 0),
+            'purchases_are_full_cost_not_cash': True
         }
     }
 

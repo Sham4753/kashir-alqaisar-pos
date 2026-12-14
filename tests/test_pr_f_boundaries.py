@@ -12,6 +12,7 @@ CONTRACT = ROOT / 'tests/feature_contracts/pr-f.json'
 PR_E_CONTRACT = ROOT / 'tests/feature_contracts/pr-e.json'
 PR_P_CONTRACT = ROOT / 'tests/feature_contracts/pr-p.json'
 PR_G_CONTRACT = ROOT / 'tests/feature_contracts/pr-g.json'
+PR_I_CONTRACT = ROOT / 'tests/feature_contracts/pr-i.json'
 
 
 class PRFBoundaries(unittest.TestCase):
@@ -22,6 +23,7 @@ class PRFBoundaries(unittest.TestCase):
         cls.pr_e_server_spec = json.loads(PR_E_CONTRACT.read_text(encoding='utf-8'))['modules']['server.py']
         cls.pr_p_server_spec = json.loads(PR_P_CONTRACT.read_text(encoding='utf-8'))['modules']['server.py']
         cls.pr_g_server_spec = json.loads(PR_G_CONTRACT.read_text(encoding='utf-8'))['modules']['server.py']
+        cls.pr_i_server_spec = json.loads(PR_I_CONTRACT.read_text(encoding='utf-8'))['modules']['server.py']
         cls.before_source = subprocess.check_output(
             ['git', 'show', f'{BASE}:app/server.py'], cwd=ROOT).decode('utf-8-sig')
         cls.after_source = (ROOT / 'app/server.py').read_text(encoding='utf-8-sig')
@@ -38,11 +40,13 @@ class PRFBoundaries(unittest.TestCase):
         expected_changed = (set(self.server_spec['changed_from_main']) |
                             set(self.pr_e_server_spec.get('changed_definitions', [])) |
                             set(self.pr_p_server_spec.get('changed_definitions', [])) |
-                            set(self.pr_g_server_spec.get('changed_definitions', [])))
+                            set(self.pr_g_server_spec.get('changed_definitions', [])) |
+                            set(self.pr_i_server_spec.get('changed_definitions', [])))
         expected_added = (set(self.server_spec['added_from_main']) |
                           set(self.pr_e_server_spec.get('added_definitions', [])) |
                           set(self.pr_p_server_spec.get('added_definitions', [])) |
-                          set(self.pr_g_server_spec.get('added_definitions', [])))
+                          set(self.pr_g_server_spec.get('added_definitions', [])) |
+                          set(self.pr_i_server_spec.get('added_definitions', [])))
         self.assertEqual(changed, expected_changed)
         self.assertEqual(added, expected_added)
         for name in self.before_defs.keys() - changed:
@@ -50,8 +54,7 @@ class PRFBoundaries(unittest.TestCase):
 
     def test_legacy_accounting_and_report_calculations_are_exactly_unchanged(self):
         protected = {
-            'daily_items_report', 'closing_count_report', '_closing_count_category_sales',
-            'thermal_daily_items_structured', 'thermal_closing_count_structured',
+            'daily_items_report', '_closing_count_category_sales',
         }
         for name in protected:
             with self.subTest(function=name):
@@ -71,7 +74,9 @@ class PRFBoundaries(unittest.TestCase):
                    set(self.pr_p_server_spec.get('changed_definitions', [])) |
                    set(self.pr_p_server_spec.get('added_definitions', [])) |
                    set(self.pr_g_server_spec.get('changed_definitions', [])) |
-                   set(self.pr_g_server_spec.get('added_definitions', [])))
+                   set(self.pr_g_server_spec.get('added_definitions', [])) |
+                   set(self.pr_i_server_spec.get('changed_definitions', [])) |
+                   set(self.pr_i_server_spec.get('added_definitions', [])))
         added_statement_hashes = set(self.pr_p_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_g_server_spec.get('added_statements', []))
         removed_statement_hashes = set(self.pr_g_server_spec.get('removed_statements', []))

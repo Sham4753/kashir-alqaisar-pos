@@ -11,6 +11,7 @@ PHASE5_ROUTES = {
     '/api/printer/profiles', '/api/printer/profiles/<profile_id>/test',
     '/api/reports/daily-items/v2', '/api/reports/closing-count/v2',
     '/api/printer/daily-report/v2/print', '/api/printer/closing-count/v2/print',
+    '/api/suppliers/due-invoices', '/api/materials/<mid>/receive',
 }
 
 

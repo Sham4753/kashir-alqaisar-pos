@@ -10,6 +10,8 @@ const retryPath = resolve(process.cwd(), 'app', 'pos-retry.js');
 const retryScript = readFileSync(retryPath, 'utf8');
 const reprintPath = resolve(process.cwd(), 'app', 'pos-reprint.js');
 const reprintScript = readFileSync(reprintPath, 'utf8');
+const supplierDueWidgetPath = resolve(process.cwd(), 'app', 'supplier-due-widget.js');
+const supplierDueWidgetScript = readFileSync(supplierDueWidgetPath, 'utf8');
 const currencyPath = resolve(process.cwd(), 'app', 'currency-manager.js');
 const currencyScript = readFileSync(currencyPath, 'utf8');
 const analyticsPath = resolve(process.cwd(), 'app', 'analytics.html');
@@ -66,6 +68,12 @@ for (const required of [
   'id="pendingDeliveryToggle"',
   'id="pendingDeliveryCount"',
   'id="pendingDeliveryToggleCount"',
+  'id="supplierDueWidget" data-role="manager"',
+  'id="supplierDueToggle"',
+  'id="supplierDueCount"',
+  'id="supplierDueList"',
+  '/supplier-due-widget.js?v=20261214-pr-i-widget',
+  'window.dispatchEvent(new Event(\'caesar:identity-ready\'))',
   'id="managerApprovalFields"',
   'id="confirmPaymentButton"',
   'id="printState" aria-live="polite"',
@@ -178,6 +186,19 @@ for (const source of [
   'فاتورة الزبون: ',
   'تذكرة المطبخ: '
 ]) requireText(html, source, `واجهة التوصيل المعلقة أو الطباعة غير مكتملة: ${source}`);
+for (const source of [
+  "state.user?.role !== 'manager'",
+  "api('/api/suppliers/due-invoices')",
+  "invoice.supplier_name || invoice.name || 'مورد'",
+  "invoice.overdue",
+  "event.key === 'Escape'",
+  "textContent = 'متأخرة'",
+  "setInterval(refreshSupplierDueWidget, 30000)"
+]) requireText(supplierDueWidgetScript, source, `تذكير مستحقات الموردين غير مكتمل: ${source}`);
+requireText(supplierDueWidgetScript, '/api/suppliers/due-invoices', 'مسار API لفواتير الموردين المستحقة غير موجود');
+for (const selector of ['.supplier-due-toggle', '.supplier-due-badge', '.supplier-due-panel', '.supplier-due-open .supplier-due-panel', '.supplier-due-card']) {
+  requireText(posCss, selector, `تنسيق قائمة المستحقات مفقود: ${selector}`);
+}
 for (const [source, content] of [
   ['id="pendingDeliveryReportBody"', analyticsHtml],
   ['data.pending_delivery_orders || []', analyticsHtml],
@@ -256,6 +277,7 @@ if ((analytics.match(/\/api\/printer\/closing-count\/print/g) || []).length !== 
 
 for (const [, script] of scripts) new Function(script);
 new Function(retryScript);
+new Function(supplierDueWidgetScript);
 for (const [, script] of shift.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new Function(script);
 new Function(reprintScript);
 class FakeElement {
