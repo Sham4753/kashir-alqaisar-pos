@@ -4019,8 +4019,11 @@ def supplier_payments(sid):
 def supplier_due_invoices_api():
     data = load(); rows = supplier_due_invoices(data)
     today = datetime.now().strftime('%Y-%m-%d')
+    supplier_names = {str(supplier.get('id')): supplier.get('name', '')
+                      for supplier in data.get('suppliers', []) or []}
     for row in rows:
         row['overdue'] = str(row.get('purchase_date') or row.get('date', ''))[:10] < today
+        row['supplier_name'] = supplier_names.get(str(row.get('supplier_id')), '')
     return jsonify({'ok': True, 'count': len(rows), 'total': round_money(sum(r['due_amount'] for r in rows)), 'invoices': rows})
 
 
