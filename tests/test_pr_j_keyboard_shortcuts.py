@@ -13,10 +13,12 @@ CONTRACT = json.loads((ROOT / 'tests/feature_contracts/pr-j.json').read_text(enc
 class KeyboardShortcutContractTests(unittest.TestCase):
     def test_contract_and_all_required_bindings_are_present(self):
         self.assertEqual(CONTRACT['base'], 'ce27015')
+        self.assertIn('data-shortcuts-list', INDEX)
+        self.assertNotIn('ops-shortcuts" aria-label="اختصارات التشغيل" hidden', INDEX)
+        self.assertIn('button.textContent = `${key} — ${item.label}`', SCRIPT)
         for key, href in CONTRACT['shortcuts'].items():
             self.assertIn(key, SCRIPT)
             self.assertIn(href, SCRIPT)
-            self.assertIn(key + ' —', INDEX)
         self.assertIn('F5', SCRIPT)  # explicit reserved-key safety documentation
         for key in ('F5', 'F11', 'F12'):
             self.assertNotRegex(SCRIPT, rf"\b{key}\b.*navigate|navigate.*\b{key}\b")
@@ -32,12 +34,14 @@ class KeyboardShortcutContractTests(unittest.TestCase):
         self.assertIn('لا تملك صلاحية هذا الاختصار', SCRIPT)
         self.assertIn('shortcut-settings', SETTINGS)
         self.assertIn('save-shortcuts', SETTINGS)
+        self.assertIn("document.addEventListener('DOMContentLoaded',renderShortcutSettings)", SETTINGS)
+        self.assertIn("config[key]={...config[key],href:select.value}", SETTINGS)
         self.assertIn('F5 وF11 وF12 غير مستخدمة', SETTINGS)
         self.assertIn('localStorage', SCRIPT)
 
     def test_required_quick_links_and_non_business_scope(self):
         for text in ('جرد', 'إدخال مواد', 'سلف عمال', 'طلبات معلقة', 'ديون الزبائن', 'شام كاش', 'تقرير آخر النهار'):
-            self.assertIn(text, INDEX)
+            self.assertIn(text, SCRIPT)
         self.assertNotIn('Vault', SCRIPT)
         self.assertNotIn('/api/', SCRIPT)
 
