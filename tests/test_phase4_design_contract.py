@@ -160,11 +160,16 @@ class Phase4DesignContractTests(unittest.TestCase):
                     return [fingerprint(node) for node in tree.body
                             if not (isinstance(node, definition) and node.name in ignored)]
                 old_statements, new_statements = statements(old_tree), statements(new_tree)
-                for edit in edits:
-                    for key, target in (('removed_statements', old_statements), ('added_statements', new_statements)):
-                        for digest in edit.get(key, []):
-                            self.assertIn(digest, target)
-                            target.remove(digest)
+                removed_statements = Counter(digest for edit in edits for digest in edit.get('removed_statements', []))
+                added_statements = Counter(digest for edit in edits for digest in edit.get('added_statements', []))
+                net_removed = removed_statements - added_statements
+                net_added = added_statements - removed_statements
+                for digest in net_removed:
+                    self.assertIn(digest, old_statements)
+                    old_statements.remove(digest)
+                for digest in net_added:
+                    self.assertIn(digest, new_statements)
+                    new_statements.remove(digest)
                 # Hashes cover imports/constants/registration statements as well
                 # as unchanged definitions, without ignoring their ordering.
                 self.assertEqual(old_statements, new_statements)

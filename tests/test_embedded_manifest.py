@@ -9,8 +9,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE_PACKAGES = ROOT / "Lib" / "site-packages"
-if str(SITE_PACKAGES) not in sys.path:
-    sys.path.insert(0, str(SITE_PACKAGES))
 
 
 class EmbeddedManifestTests(unittest.TestCase):
@@ -26,12 +24,16 @@ class EmbeddedManifestTests(unittest.TestCase):
         self.assertEqual(len(distributions), len(set(distributions)))
 
     def test_declared_nonbundled_distribution_versions_match_embedded_metadata(self):
-        for package in self.manifest["packages"]:
-            with self.subTest(distribution=package["distribution"]):
-                expected = package["version"]
-                if expected == "bundled":
-                    continue
-                self.assertEqual(importlib.metadata.version(package["distribution"]), expected)
+        sys.path.insert(0, str(SITE_PACKAGES))
+        try:
+            for package in self.manifest["packages"]:
+                with self.subTest(distribution=package["distribution"]):
+                    expected = package["version"]
+                    if expected == "bundled":
+                        continue
+                    self.assertEqual(importlib.metadata.version(package["distribution"]), expected)
+        finally:
+            sys.path.remove(str(SITE_PACKAGES))
 
     def test_cffi_windows_native_import_and_pe_architecture_are_pinned(self):
         package = next(item for item in self.manifest["packages"] if item["distribution"].casefold() == "cffi")
