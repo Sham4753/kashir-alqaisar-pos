@@ -555,6 +555,8 @@
                 const syp = value => Number(value || 0).toLocaleString('ar-SY', { maximumFractionDigits: 2 }) + ' ل.س';
                 document.getElementById('dailyItemsTotals').innerHTML = [
                     ['المبيع', report.sales_total], ['المشتريات', report.purchases_total],
+                    ['المشتريات على الحساب', report.purchases_on_account], ['فواتير مستحقة غير مدفوعة', report.supplier_due_current],
+                    ['مدفوعات موردين سابقة', report.supplier_payments_today], ['من جيب المالك', report.owner_pocket_supplier_payments],
                     ['الرواتب', report.payroll_total], ['مصاريف أخرى', report.other_expenses_total],
                     ['الصافي', report.net_total],
                 ].map(([label, amount]) => `<div>${label} = ${syp(amount)}</div>`).join('');
@@ -602,7 +604,10 @@
                 const amount = Number(report.channels?.[key] || 0);
                 if (amount) lines.push([label, amount, false]);
             });
-            lines.push(['المشتريات', report.expenses?.purchases_total, false]);
+            lines.push(['المشتريات (كامل التكلفة)', report.expenses?.purchases_total, false]);
+            if (Number(report.purchases_on_account || 0)) lines.push(['المشتريات على الحساب', report.purchases_on_account, false]);
+            if (Number(report.supplier_payments_today || 0)) lines.push(['مدفوعات موردين سابقة', report.supplier_payments_today, false]);
+            if (Number(report.owner_pocket_supplier_payments || 0)) lines.push(['من جيب المالك للموردين', report.owner_pocket_supplier_payments, false]);
             lines.push(['الرواتب', report.expenses?.payroll_total, false]);
             lines.push(['مصاريف أخرى', report.expenses?.other_expenses_total, false]);
             if (Number(report.supplier_due || 0)) lines.push(['دين علينا (حتى الآن)', report.supplier_due, false]);
