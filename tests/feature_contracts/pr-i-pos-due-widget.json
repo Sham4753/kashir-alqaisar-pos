@@ -1,0 +1,24 @@
+{
+  "feature": "pr-i-pos-due-widget",
+  "scope": {
+    "index.html": [
+      "manager-only supplier due-invoice dropdown",
+      "morning reminder badge"
+    ]
+  },
+  "invariants": [
+    "the existing page IDs and data attributes remain unchanged",
+    "only supplier due widget markup is added"
+  ],
+  "markup_added": {
+    "index.html": [
+      ["div", [["id", "supplierDueWidget"], ["data-role", "manager"]]],
+      ["button", [["id", "supplierDueToggle"]]],
+      ["span", [["id", "supplierDueCount"]]],
+      ["aside", [["id", "supplierDuePanel"]]],
+      ["strong", [["id", "supplierDueTotal"]]],
+      ["button", [["id", "supplierDueClose"]]],
+      ["div", [["id", "supplierDueList"]]]
+    ]
+  }
+}
