@@ -45,4 +45,5 @@ function renderKitchen(){renderStationFilters();document.getElementById('lateThr
 async function loadKitchen(){try{const r=await fetch('/api/kitchen/orders');kitchenRows=await r.json();notifyNewOrders(kitchenRows);renderKitchen()}catch(e){document.getElementById('kitchenGrid').innerHTML='<div class="col-span-full rounded-xl bg-rose-50 p-6 text-center text-rose-700">تعذر تحميل طلبات المطبخ</div>'}}
 async function setStatus(id,status){await fetch('/api/kitchen/orders/'+encodeURIComponent(id)+'/status',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({status})});loadKitchen()}
 loadKitchen();setInterval(loadKitchen,15000);
-</script></body></html>
+</script>  <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
+</body></html>

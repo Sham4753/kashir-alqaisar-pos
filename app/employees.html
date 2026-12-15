@@ -34,7 +34,7 @@
         </div>
 
         <!-- إضافة موظف جديد -->
-        <div class="bg-white rounded-xl shadow-md p-6 space-y-5 mb-6">
+        <div id="worker-advances" class="bg-white rounded-xl shadow-md p-6 space-y-5 mb-6">
             <h2 class="text-lg font-bold text-gray-700"> إضافة موظف جديد</h2>
             <input type="text" id="newName" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 outline-none" placeholder="اسم الموظف">
             <input type="number" id="newSalary" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 outline-none" placeholder="الراتب الشهري">
@@ -260,5 +260,6 @@ function jsArg(value){return JSON.stringify(String(value??''));}
 
         loadEmployees();
     </script>
+  <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
 </body>
 </html>

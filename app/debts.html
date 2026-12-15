@@ -69,8 +69,8 @@
             </div>
         </div>
 
-        <!-- قائمة الديون -->
-        <div class="bg-white rounded-xl shadow-md p-6 space-y-5">
+        <!-- قائمة ديون الزبائن -->
+        <div id="customers" class="bg-white rounded-xl shadow-md p-6 space-y-5">
             <div class="flex gap-2">
                 <input type="text" id="searchBox" oninput="renderDebts()" class="flex-1 border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder=" بحث...">
                 <select id="statusFilter" onchange="renderDebts()" class="border border-gray-300 rounded-lg px-3 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none">
@@ -274,5 +274,6 @@ function jsArg(value){return JSON.stringify(String(value??''));}
 
         loadDebts();
     </script>
+  <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
 </body>
 </html>

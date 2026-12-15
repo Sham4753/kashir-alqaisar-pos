@@ -27,4 +27,5 @@ async function addModifier(){const [r,d]=await api('/api/modifiers',{name:modNam
 async function addGift(){const [r,d]=await api('/api/gift-cards',{code:giftCode.value,balance:Number(giftBalance.value)});if(!d.ok)return alert(d.error);giftCode.value='';giftBalance.value='';load()}
 async function closeShift(){const actual=Number(actualCash.value);if(!Number.isFinite(actual)||actual<0)return alert('أدخل النقد الفعلي');const [r,d]=await api('/api/shifts/close',{actual_cash:actual,reason:shiftReason.value});alert(d.ok?'تم إغلاق الوردية':' '+d.error);if(d.ok)load()}
 load();setInterval(load,15000);
-</script></body></html>
+</script>  <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
+</body></html>

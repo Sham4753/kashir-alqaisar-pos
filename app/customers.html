@@ -28,4 +28,5 @@ async function loadCustomers(){const r=await fetch('/api/customers');const rows=
 async function addCustomer(){const name=prompt('اسم العميل:');if(!name)return;const phone=prompt('رقم الهاتف (اختياري):')||'';await fetch('/api/customers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone})});loadCustomers()}
 async function redeem(id){const points=parseInt(prompt('عدد النقاط المراد استبدالها:')||'0');if(!points)return;const r=await fetch('/api/loyalty/redeem',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({customer_id:id,points})});const d=await r.json();alert(d.ok?'تم الاستبدال، المتبقي: '+d.remaining:(d.error||'تعذر الاستبدال'));loadCustomers()}
 loadCustomers();
-</script></body></html>
+</script>  <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
+</body></html>
