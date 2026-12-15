@@ -1429,9 +1429,63 @@ def expense_amount_base(data, expense):
         return round_money(expense.get('amount', 0))
     return amount_in_base(data, expense.get('amount', 0), expense.get('currency', 'SYP'), expense.get('exchange_rate'))
 
+
+def business_day_cutoff_hour(data=None):
+    """يعيد ساعة بداية يوم العمل المضبوطة، مع رجوع آمن إلى منتصف الليل."""
+    source = load() if data is None else data
+    settings = source.get('settings', {}) if isinstance(source, dict) else {}
+    raw = settings.get('business_day_cutoff_hour', 0) if isinstance(settings, dict) else 0
+    if isinstance(raw, bool):
+        return 0
+    if isinstance(raw, int):
+        value = raw
+    elif isinstance(raw, str) and raw.strip().isdigit():
+        value = int(raw.strip())
+    else:
+        return 0
+    return value if 0 <= value <= 8 else 0
+
+
+def business_date(dt=None, data=None):
+    """يعيد تاريخ العمل دون تغيير الطابع الزمني الحقيقي المخزن للحدث."""
+    value = datetime.now() if dt is None else dt
+    if isinstance(value, str):
+        text = value.strip()
+        if re.fullmatch(r'\d{4}-\d{2}-\d{2}', text):
+            try:
+                return datetime.strptime(text, '%Y-%m-%d').strftime('%Y-%m-%d')
+            except ValueError:
+                return ''
+        try:
+            value = datetime.fromisoformat(text.replace('Z', '+00:00'))
+        except ValueError:
+            return ''
+    if not isinstance(value, datetime):
+        return ''
+    if value.tzinfo is not None:
+        value = value.astimezone().replace(tzinfo=None)
+    if value.hour < business_day_cutoff_hour(data):
+        value -= timedelta(days=1)
+    return value.strftime('%Y-%m-%d')
+
+
+def business_day_timestamp_bounds(day, data=None):
+    """حدود SQL لفترة يوم عمل، مع صيغة متوافقة مع الطوابع المحلية القديمة."""
+    try:
+        target = datetime.strptime(str(day), '%Y-%m-%d')
+    except (TypeError, ValueError):
+        return None
+    cutoff = business_day_cutoff_hour(data)
+    if cutoff == 0:
+        return target.strftime('%Y-%m-%d'), (target + timedelta(days=1)).strftime('%Y-%m-%d')
+    start = (target + timedelta(hours=cutoff)).isoformat(timespec='seconds')
+    end = (target + timedelta(days=1, hours=cutoff)).isoformat(timespec='seconds')
+    return start, end
+
+
 def next_order_id(data):
     """يولّد رقم فاتورة لا يتكرر بعد الأرشفة أو إعادة التشغيل."""
-    today = datetime.now().strftime('%Y-%m-%d')
+    today = business_date(data=data)
     last_date = data.get('settings', {}).get('last_order_date')
     if last_date != today:
         if data.get('orders'):
@@ -1474,11 +1528,11 @@ def next_order_id(data):
 def next_daily_order_no(data, now=None):
     """يولّد رقم عرض يومياً مستقلاً عن معرّف ORD الداخلي."""
     now = now or datetime.now()
-    day = now.strftime('%Y-%m-%d')
+    day = business_date(now, data)
     if data.get('daily_order_date') != day:
         current_orders = data.get('orders', []) + data.get('orders_archive', [])
         previous = [int(row.get('daily_no')) for row in current_orders
-                    if isinstance(row, dict) and str(row.get('timestamp', row.get('date', '')))[:10] == day
+                    if isinstance(row, dict) and business_date(row.get('timestamp', row.get('date', '')), data) == day
                     and str(row.get('daily_no', '')).isdigit() and int(row.get('daily_no')) > 0]
         counter = max(previous, default=0)
         data['daily_order_date'] = day
@@ -2307,7 +2361,7 @@ def verify_manager_approval(data, payload, action, amount=0, reference_id=''):
     return record, None
 
 
-def _structured_orders_page(date_from='', date_to='', limit=None, offset=0, include_voided=False):
+def _structured_orders_page(date_from='', date_to='', limit=None, offset=0, include_voided=False, data=None):
     """يقرأ صفحة الفواتير مباشرة من SQLite دون تحميل الأرشيف إلى الذاكرة.
     الطلبات الملغاة تبقى محفوظة للتدقيق، لكنها لا تظهر في قائمة الطلبات
     التشغيلية إلا عند طلبها صراحةً عبر include_voided.
@@ -2316,9 +2370,13 @@ def _structured_orders_page(date_from='', date_to='', limit=None, offset=0, incl
     if not include_voided:
         clauses.append('voided = 0')
     if date_from:
-        clauses.append('substr(timestamp, 1, 10) >= ?'); params.append(date_from)
+        bounds = business_day_timestamp_bounds(date_from, data)
+        clauses.append('timestamp >= ?' if bounds else 'substr(timestamp, 1, 10) >= ?')
+        params.append(bounds[0] if bounds else date_from)
     if date_to:
-        clauses.append('substr(timestamp, 1, 10) <= ?'); params.append(date_to)
+        bounds = business_day_timestamp_bounds(date_to, data)
+        clauses.append('timestamp < ?' if bounds else 'substr(timestamp, 1, 10) <= ?')
+        params.append(bounds[1] if bounds else date_to)
     where = (' WHERE ' + ' AND '.join(clauses)) if clauses else ''
     conn = db_connect()
     try:
@@ -2388,14 +2446,33 @@ def cashier_rounding_limit_settings():
     return jsonify({'ok': True, 'limit_percent': cashier_rounding_limit_percent(data)})
 
 
+@app.route('/api/settings/business-day-cutoff', methods=['GET', 'POST'])
+def business_day_cutoff_settings():
+    if request.method == 'GET':
+        if not has_role('manager'):
+            return permission_error()
+        return jsonify({'ok': True, 'business_day_cutoff_hour': business_day_cutoff_hour(load())})
+    if not has_role('manager'):
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    raw = payload.get('business_day_cutoff_hour')
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)) or int(raw) != raw or not 0 <= raw <= 8:
+        return jsonify({'ok': False, 'error': 'يجب أن تكون ساعة بداية يوم العمل عددًا صحيحًا بين 0 و8'}), 400
+    data = load()
+    data.setdefault('settings', {})['business_day_cutoff_hour'] = int(raw)
+    save(data); backup()
+    return jsonify({'ok': True, 'business_day_cutoff_hour': int(raw)})
+
+
 @app.route('/api/orders', methods=['GET', 'POST'])
 def orders():
     if request.method == 'GET':
         date_from = request.args.get('from', '').strip()
         date_to = request.args.get('to', '').strip()
         scope = request.args.get('scope', '').strip().lower()
+        data = load()
         if scope == 'today':
-            today = datetime.now().strftime('%Y-%m-%d')
+            today = business_date(data=data)
             date_from = date_to = today
         elif scope not in {'', 'today'}:
             return jsonify({'ok': False, 'error': 'نطاق طلبات غير صالح'}), 400
@@ -2407,7 +2484,7 @@ def orders():
         except ValueError:
             return jsonify({'ok': False, 'error': 'limit أو offset غير صالح'}), 400
         include_voided = request.args.get('include_voided', '').strip().lower() in {'1', 'true', 'yes'}
-        page, total = _structured_orders_page(date_from, date_to, limit, offset, include_voided)
+        page, total = _structured_orders_page(date_from, date_to, limit, offset, include_voided, data)
         if limit is not None:
             return jsonify({'orders': page, 'total': total, 'offset': offset,
                             'limit': limit, 'has_more': offset + len(page) < total,
@@ -2566,14 +2643,14 @@ def orders():
     date_to = request.args.get('to', '').strip()
     scope = request.args.get('scope', '').strip().lower()
     if scope == 'today':
-        today = datetime.now().strftime('%Y-%m-%d')
+        today = business_date(data=load())
         date_from = date_to = today
     elif scope not in {'', 'today'}:
         return jsonify({'ok': False, 'error': 'نطاق طلبات غير صالح'}), 400
     if date_from:
-        all_orders = [o for o in all_orders if o.get('timestamp', o.get('date', ''))[:10] >= date_from]
+        all_orders = [o for o in all_orders if business_date(o.get('timestamp', o.get('date', '')), data) >= date_from]
     if date_to:
-        all_orders = [o for o in all_orders if o.get('timestamp', o.get('date', ''))[:10] <= date_to]
+        all_orders = [o for o in all_orders if business_date(o.get('timestamp', o.get('date', '')), data) <= date_to]
     limit_raw = request.args.get('limit', '').strip()
     offset_raw = request.args.get('offset', '0').strip()
     if limit_raw:
@@ -2874,7 +2951,7 @@ def _hard_delete_sales_orders(data, orders_to_delete, cold_archives, reset_count
     remaining_cold = [row for _path, rows in cold_archives for row in rows if str(row.get('id', '')) not in order_ids]
     if reset_counter and not (data['orders'] or data['orders_archive'] or remaining_cold):
         data['order_counter'] = 0
-        data.setdefault('settings', {})['last_order_date'] = datetime.now().strftime('%Y-%m-%d')
+        data.setdefault('settings', {})['last_order_date'] = business_date(data=data)
     _rewrite_cold_archives_without_orders(cold_archives, order_ids)
     try:
         save(data, sorted(order_ids))
@@ -3083,10 +3160,11 @@ def edit_order_items(order_id):
 
 def close_shift():
     data = load()
-    today = datetime.now().strftime('%Y-%m-%d')
-    today_orders = [o for o in data['orders'] if o['timestamp'].startswith(today)]
+    now = datetime.now()
+    today = business_date(now, data)
+    today_orders = [o for o in data['orders'] if business_date(o.get('timestamp', o.get('date', '')), data) == today]
     total = sum(o.get('total', 0) for o in today_orders)
-    shift = {"date": today, "time": datetime.now().isoformat(), "orders": len(today_orders), "total": total}
+    shift = {"date": today, "time": now.isoformat(), "orders": len(today_orders), "total": total}
     data['shifts'].append(shift)
     save(data); backup()
     return jsonify(shift)
@@ -3482,8 +3560,8 @@ def archive_orders():
     # الفواتير الحية والمؤرشفة، لذلك لا يؤدي ذلك إلى إعادة استخدام رقم قديم.
     data['order_counter'] = 0
     data['daily_order_counter'] = 0
-    data['daily_order_date'] = datetime.now().strftime('%Y-%m-%d')
-    data.setdefault('settings', {})['last_order_date'] = datetime.now().strftime('%Y-%m-%d')
+    data['daily_order_date'] = business_date(data=data)
+    data.setdefault('settings', {})['last_order_date'] = business_date(data=data)
     save(data)
     backup()
     used_numbers = []
@@ -3522,8 +3600,8 @@ def expenses_api():
         date_from = request.args.get('from', '').strip()
         date_to = request.args.get('to', '').strip()
         rows = data.get('expenses', [])
-        if date_from: rows = [x for x in rows if x.get('date', '')[:10] >= date_from]
-        if date_to: rows = [x for x in rows if x.get('date', '')[:10] <= date_to]
+        if date_from: rows = [x for x in rows if business_date(x.get('date', ''), data) >= date_from]
+        if date_to: rows = [x for x in rows if business_date(x.get('date', ''), data) <= date_to]
         return jsonify(rows)
     payload = request.get_json(silent=True) or {}
     amount = as_money(payload.get('amount'), 0)
@@ -3680,9 +3758,10 @@ def attendance_rows(data, date_from='', date_to=''):
     rows = []
     for entry in data.get('attendance', []):
         stamp = str(entry.get('clock_in', entry.get('date', '')))
-        if date_from and stamp[:10] < date_from:
+        event_day = business_date(stamp, data)
+        if date_from and event_day < date_from:
             continue
-        if date_to and stamp[:10] > date_to:
+        if date_to and event_day > date_to:
             continue
         row = dict(entry); row['employee_name'] = employees.get(str(entry.get('employee_id')), 'موظف محذوف')
         if row.get('clock_in') and row.get('clock_out'):
@@ -3864,12 +3943,19 @@ def financial_cash_movements(data, period=None, date_from='', date_to=''):
     # أضف تحصيلات الديون التاريخية التي كانت تحفظ كطلب فقط، بما فيها الأرشيف البارد عند نطاق التقرير.
     cold_from, cold_to = date_from, date_to
     now = datetime.now()
+    today_business = business_date(now, data)
     if not cold_from and not cold_to and period == 'daily':
-        cold_from = cold_to = now.strftime('%Y-%m-%d')
+        cold_from = today_business
+        cold_to = (datetime.strptime(today_business, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d') if business_day_cutoff_hour(data) else today_business
     elif not cold_from and not cold_to and period == 'monthly':
-        cold_from, cold_to = now.strftime('%Y-%m-01'), now.strftime('%Y-%m-%d')
+        cold_from, cold_to = today_business[:7] + '-01', today_business
     elif not cold_from and not cold_to and period == 'yearly':
-        cold_from, cold_to = now.strftime('%Y-01-01'), now.strftime('%Y-%m-%d')
+        cold_from, cold_to = today_business[:4] + '-01-01', today_business
+    if date_to and business_day_cutoff_hour(data):
+        try:
+            cold_to = (datetime.strptime(date_to, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        except ValueError:
+            pass
     legacy_orders = data.get('orders', []) + data.get('orders_archive', []) + load_cold_orders(cold_from, cold_to)
     for order in legacy_orders:
         if order.get('type') != 'تسديد دين' and order.get('accounting_type') != 'debt_payment':
@@ -4119,8 +4205,8 @@ def cashbook_summary_api():
     data = load()
     date_from = str(request.args.get('from', '') or '').strip()
     date_to = str(request.args.get('to', '') or '').strip()
-    rows = [row for row in financial_cash_movements(data, date_from=date_from, date_to=date_to) if (not date_from or row.get('timestamp', '')[:10] >= date_from)
-            and (not date_to or row.get('timestamp', '')[:10] <= date_to)]
+    rows = [row for row in financial_cash_movements(data, date_from=date_from, date_to=date_to) if (not date_from or business_date(row.get('timestamp', ''), data) >= date_from)
+            and (not date_to or business_date(row.get('timestamp', ''), data) <= date_to)]
     cash_in = sum_money(cash_movement_amount_base(data, row) for row in rows if row.get('channel') == 'cash' and row.get('direction') == 'in')
     cash_out = sum_money(cash_movement_amount_base(data, row) for row in rows if row.get('channel') == 'cash' and row.get('direction') == 'out')
     card_in = sum_money(cash_movement_amount_base(data, row) for row in rows if row.get('channel') == 'card' and row.get('direction') == 'in')
@@ -4348,6 +4434,8 @@ def get_analytics():
     """الجرد المطور - يدعم يومي/شهري/سنوي بالإضافة لتقرير تفصيلي بنطاق تاريخ + قسم + منتج محدد"""
     data = load()
     now = datetime.now()
+    business_today = business_date(now, data)
+    business_today_dt = datetime.strptime(business_today, '%Y-%m-%d')
     period = request.args.get('period', 'daily')
     category_filter = request.args.get('category', '').strip()
     product_filter = request.args.get('product', '').strip()
@@ -4370,7 +4458,7 @@ def get_analytics():
     # تفصيل مبيعات كل صنف (الكمية + الإجمالي + توزيع حسب التاريخ) عبر كل الطلبات المفلترة بالفترة
     item_sales = {}
     for o in orders:
-        odate = _accounting_order_stamp(o)[:10]
+        odate = business_date(_accounting_order_stamp(o), data)
         for i in o.get('items', []):
             name = i.get('name', '')
             qty = i.get('quantity', i.get('qty', 1)) or 0
@@ -4462,17 +4550,17 @@ def get_analytics():
     # بدل حسابها كاملة دائماً بغض النظر عن الفترة (كان هذا يُنتج صافي ربح خاطئ لليومي/الشهري).
     all_expenses = [e for e in data.get('expenses', []) if isinstance(e, dict) and not e.get('voided')]
     if period == 'daily':
-        period_expenses = [e for e in all_expenses if e.get('date', '').startswith(now.strftime('%Y-%m-%d'))]
+        period_expenses = [e for e in all_expenses if business_date(e.get('date', ''), data) == business_today]
     elif period == 'monthly':
-        period_expenses = [e for e in all_expenses if e.get('date', '').startswith(now.strftime('%Y-%m'))]
+        period_expenses = [e for e in all_expenses if business_date(e.get('date', ''), data).startswith(business_today[:7])]
     elif period == 'yearly':
-        period_expenses = [e for e in all_expenses if e.get('date', '').startswith(now.strftime('%Y'))]
+        period_expenses = [e for e in all_expenses if business_date(e.get('date', ''), data).startswith(business_today[:4])]
     elif period == 'custom':
         period_expenses = all_expenses
         if date_from:
-            period_expenses = [e for e in period_expenses if e.get('date', '')[:10] >= date_from]
+            period_expenses = [e for e in period_expenses if business_date(e.get('date', ''), data) >= date_from]
         if date_to:
-            period_expenses = [e for e in period_expenses if e.get('date', '')[:10] <= date_to]
+            period_expenses = [e for e in period_expenses if business_date(e.get('date', ''), data) <= date_to]
     else:
         period_expenses = all_expenses
     expense_base = {id(e): (expense_amount_base(data, e) or 0) for e in period_expenses}
@@ -4490,8 +4578,8 @@ def get_analytics():
         salary_months = 1.0
     elif period == 'yearly' or (period == 'custom' and date_from and date_to and not single_day):
         try:
-            start_date = datetime(now.year, 1, 1).date() if period == 'yearly' else datetime.strptime(date_from, '%Y-%m-%d').date()
-            end_date = now.date() if period == 'yearly' else datetime.strptime(date_to, '%Y-%m-%d').date()
+            start_date = datetime(business_today_dt.year, 1, 1).date() if period == 'yearly' else datetime.strptime(date_from, '%Y-%m-%d').date()
+            end_date = business_today_dt.date() if period == 'yearly' else datetime.strptime(date_to, '%Y-%m-%d').date()
             if end_date >= start_date:
                 cursor = start_date.replace(day=1)
                 while cursor <= end_date:
@@ -4523,7 +4611,7 @@ def get_analytics():
     # والدفعة الجزئية لا يجوز طرح كامل فاتورة المورد. احسبه من دفتر الصندوق
     # الفعلي ضمن نفس الفترة حتى تتطابق التحليلات مع النقد والبطاقات.
     period_cash_movements = [m for m in financial_cash_movements(data, period, date_from, date_to)
-                             if _in_report_period(m.get('timestamp', ''), period, date_from, date_to)]
+                             if _in_report_period(m.get('timestamp', ''), period, date_from, date_to, data)]
     cash_flow_after_purchases = sum_money(
         cash_movement_amount_base(data, m) * (1 if m.get('direction') == 'in' else -1)
         for m in period_cash_movements)
@@ -4690,17 +4778,18 @@ def _report_period_orders(data, period='daily', date_from='', date_to=''):
     عندما يحتاجها المدى المطلوب فعلاً، حتى تبقى التقارير التاريخية (سنوي/مدى
     مخصص) صحيحة تماماً ولو مرّت سنوات وتم نقل فواتير قديمة للأرشيف البارد."""
     now = datetime.now()
-    retention_cutoff = (now - timedelta(days=ARCHIVE_RETENTION_DAYS)).strftime('%Y-%m-%d')
+    business_today = datetime.strptime(business_date(now, data), '%Y-%m-%d')
+    retention_cutoff = (business_today - timedelta(days=ARCHIVE_RETENTION_DAYS)).strftime('%Y-%m-%d')
     if date_from or date_to:
         eff_from, eff_to = date_from, date_to
     elif period == 'daily':
-        eff_from = eff_to = now.strftime('%Y-%m-%d')
+        eff_from = eff_to = business_today.strftime('%Y-%m-%d')
     elif period == 'monthly':
-        eff_from = now.strftime('%Y-%m-01')
-        eff_to = now.strftime('%Y-%m-%d')
+        eff_from = business_today.strftime('%Y-%m-01')
+        eff_to = business_today.strftime('%Y-%m-%d')
     elif period == 'yearly':
-        eff_from = now.strftime('%Y-01-01')
-        eff_to = now.strftime('%Y-%m-%d')
+        eff_from = business_today.strftime('%Y-01-01')
+        eff_to = business_today.strftime('%Y-%m-%d')
     else:
         eff_from = eff_to = ''  # 'custom' بلا تواريخ، أو فترة غير معروفة: كل شيء
 
@@ -4709,7 +4798,10 @@ def _report_period_orders(data, period='daily', date_from='', date_to=''):
               and o.get('type') != 'تسديد دين' and o.get('accounting_type') != 'debt_payment']
     needs_cold = (not eff_from) or (eff_from < retention_cutoff)
     if needs_cold:
-        cold = [o for o in load_cold_orders(eff_from, eff_to) if not o.get('voided')
+        cold_to = eff_to
+        if cold_to and business_day_cutoff_hour(data):
+            cold_to = (datetime.strptime(cold_to, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        cold = [o for o in load_cold_orders(eff_from, cold_to) if not o.get('voided')
                 and not is_pending_delivery_order(o)
                 and o.get('type') != 'تسديد دين' and o.get('accounting_type') != 'debt_payment']
         if cold:
@@ -4717,8 +4809,8 @@ def _report_period_orders(data, period='daily', date_from='', date_to=''):
             orders += [o for o in cold if str(o.get('id')) not in live_ids]
 
     if eff_from or eff_to:
-        orders = [o for o in orders if (not eff_from or _accounting_order_stamp(o)[:10] >= eff_from)
-                  and (not eff_to or _accounting_order_stamp(o)[:10] <= eff_to)]
+        orders = [o for o in orders if (not eff_from or business_date(_accounting_order_stamp(o), data) >= eff_from)
+                  and (not eff_to or business_date(_accounting_order_stamp(o), data) <= eff_to)]
     return orders
 
 
@@ -4728,7 +4820,7 @@ def _daily_expense_totals(data, day):
               'other_expenses_total': Decimal('0')}
     empty_ref = (None, '', 0, '0')
     for expense in data.get('expenses', []) or []:
-        if not isinstance(expense, dict) or str(expense.get('date') or '')[:10] != day:
+        if not isinstance(expense, dict) or business_date(expense.get('date') or '', data) != day:
             continue
         if (expense.get('voided') or expense.get('is_reversal')
                 or expense.get('reversal_of') not in empty_ref
@@ -4762,7 +4854,7 @@ def _daily_expense_totals(data, day):
 
 def daily_items_report(data, report_date=None):
     """يجمع أصناف ومجاميع المبيع والمصروفات الفعلية ليوم محدد بالليرة السورية."""
-    day = str(report_date or datetime.now().strftime('%Y-%m-%d'))
+    day = str(report_date or business_date(data=data))
     orders = _report_period_orders(data, 'daily', day, day)
     grouped = {}
     for order in orders:
@@ -4866,7 +4958,7 @@ def _closing_count_category_sales(data, orders, sales_total):
 def _daily_cashbook_summary(data, day):
     """يعيد صافي حركات النقد المسجلة في دفتر الصندوق ليوم واحد، دون البطاقة أو المحفظة."""
     rows = [movement for movement in financial_cash_movements(data, date_from=day, date_to=day)
-            if str(movement.get('timestamp') or '')[:10] == day
+            if business_date(movement.get('timestamp') or '', data) == day
             and movement.get('channel') == 'cash'
             and movement.get('direction') in {'in', 'out'}]
     cash_in = sum_money(cash_movement_amount_base(data, row) for row in rows if row.get('direction') == 'in')
@@ -4877,7 +4969,7 @@ def _daily_cashbook_summary(data, day):
 
 def closing_count_report(data, report_date=None):
     """يبني تقرير جرد آخر النهار بالمبيعات الصافية والالتزامات ورصيد دفتر النقد."""
-    day = str(report_date or datetime.now().strftime('%Y-%m-%d'))
+    day = str(report_date or business_date(data=data))
     orders = _report_period_orders(data, 'daily', day, day)
     sales_total = sum_money(order.get('total', 0) or 0 for order in orders)
     sections, section_adjustment = _closing_count_category_sales(data, orders, sales_total)
@@ -5148,7 +5240,7 @@ def _daily_report_payment_summary(data, day, orders):
             seen_pending.add(order_id)
         order_total = order.get('total', 0) or 0
         pending_current_total = sum_money((pending_current_total, order_total))
-        if str(order.get('timestamp') or order.get('date') or '')[:10] == day:
+        if business_date(order.get('timestamp') or order.get('date') or '', data) == day:
             pending_total = sum_money((pending_total, order_total))
 
     new_debts = 0
@@ -5300,7 +5392,7 @@ def _aggregate_report_document(report, ticket_type, width, daily_renderer, closi
 
 
 def _daily_report_date(value):
-    value = str(value or datetime.now().strftime('%Y-%m-%d')).strip()
+    value = str(value or business_date()).strip()
     try:
         return datetime.strptime(value, '%Y-%m-%d').strftime('%Y-%m-%d')
     except ValueError:
@@ -5387,20 +5479,20 @@ def order_print_status_label(order):
     return ' · '.join(parts)
 
 
-def _in_report_period(timestamp, period, date_from='', date_to=''):
+def _in_report_period(timestamp, period, date_from='', date_to='', data=None):
     """يتحقق من دخول سجل الصندوق ضمن فترة التقرير."""
-    value = str(timestamp or '')
-    now = datetime.now()
+    value = business_date(timestamp, data)
+    today = business_date(data=data)
     if date_from or date_to:
-        return (not date_from or value[:10] >= date_from) and (not date_to or value[:10] <= date_to)
+        return (not date_from or value >= date_from) and (not date_to or value <= date_to)
     if period == 'daily':
-        return value.startswith(now.strftime('%Y-%m-%d'))
+        return value == today
     if period == 'monthly':
-        return value.startswith(now.strftime('%Y-%m'))
+        return value.startswith(today[:7])
     if period == 'yearly':
-        return value.startswith(now.strftime('%Y'))
+        return value.startswith(today[:4])
     if period == 'custom':
-        return (not date_from or value[:10] >= date_from) and (not date_to or value[:10] <= date_to)
+        return (not date_from or value >= date_from) and (not date_to or value <= date_to)
     return True
 
 
@@ -5447,19 +5539,19 @@ def financial_report_payload(data, period='daily', date_from='', date_to='', cas
         cashier_summary.append(row)
     cashier_summary.sort(key=lambda row: (-row['sales'], row['cashier']))
     cashbook = [movement for movement in financial_cash_movements(data, period, date_from, date_to)
-                if _in_report_period(movement.get('timestamp'), period, date_from, date_to)]
+                if _in_report_period(movement.get('timestamp'), period, date_from, date_to, data)]
     cash_in = sum_money(cash_movement_amount_base(data, m) for m in cashbook if m.get('channel') == 'cash' and m.get('direction') == 'in')
     cash_out = sum_money(cash_movement_amount_base(data, m) for m in cashbook if m.get('channel') == 'cash' and m.get('direction') == 'out')
     card_in = sum_money(cash_movement_amount_base(data, m) for m in cashbook if m.get('channel') == 'card' and m.get('direction') == 'in')
     card_out = sum_money(cash_movement_amount_base(data, m) for m in cashbook if m.get('channel') == 'card' and m.get('direction') == 'out')
     wallet_sales = sum_money(order_payment_channels(order)['wallet/sham_cash'] for order in orders)
-    report_day = date_to or date_from or (datetime.now().strftime('%Y-%m-%d') if period == 'daily' else '')
+    report_day = date_to or date_from or (business_date(data=data) if period == 'daily' else '')
     supplier_metrics = _daily_expense_totals(data, report_day) if report_day else {'purchases_on_account': 0, 'supplier_payments_today': 0, 'owner_pocket_supplier_payments': 0, 'supplier_due_current': round_money(sum_money(row.get('due_total', 0) for row in supplier_summary(data)))}
     return {
         'period': period, 'from': date_from, 'to': date_to, 'cashier_filter': cashier_filter,
         'cashier_summary': cashier_summary, 'orders': orders,
         'paymentbook': [row for row in data.get('payment_movements', [])
-                        if _in_report_period(row.get('timestamp', ''), period, date_from, date_to)],
+                        if _in_report_period(row.get('timestamp', ''), period, date_from, date_to, data)],
         'pending_delivery_orders': _pending_delivery_rows(data, cashier_filter),
         'cashbook': [normalized_cash_movement(data, row) for row in sorted(cashbook, key=lambda row: str(row.get('timestamp', '')), reverse=True)],
         'summary': {
@@ -8497,9 +8589,9 @@ def _store(data, key, default=None):
     return data[key]
 
 def _today_orders(data):
-    today = datetime.now().strftime('%Y-%m-%d')
+    today = business_date(data=data)
     return [o for o in data.get('orders', []) + data.get('orders_archive', [])
-            if _accounting_order_stamp(o).startswith(today) and not o.get('voided')
+            if business_date(_accounting_order_stamp(o), data) == today and not o.get('voided')
             and not is_pending_delivery_order(o)]
 
 def _shift_cutoff(data, username):
@@ -8577,7 +8669,7 @@ def current_shift():
     if session.get('role') == 'cashier':
         return jsonify(_cashier_shift_summary(data, session.get('username', 'غير محدد'), _shift_cutoff(data, session.get('username', 'غير محدد'))))
     orders = _today_orders(data)
-    return jsonify({'date': datetime.now().strftime('%Y-%m-%d'), 'orders': len(orders),
+    return jsonify({'date': business_date(data=data), 'orders': len(orders),
                     'pending_delivery_orders': _pending_delivery_rows(data),
                     'sales': sum_money(o.get('total', 0) or 0 for o in orders),
                     'cash': sum_money(o.get('cash_amount', o.get('total', 0) if o.get('payment') not in {'بطاقة', 'شام كاش'} else 0) or 0 for o in orders),
@@ -8592,7 +8684,8 @@ def close_shift_secure():
         return permission_error()
     data = load(); orders = _today_orders(data); payload = request.get_json(silent=True) or {}
     shift_time = datetime.now()
-    cashbook = _daily_cashbook_summary(data, shift_time.strftime('%Y-%m-%d'))
+    shift_day = business_date(shift_time, data)
+    cashbook = _daily_cashbook_summary(data, shift_day)
     expected_cash = cashbook['expected_cash']
     actual_cash = payload.get('actual_cash')
     actual_cash_value = None
@@ -8604,7 +8697,7 @@ def close_shift_secure():
             actual_cash = round_money(actual_cash_value)
         except (InvalidOperation, TypeError, ValueError):
             return jsonify({'ok': False, 'error': 'النقد الفعلي غير صالح'}), 400
-    shift = {'id': len(data.get('shifts', [])) + 1, 'date': shift_time.strftime('%Y-%m-%d'),
+    shift = {'id': len(data.get('shifts', [])) + 1, 'date': shift_day,
              'time': shift_time.isoformat(), 'orders': len(orders),
              'pending_delivery_orders': _pending_delivery_rows(data),
              'sales': sum_money(o.get('total', 0) or 0 for o in orders),
@@ -9408,10 +9501,10 @@ def _settle_delivery_order_locked(order_id):
 def daily_dashboard():
     if not has_role('manager', 'supervisor'):
         return permission_error()
-    data = load(); today = datetime.now().strftime('%Y-%m-%d')
+    data = load(); today = business_date(data=data)
     # يشمل الطلبات المؤرشفة اليوم (بعد تصفير العداد) حتى لا تنقص مبيعات اليوم الفعلية بعد التصفير.
     orders = _today_orders(data)
-    live_today_orders = [row for row in data.get('orders', []) if not row.get('voided') and str(row.get('timestamp', row.get('date', '')))[:10] == today]
+    live_today_orders = [row for row in data.get('orders', []) if not row.get('voided') and business_date(row.get('timestamp', row.get('date', '')), data) == today]
     kitchen_active = [row for row in live_today_orders if row.get('kitchen_status', 'new') != 'served']
     stock_rows = data.get('inventory', [])
     low_stock = [row for row in stock_rows if float(row.get('quantity', row.get('stock', 0)) or 0) <= float(row.get('reorder_point', row.get('min_stock', 0)) or 0)]
@@ -9420,7 +9513,7 @@ def daily_dashboard():
     total_sales = round(sum(float(row.get('total', 0) or 0) for row in orders), 2)
     prep_totals = {}
     for row in data.get('kitchen_prep_log', []):
-        if str(row.get('ready_at', ''))[:10] != today:
+        if business_date(row.get('ready_at', ''), data) != today:
             continue
         station = str(row.get('station', 'main'))
         entry = prep_totals.setdefault(station, {'station': station, 'label': KITCHEN_STATION_LABELS.get(station, station), 'orders': 0, 'minutes_total': 0})

@@ -150,6 +150,11 @@ class Phase4DesignContractTests(unittest.TestCase):
                 changed = {key for key in old_defs.keys() & new_defs.keys() if old_defs[key] != new_defs[key]}
                 allowed_changed = {key for edit in edits for key in edit.get('changed_definitions', [])}
                 allowed_added = {key for edit in edits for key in edit.get('added_definitions', [])}
+                # A function declared as changed by a feature may have been
+                # introduced after this older shared baseline. In that case
+                # its original introduction contract owns the add; it is not a
+                # changed definition relative to this baseline.
+                allowed_changed &= old_defs.keys() & new_defs.keys()
                 self.assertEqual(changed, allowed_changed)
                 self.assertEqual(new_defs.keys() - old_defs.keys(), allowed_added)
                 self.assertFalse(old_defs.keys() - new_defs.keys(), 'Existing definitions may not disappear')

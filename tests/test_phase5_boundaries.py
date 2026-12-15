@@ -30,6 +30,7 @@ class Phase5Boundaries(unittest.TestCase):
         for path in (ROOT / 'tests/feature_contracts').glob('pr-*.json'):
             spec = json.loads(path.read_text(encoding='utf-8'))
             allowed.update(spec.get('modules', {}).get('server.py', {}).get('changed_definitions', []))
+        allowed &= old.keys()
         self.assertEqual({name for name in old if old[name] != new.get(name)}, allowed)
         for name in old.keys() - allowed:
             self.assertEqual(old[name], new.get(name), name)
