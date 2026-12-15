@@ -1,5 +1,6 @@
 """Exact-source protection outside explicit PR scopes, including accounting."""
 import ast
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -15,14 +16,16 @@ class Phase6Boundaries(unittest.TestCase):
         before = subprocess.check_output(['git', 'show', f'{BASE}:app/server.py'], cwd=ROOT).decode('utf-8-sig')
         after = (ROOT / 'app/server.py').read_text(encoding='utf-8-sig')
         ignored = set()
-        old_edits, new_edits = [], []
+        removed_statements, added_statements = Counter(), Counter()
         for path in (ROOT / 'tests/feature_contracts').glob('pr-*.json'):
             spec = json.loads(path.read_text(encoding='utf-8'))
             module = spec.get('modules', {}).get('server.py', {})
             ignored.update(module.get('changed_definitions', []))
             ignored.update(module.get('added_definitions', []))
-            old_edits.extend(module.get('removed_statements', []))
-            new_edits.extend(module.get('added_statements', []))
+            removed_statements.update(module.get('removed_statements', []))
+            added_statements.update(module.get('added_statements', []))
+        old_edits = list(removed_statements - added_statements)
+        new_edits = list(added_statements - removed_statements)
         def protected_nodes(source, edits):
             result = []
             remaining = list(edits)

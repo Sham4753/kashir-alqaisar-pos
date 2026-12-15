@@ -1,0 +1,55 @@
+{
+  "feature": "pr-s",
+  "base": "ce27015",
+  "branch": "feature/pr-s-startup-performance",
+  "startup": {
+    "critical_order": ["python_imports", "sqlite_open", "load_without_maintenance", "license_check", "waitress_bind", "first_http_response"],
+    "deferred_after_first_response": ["compact_old_archive", "prune_stale_held_orders", "build_backup_bundle", "Pillow", "paper_printing", "print_routing"],
+    "target_ms": 2999,
+    "vault_policy": "temporary synthetic Vault only; never read or mutate a real Vault"
+  },
+  "safety": [
+    "license verification and access control remain enforced",
+    "load(run_maintenance=True) preserves the existing maintenance behavior",
+    "no database schema, payload, license, or permission semantics are changed",
+    "printing dependencies load lazily only on print/image paths"
+  ],
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "_dispatch_print_job", "create_financial_pdf", "image_is_qr_code", "load", "logo_data_url_is_qr",
+        "network_qr_svg", "prepare_qr_logo_image", "render_escpos_raster_payload",
+        "render_escpos_raster_payload_for_printer", "start_flask", "waiter_connection_qr_svg",
+        "_draw_structured_receipt", "_pdf_text", "export_financial_pdf", "printer_preview"
+      ],
+      "added_definitions": [
+        "_ensure_printing_dependencies", "_ensure_qrcode_dependency",
+        "_ensure_reportlab_dependencies", "_ensure_visual_dependencies",
+        "_run_deferred_startup_maintenance", "schedule_deferred_startup_maintenance"
+      ],
+      "removed_statements": [
+        "2ffeaf0ebf6d0a045155a1fa1baef8060aa220465ef7b337dd8a0c3d17365d0f",
+        "8420998bbd623ddd751f8e12a6abba34b9d4ca1323e9ed3f617ee693951ba4d2",
+        "c02144f4a1d16712cf99d2814eb895af4af299632037658619f8a788cf145f59",
+        "e71062601faea0d2d88f16308cfda33b9ac8c2ccc31d3bef46cf054508516dbc",
+        "139b9c933a4b3872ebd81fd16b5ff70c30180f8f9170abe83637dc59c88e4f5d",
+        "0c9dbdcef4c9f2165f5da490dbff43d92ae03d034a9095a98c7227767036f320",
+        "109a925a9eca6fb7950a96aa57cfcec5fa499cf070931ce7046f33f6321cdcce"
+      ],
+      "added_statements": [
+        "0fad7648ee4d387487664e1352ff643458a62466b3df6535fe82039346466332",
+        "4231ea0c448b5a79a68102d695b93cdec31d155e0dbf4c68d7d552f4c3384158",
+        "2bde354d4b6d8c2777a34fc90b1bf11acfd191c740c194b41e2fd8726fd1dc3e",
+        "f23332d122b6edf6dc95919017b66add0b99fc17f7b1f72c9fd00839b149f11d",
+        "32f910ccf398be466449f70c135a70382e6712e66b99c2b6bceb0b96034f3cbf",
+        "6f3c9308dbac21c11564ff9aba1e3d09948e71bd0486099e7017f4bfa4d2799b",
+        "63b573c7c93d9c7ace072db43619558a074a68b2d6320bd1cdfebda8ad28451e",
+        "7a54427217e5bb2b6d7e40c40d8aaa1d19f1d3afb85abbfe82b52c1d4f8fbc57",
+        "492b1b2327a9bfaae12c04b1f25c6a3e6d921bd3c8a3ade291fd911de72def29",
+        "4ce306f62647ad790cb55e2c74c52f26776b6c6f2f7602de648a72ecedcf83de",
+        "e5d8896f977c3f4daa5549cd2f1981dcb7779b47f353572f8d7f3f721a046779"
+      ]
+    }
+  },
+  "measurement": "tools/bench_startup.py"
+}

@@ -5,9 +5,10 @@ import zipfile
 from pathlib import Path
 import binascii
 from xml.sax.saxutils import escape as xml_escape
-from PIL import Image, ImageDraw, ImageFont
-import arabic_reshaper
-from bidi.algorithm import get_display
+# Optional rendering/printing dependencies are loaded only when a print or image
+# endpoint is used; startup must not pay for Pillow/reporting imports.
+Image = ImageDraw = ImageFont = None
+arabic_reshaper = get_display = None
 # ضمان العثور على ملفات التطبيق عند تشغيل Python المضمّن بوضع isolated على Windows.
 APP_SOURCE_PATH = os.path.dirname(os.path.abspath(__file__))
 if APP_SOURCE_PATH not in sys.path:
@@ -15,8 +16,7 @@ if APP_SOURCE_PATH not in sys.path:
 from license_crypto import LICENSE_ALGORITHM, license_number_for as _license_number_for, normalize_machine_id as _normalize_license_machine_id, verify_license_signature
 from printer_profiles import (product_unit, snapshot_unit, validate_routing, routing_enabled, selected_printer,
                               target_name, item_details, enriched_document)
-from print_routing import dispatch_routed_job
-from paper_printing import submit_a4_windows_print
+dispatch_routed_job = submit_a4_windows_print = None
 from flask import Flask, request, jsonify, send_from_directory, send_file, session, redirect, Response
 from io import BytesIO
 from permissions import (
@@ -31,27 +31,70 @@ from permissions import (
 )
 from license_crypto import license_error, LICENSE_MACHINE_MISMATCH
 
-try:
-    from reportlab.lib.pagesizes import A4
-    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-    from reportlab.lib.enums import TA_RIGHT, TA_CENTER
-    from reportlab.pdfbase import pdfmetrics
-    from reportlab.pdfbase.ttfonts import TTFont
-    from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle
-    from reportlab.lib import colors
-    REPORTLAB_AVAILABLE = True
-except ImportError:
-    REPORTLAB_AVAILABLE = False
+
+def _ensure_visual_dependencies():
+    """Load Pillow and Arabic shaping only for a rendering request."""
+    global Image, ImageDraw, ImageFont, arabic_reshaper, get_display
+    if Image is None:
+        from PIL import Image as _Image, ImageDraw as _ImageDraw, ImageFont as _ImageFont
+        import arabic_reshaper as _reshaper
+        from bidi.algorithm import get_display as _get_display
+        Image, ImageDraw, ImageFont = _Image, _ImageDraw, _ImageFont
+        arabic_reshaper, get_display = _reshaper, _get_display
+
+
+def _ensure_printing_dependencies():
+    global dispatch_routed_job, submit_a4_windows_print
+    if dispatch_routed_job is None:
+        from print_routing import dispatch_routed_job as _dispatch_routed_job
+        from paper_printing import submit_a4_windows_print as _submit_a4_windows_print
+        dispatch_routed_job, submit_a4_windows_print = _dispatch_routed_job, _submit_a4_windows_print
+
+
+def _ensure_qrcode_dependency():
+    global qrcode, SvgPathImage
+    if qrcode is None:
+        try:
+            import qrcode as _qrcode
+            from qrcode.image.svg import SvgPathImage as _SvgPathImage
+            qrcode, SvgPathImage = _qrcode, _SvgPathImage
+        except ImportError:
+            qrcode = SvgPathImage = False
+
+
+# Report generation is also deferred; ReportLab imports Pillow transitively.
+REPORTLAB_AVAILABLE = None
+A4 = getSampleStyleSheet = ParagraphStyle = TA_RIGHT = TA_CENTER = None
+pdfmetrics = TTFont = SimpleDocTemplate = Paragraph = Spacer = Table = TableStyle = colors = None
+
+def _ensure_reportlab_dependencies():
+    global REPORTLAB_AVAILABLE, A4, getSampleStyleSheet, ParagraphStyle, TA_RIGHT, TA_CENTER
+    global pdfmetrics, TTFont, SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, colors
+    if REPORTLAB_AVAILABLE is not None:
+        return REPORTLAB_AVAILABLE
+    try:
+        from reportlab.lib.pagesizes import A4 as _A4
+        from reportlab.lib.styles import getSampleStyleSheet as _styles, ParagraphStyle as _ParagraphStyle
+        from reportlab.lib.enums import TA_RIGHT as _TA_RIGHT, TA_CENTER as _TA_CENTER
+        from reportlab.pdfbase import pdfmetrics as _pdfmetrics
+        from reportlab.pdfbase.ttfonts import TTFont as _TTFont
+        from reportlab.platypus import SimpleDocTemplate as _Doc, Paragraph as _Paragraph, Spacer as _Spacer, Table as _Table, TableStyle as _TableStyle
+        from reportlab.lib import colors as _colors
+        A4, getSampleStyleSheet, ParagraphStyle = _A4, _styles, _ParagraphStyle
+        TA_RIGHT, TA_CENTER = _TA_RIGHT, _TA_CENTER
+        pdfmetrics, TTFont = _pdfmetrics, _TTFont
+        SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, colors = _Doc, _Paragraph, _Spacer, _Table, _TableStyle, _colors
+        REPORTLAB_AVAILABLE = True
+    except ImportError:
+        REPORTLAB_AVAILABLE = False
+    return REPORTLAB_AVAILABLE
+
 
 VENDOR_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'vendor')
 if VENDOR_PATH not in sys.path:
     sys.path.insert(0, VENDOR_PATH)
-try:
-    import qrcode
-    from qrcode.image.svg import SvgPathImage
-except ImportError:
-    qrcode = None
-    SvgPathImage = None
+qrcode = None
+SvgPathImage = None
 
 CURRENT_VERSION = "4.0.1"
 def version_tuple(v):
@@ -651,6 +694,7 @@ def _image_filename(value):
 
 
 def _image_data_url_to_bytes(value):
+    _ensure_visual_dependencies()
     if not isinstance(value, str) or not value.startswith('data:image/') or ',' not in value:
         raise ValueError('صيغة صورة المنتج غير صالحة')
     header, encoded = value.split(',', 1)
@@ -670,6 +714,7 @@ def _image_data_url_to_bytes(value):
 
 
 def _write_product_image(webp_bytes):
+    _ensure_visual_dependencies()
     digest = hashlib.sha256(webp_bytes).hexdigest()
     filename = digest + '.webp'
     target = os.path.join(IMAGES_DIR, filename)
@@ -778,6 +823,7 @@ def _product_rows(data):
 
 
 def _verify_product_images_in_sqlite():
+    _ensure_visual_dependencies()
     conn = db_connect()
     try:
         row = conn.execute('SELECT payload FROM app_state WHERE id=1').fetchone()
@@ -980,7 +1026,24 @@ def find_order_anywhere(data, order_id):
     return order if order and not order.get('voided') else None
 
 
-def load():
+_STARTUP_MAINTENANCE_DEFERRED = True
+_STARTUP_MAINTENANCE_STARTED = False
+_STARTUP_MAINTENANCE_LOCK = threading.Lock()
+
+
+def _run_deferred_startup_maintenance():
+    global _STARTUP_MAINTENANCE_STARTED
+    with _STARTUP_MAINTENANCE_LOCK:
+        if _STARTUP_MAINTENANCE_STARTED:
+            return
+        _STARTUP_MAINTENANCE_STARTED = True
+    try:
+        load(run_maintenance=True)
+    except Exception:
+        error_logger.exception('تأخرت صيانة بدء التشغيل وفشلت؛ سيعاد فحصها لاحقاً')
+
+
+def load(run_maintenance=True):
     """تحميل الحالة مع إبقاء json.loads خارج DATA_LOCK دون قراءة قديمة.
 
     تُقرأ الحمولة الخام وإصدارها تحت القفل، ثم تُفك خارج القفل. بعد ذلك يعاد
@@ -1037,7 +1100,7 @@ def load():
                 changed = True
             maint = data.setdefault('_maintenance', {})
             today = datetime.now().strftime('%Y-%m-%d')
-            if maint.get('last_compaction') != today:
+            if run_maintenance and maint.get('last_compaction') != today:
                 # شبكة أمان يومية: تنقل فواتير الأرشيف القديمة لملفات باردة حتى لو
                 # لم يُستخدم زر 'تصفير العداد' إطلاقاً — تُفحص مرة واحدة كحد أقصى
                 # باليوم (وليس بكل طلب) حتى لا تُبطئ المسار الحرج للتطبيق.
@@ -3198,6 +3261,7 @@ def network_qr_svg():
         return jsonify({'ok': False, 'error': 'فعّل وضع الشبكة المحلية أولًا عبر Start_LAN_Mode.bat'}), 409
     if not info.get('urls'):
         return jsonify({'ok': False, 'error': 'لم يتم العثور على عنوان شبكة محلية. تأكد من اتصال الكمبيوتر بـ Wi‑Fi أو كابل الشبكة.'}), 503
+    _ensure_qrcode_dependency()
     if not qrcode or not SvgPathImage:
         return jsonify({'ok': False, 'error': 'مولد QR غير متاح في هذه النسخة'}), 503
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=4)
@@ -3215,6 +3279,7 @@ def waiter_connection_qr_svg():
         return jsonify({'ok': False, 'error': 'فعّل وضع الشبكة المحلية أولًا عبر Start_LAN_Mode.bat'}), 409
     if not info.get('waiter_base_urls'):
         return jsonify({'ok': False, 'error': 'لم يتم العثور على عنوان شبكة محلية. تأكد من اتصال الكمبيوتر بالشبكة.'}), 503
+    _ensure_qrcode_dependency()
     if not qrcode or not SvgPathImage:
         return jsonify({'ok': False, 'error': 'مولد QR غير متاح في هذه النسخة'}), 503
     qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=4)
@@ -3223,6 +3288,17 @@ def waiter_connection_qr_svg():
     out = BytesIO(); image.save(out)
     return Response(out.getvalue(), mimetype='image/svg+xml', headers={'Cache-Control': 'no-store'})
 
+
+@app.after_request
+def schedule_deferred_startup_maintenance(response):
+    """Return the first HTTP response before heavy daily maintenance begins."""
+    global _STARTUP_MAINTENANCE_DEFERRED
+    if _STARTUP_MAINTENANCE_DEFERRED:
+        _STARTUP_MAINTENANCE_DEFERRED = False
+        threading.Thread(target=_run_deferred_startup_maintenance, name='caesar-startup-maintenance', daemon=True).start()
+    return response
+
+
 def start_flask():
     # افتراضيًا محلي فقط. فعّل CAESAR_LAN=1 للوصول من الجوالات داخل شبكة المطعم فقط.
     host = '0.0.0.0' if os.environ.get('CAESAR_LAN') == '1' else '127.0.0.1'
@@ -3230,7 +3306,7 @@ def start_flask():
         migrate_product_images()
     except Exception:
         error_logger.error('فشل ترحيل صور المنتجات؛ بقيت البيانات الأصلية دون حذف', exc_info=True)
-    startup_data = load()
+    startup_data = load(run_maintenance=False)
     if commercial_setup_complete(startup_data) and not installation_license_valid(startup_data):
         print(' LICENSE: invalid machine binding; API requests will remain locked until reactivation')
     print(' LAN mode:', 'enabled' if host == '0.0.0.0' else 'local only')
@@ -5484,6 +5560,7 @@ def export_financial_xlsx():
 
 
 def _pdf_text(value):
+    _ensure_visual_dependencies()
     text = str(value if value is not None else '')
     try:
         import arabic_reshaper
@@ -5494,6 +5571,7 @@ def _pdf_text(value):
 
 
 def create_financial_pdf(report):
+    _ensure_reportlab_dependencies()
     """ينشئ تقرير مبيعات PDF عربيًا محليًا باستخدام خط Tajawal المضمّن."""
     if not REPORTLAB_AVAILABLE:
         return None
@@ -5563,9 +5641,10 @@ def create_financial_pdf(report):
 
 @app.route('/api/analytics/financial.pdf', methods=['GET'])
 def export_financial_pdf():
+    reportlab_available = _ensure_reportlab_dependencies()
     if not has_role('manager', 'supervisor'):
         return permission_error()
-    if not REPORTLAB_AVAILABLE:
+    if not reportlab_available:
         return jsonify({'ok': False, 'error': 'تصدير PDF غير متاح في هذه النسخة'}), 503
     period = request.args.get('period', 'daily')
     if period not in {'daily', 'monthly', 'yearly', 'custom', 'all'}:
@@ -5888,6 +5967,7 @@ def _draw_structured_receipt(text, width, font, bold_font, big_font, scale, visu
     الأوامر (سطر يبدأ بـ RS ويفصل حقوله US): RULE، GAP، C (نص وسط)، BOX/ENDBOX (إطار)،
     ROW (صف أعمدة مع نسب ومحاذاة)، KV (عنوان يمين وقيمة يسار).
     """
+    _ensure_visual_dependencies()
     probe = ImageDraw.Draw(Image.new('L', (width, 10), 255))
     margin, pad = 6, 6
     inner_w = width - 2 * margin
@@ -6046,6 +6126,7 @@ def _draw_structured_receipt(text, width, font, bold_font, big_font, scale, visu
 
 
 def image_is_qr_code(source):
+    _ensure_visual_dependencies()
     """Detect a QR image from its three standard finder patterns."""
     try:
         logo = source.convert('L').point(lambda pixel: 0 if pixel < 160 else 255, mode='L')
@@ -6093,6 +6174,7 @@ def image_is_qr_code(source):
 
 
 def logo_data_url_is_qr(logo_data):
+    _ensure_visual_dependencies()
     if not isinstance(logo_data, str) or not logo_data.startswith('data:image/') or ',' not in logo_data:
         return False
     try:
@@ -6104,6 +6186,7 @@ def logo_data_url_is_qr(logo_data):
 
 
 def prepare_qr_logo_image(source, max_width, max_height, logo_size='medium'):
+    _ensure_visual_dependencies()
     """يعيد بناء QR ثنائي الوحدات ثم يكبر كل وحدة بعدد بكسلات صحيح للطباعة."""
     if 'A' in source.getbands():
         rgba = source.convert('RGBA')
@@ -6161,6 +6244,7 @@ def prepare_qr_logo_image(source, max_width, max_height, logo_size='medium'):
 
 
 def render_escpos_raster_payload(text, paper_width=80, font_size='medium', logo_data='', logo_size='medium', logo_alignment='center', text_alignment='center', print_density=80, print_quality='normal', logo_is_qr=False):
+    _ensure_visual_dependencies()
     """يرسم العربية بخط Tajawal ثم يحولها إلى صورة ESC/POS أحادية اللون.
 
     لا نرسل UTF-8 خامًا إلى الطابعة؛ أغلب طابعات ESC/POS لا تعرف UTF-8 العربي
@@ -6200,6 +6284,7 @@ def render_escpos_raster_payload(text, paper_width=80, font_size='medium', logo_
     max_text_width = width - 24
 
     def visual(value):
+        _ensure_visual_dependencies()
         value = str(value or '')
         try:
             return get_display(arabic_reshaper.reshape(value)).replace('\u200e', '').replace('\u200f', '')
@@ -6376,6 +6461,7 @@ def escpos_cut_bytes(printer=None):
     return feed + b'\x1d\x56' + cut_code
 
 def render_escpos_raster_payload_for_printer(text, printer=None):
+    _ensure_visual_dependencies()
     """مسار الطباعة الرسمي: صورة عربية raster ثم قص مضبوط من إعدادات الطابعة."""
     printer = printer or {}
     # Roll-fed ESC/POS printers physically advance paper in portrait. Keep the
@@ -6980,10 +7066,12 @@ PRINT_QUEUE = queue.Queue(maxsize=1000)
 
 
 def _dispatch_print_job(job):
+    _ensure_printing_dependencies()
     return dispatch_routed_job(job, _dispatch_single_print_job, KITCHEN_STATION_LABELS, list_windows_printer_status)
 
 
 def _a4_render_command(text, width):
+    _ensure_visual_dependencies()
     font = ImageFont.truetype(os.path.join(BASE_DIR, 'fonts', 'Tajawal-Regular.ttf'), 32)
     bold = ImageFont.truetype(os.path.join(BASE_DIR, 'fonts', 'Tajawal-Bold.ttf'), 32)
     big = ImageFont.truetype(os.path.join(BASE_DIR, 'fonts', 'Tajawal-Bold.ttf'), 40)
@@ -6992,6 +7080,8 @@ def _a4_render_command(text, width):
 
 
 def _dispatch_single_print_job(job):
+    _ensure_printing_dependencies()
+    _ensure_visual_dependencies()
     data, order, ticket_type, log_id = job
     printer = dict(data.get('settings', {}).get('printer', {}) or {})
     if ticket_type == 'kitchen':
@@ -7337,6 +7427,7 @@ def get_printer_settings():
 @app.route('/api/printer/preview', methods=['POST'])
 def printer_preview():
     """يعيد صورة البكسلات نفسها التي ستُرسل إلى ESC/POS، بدون لمس الطابعة."""
+    _ensure_visual_dependencies()
     if not has_role('manager'):
         return permission_error()
     payload = request.get_json(silent=True) or {}

@@ -1,0 +1,44 @@
+{
+  "vault": "temporary",
+  "repeats": 3,
+  "samples": [
+    {
+      "import_ms": 556.8238399996517,
+      "sqlite_load_ms": 3.5126080001646187,
+      "license_ms": 0.017797000054997625,
+      "first_http_ms": 19.813732999864442,
+      "status": 302,
+      "pillow_eager": false,
+      "waitress_eager": false,
+      "importtime_app_server_us": 554959
+    },
+    {
+      "import_ms": 549.4302010001775,
+      "sqlite_load_ms": 3.3235469995815947,
+      "license_ms": 0.008082000022113789,
+      "first_http_ms": 17.96435599999313,
+      "status": 302,
+      "pillow_eager": false,
+      "waitress_eager": false,
+      "importtime_app_server_us": 554679
+    },
+    {
+      "import_ms": 536.7584929999794,
+      "sqlite_load_ms": 3.1883189999462047,
+      "license_ms": 0.006515000222862,
+      "first_http_ms": 17.989240999668255,
+      "status": 302,
+      "pillow_eager": false,
+      "waitress_eager": false,
+      "importtime_app_server_us": 554417
+    }
+  ],
+  "median_ms": {
+    "import_ms": 549.43,
+    "sqlite_load_ms": 3.324,
+    "license_ms": 0.008,
+    "first_http_ms": 17.989,
+    "importtime_app_server_us": 554679
+  },
+  "target_under_3s": true
+}
