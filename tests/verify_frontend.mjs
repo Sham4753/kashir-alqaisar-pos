@@ -12,6 +12,10 @@ const reprintPath = resolve(process.cwd(), 'app', 'pos-reprint.js');
 const reprintScript = readFileSync(reprintPath, 'utf8');
 const supplierDueWidgetPath = resolve(process.cwd(), 'app', 'supplier-due-widget.js');
 const supplierDueWidgetScript = readFileSync(supplierDueWidgetPath, 'utf8');
+const productImagesPath = resolve(process.cwd(), 'app', 'product-images.js');
+const productImagesScript = readFileSync(productImagesPath, 'utf8');
+const qrMenuPath = resolve(process.cwd(), 'app', 'qr_menu.html');
+const qrMenu = readFileSync(qrMenuPath, 'utf8');
 const currencyPath = resolve(process.cwd(), 'app', 'currency-manager.js');
 const currencyScript = readFileSync(currencyPath, 'utf8');
 const analyticsPath = resolve(process.cwd(), 'app', 'analytics.html');
@@ -278,6 +282,8 @@ if ((analytics.match(/\/api\/printer\/closing-count\/print/g) || []).length !== 
 for (const [, script] of scripts) new Function(script);
 new Function(retryScript);
 new Function(supplierDueWidgetScript);
+new Function(productImagesScript);
+for (const [, script] of qrMenu.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new Function(script);
 for (const [, script] of shift.matchAll(/<script>([\s\S]*?)<\/script>/gi)) new Function(script);
 new Function(reprintScript);
 class FakeElement {

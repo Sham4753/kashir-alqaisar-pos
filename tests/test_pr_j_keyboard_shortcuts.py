@@ -13,9 +13,10 @@ CONTRACT = json.loads((ROOT / 'tests/feature_contracts/pr-j.json').read_text(enc
 class KeyboardShortcutContractTests(unittest.TestCase):
     def test_contract_and_all_required_bindings_are_present(self):
         self.assertEqual(CONTRACT['base'], 'ce27015')
-        self.assertIn('data-shortcuts-list', INDEX)
+        self.assertNotIn('data-shortcuts-list', INDEX)
+        self.assertNotIn('ops-shortcuts', INDEX)
+        self.assertNotIn('ops-shortcuts', (ROOT / 'app' / 'pos-modern.css').read_text(encoding='utf-8'))
         self.assertIn('keyboard-shortcuts.js', INDEX)
-        self.assertNotIn('ops-shortcuts" aria-label="اختصارات التشغيل" hidden', INDEX)
         self.assertIn('button.textContent = `${key} — ${item.label}`', SCRIPT)
         for key, href in CONTRACT['shortcuts'].items():
             self.assertIn(key, SCRIPT)

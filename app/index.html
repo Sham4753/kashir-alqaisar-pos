@@ -109,7 +109,6 @@
             </aside>
           </div>
           <a class="admin-link" id="adminLink" href="/settings.html">إعدادات المدير</a>
-          <div class="ops-shortcuts" aria-label="اختصارات التشغيل" data-shortcuts-list></div>
           <button class="lock-button" type="button" id="lockButton"><span class="button-icon"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>قفل الشاشة</button>
         </div>
       </header>
@@ -209,6 +208,7 @@
     </form>
   </div>
 
+  <script src="/product-images.js?v=20261216-migrated-images"></script>
   <script>
     'use strict';
     const state={menu:{},cart:[],history:[],category:'الكل',query:'',type:'سفري',busy:false,user:null,currency:'SYP',menuRevision:'',features:{kitchen:true,tables:true,delivery:true,customers:true,mobile:true,reports:true},cashierRoundingLimit:5,serverApprovalRequired:false,settlingOrder:null};
@@ -226,7 +226,28 @@
     function visibleProducts(){const query=state.query.trim().toLocaleLowerCase('ar');return allProducts().filter(product=>(state.category==='الكل'||product.category===state.category)&&(!query||String(product.name||'').toLocaleLowerCase('ar').includes(query)||String(product.category||'').toLocaleLowerCase('ar').includes(query)))}
     function remember(){state.history.push(JSON.stringify(state.cart));if(state.history.length>25)state.history.shift()}
     function renderCategories(){const categories=['الكل',...Object.keys(state.menu)];if(!categories.includes(state.category))state.category='الكل';el.categoryBar.replaceChildren();categories.forEach((category,index)=>{const button=document.createElement('button');button.type='button';button.className='category category-tone-'+(index%5)+(state.category===category?' active':'');button.setAttribute('aria-pressed',state.category===category?'true':'false');const icon=document.createElement('span');icon.className='category-icon';icon.innerHTML=svgIcon(index===0?'all':['food','drink','flame','leaf','box'][index%5]);const label=document.createElement('span');label.textContent=category;button.append(icon,label);button.addEventListener('click',()=>{state.category=category;renderCategories();renderProducts()});el.categoryBar.append(button)})}
-    function renderProducts(){const products=visibleProducts();el.products.replaceChildren();el.productCount.textContent=products.length+' صنف متاح';if(!products.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='لا توجد منتجات مطابقة للبحث الحالي.';el.products.append(empty);return}const frag=document.createDocumentFragment();products.forEach(product=>{const card=document.createElement('article');card.className='product-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','إضافة '+product.name);const visual=product.image&&String(product.image).startsWith('data:image/')?document.createElement('img'):document.createElement('div');const imageUrl=product.image_thumb_url||product.image_url||product.image||'';visual.className=imageUrl?'product-image':'product-image product-image-placeholder';if(visual.tagName==='IMG'){visual.src=imageUrl;visual.loading='lazy';visual.decoding='async';visual.alt='';}else visual.textContent=iconText(product);const name=document.createElement('div');name.className='product-name';name.textContent=product.name;const foot=document.createElement('div');foot.className='product-foot';const price=document.createElement('strong');price.className='q-product-price';price.textContent=money(product.price);const add=document.createElement('button');add.type='button';add.className='add';add.setAttribute('aria-label','إضافة '+product.name);add.textContent='+';add.addEventListener('click',event=>{event.stopPropagation();addToCart(product)});foot.append(price,add);card.append(visual,name,foot);card.addEventListener('click',()=>addToCart(product));card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();addToCart(product)}});frag.append(card)});el.products.append(frag)}
+    function renderProducts(){
+      const products=visibleProducts();
+      el.products.replaceChildren();
+      el.productCount.textContent=products.length+' صنف متاح';
+      if(!products.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='لا توجد منتجات مطابقة للبحث الحالي.';el.products.append(empty);return}
+      const frag=document.createDocumentFragment();
+      products.forEach(product=>{
+        const card=document.createElement('article');
+        card.className='product-card';card.tabIndex=0;card.setAttribute('role','button');card.setAttribute('aria-label','إضافة '+product.name);
+        const imageUrl=window.CAESARProductImages.sourceFor(product);
+        const visual=window.CAESARProductImages.createVisual(product,document,{imageUrl,imageClass:'product-image',placeholderClass:'product-image product-image-placeholder',placeholderText:iconText(product)});
+        const name=document.createElement('div');name.className='product-name';name.textContent=product.name;
+        const foot=document.createElement('div');foot.className='product-foot';
+        const price=document.createElement('strong');price.className='q-product-price';price.textContent=money(product.price);
+        const add=document.createElement('button');add.type='button';add.className='add';add.setAttribute('aria-label','إضافة '+product.name);add.textContent='+';add.addEventListener('click',event=>{event.stopPropagation();addToCart(product)});
+        foot.append(price,add);card.append(visual,name,foot);
+        card.addEventListener('click',()=>addToCart(product));
+        card.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();addToCart(product)}});
+        frag.append(card);
+      });
+      el.products.append(frag);
+    }
     function addToCart(product){if(state.busy)return;remember();const current=state.cart.find(item=>item.id===product.id&&!String(item.note||'').trim());if(current)current.quantity+=1;else state.cart.push({id:product.id,name:product.name,price:Number(product.price),quantity:1,category:product.category,note:''});renderCart()}
     function changeQuantity(index,delta){if(state.busy)return;const item=state.cart[index];if(!item)return;remember();item.quantity+=delta;if(item.quantity<=0)state.cart.splice(index,1);renderCart()}
     function cartTotal(){return state.cart.reduce((sum,item)=>sum+Number(item.price)*item.quantity,0)}
