@@ -19,7 +19,8 @@
       "changed_definitions": [
         "_dispatch_print_job", "create_financial_pdf", "image_is_qr_code", "load", "logo_data_url_is_qr",
         "network_qr_svg", "prepare_qr_logo_image", "render_escpos_raster_payload",
-        "render_escpos_raster_payload_for_printer", "start_flask", "waiter_connection_qr_svg"
+        "render_escpos_raster_payload_for_printer", "start_flask", "waiter_connection_qr_svg",
+        "_draw_structured_receipt", "_pdf_text", "export_financial_pdf", "printer_preview"
       ],
       "added_definitions": [
         "_ensure_printing_dependencies", "_ensure_qrcode_dependency",

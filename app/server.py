@@ -694,6 +694,7 @@ def _image_filename(value):
 
 
 def _image_data_url_to_bytes(value):
+    _ensure_visual_dependencies()
     if not isinstance(value, str) or not value.startswith('data:image/') or ',' not in value:
         raise ValueError('صيغة صورة المنتج غير صالحة')
     header, encoded = value.split(',', 1)
@@ -713,6 +714,7 @@ def _image_data_url_to_bytes(value):
 
 
 def _write_product_image(webp_bytes):
+    _ensure_visual_dependencies()
     digest = hashlib.sha256(webp_bytes).hexdigest()
     filename = digest + '.webp'
     target = os.path.join(IMAGES_DIR, filename)
@@ -821,6 +823,7 @@ def _product_rows(data):
 
 
 def _verify_product_images_in_sqlite():
+    _ensure_visual_dependencies()
     conn = db_connect()
     try:
         row = conn.execute('SELECT payload FROM app_state WHERE id=1').fetchone()
@@ -5557,6 +5560,7 @@ def export_financial_xlsx():
 
 
 def _pdf_text(value):
+    _ensure_visual_dependencies()
     text = str(value if value is not None else '')
     try:
         import arabic_reshaper
@@ -5637,9 +5641,10 @@ def create_financial_pdf(report):
 
 @app.route('/api/analytics/financial.pdf', methods=['GET'])
 def export_financial_pdf():
+    reportlab_available = _ensure_reportlab_dependencies()
     if not has_role('manager', 'supervisor'):
         return permission_error()
-    if not REPORTLAB_AVAILABLE:
+    if not reportlab_available:
         return jsonify({'ok': False, 'error': 'تصدير PDF غير متاح في هذه النسخة'}), 503
     period = request.args.get('period', 'daily')
     if period not in {'daily', 'monthly', 'yearly', 'custom', 'all'}:
@@ -5962,6 +5967,7 @@ def _draw_structured_receipt(text, width, font, bold_font, big_font, scale, visu
     الأوامر (سطر يبدأ بـ RS ويفصل حقوله US): RULE، GAP، C (نص وسط)، BOX/ENDBOX (إطار)،
     ROW (صف أعمدة مع نسب ومحاذاة)، KV (عنوان يمين وقيمة يسار).
     """
+    _ensure_visual_dependencies()
     probe = ImageDraw.Draw(Image.new('L', (width, 10), 255))
     margin, pad = 6, 6
     inner_w = width - 2 * margin
@@ -6278,6 +6284,7 @@ def render_escpos_raster_payload(text, paper_width=80, font_size='medium', logo_
     max_text_width = width - 24
 
     def visual(value):
+        _ensure_visual_dependencies()
         value = str(value or '')
         try:
             return get_display(arabic_reshaper.reshape(value)).replace('\u200e', '').replace('\u200f', '')
@@ -7420,6 +7427,7 @@ def get_printer_settings():
 @app.route('/api/printer/preview', methods=['POST'])
 def printer_preview():
     """يعيد صورة البكسلات نفسها التي ستُرسل إلى ESC/POS، بدون لمس الطابعة."""
+    _ensure_visual_dependencies()
     if not has_role('manager'):
         return permission_error()
     payload = request.get_json(silent=True) or {}
