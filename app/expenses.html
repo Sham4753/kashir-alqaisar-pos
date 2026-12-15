@@ -29,4 +29,5 @@ function render(){document.getElementById('rows').innerHTML=rows.filter(x=>!x.vo
 async function addExpense(){const note=document.getElementById('note').value.trim(),amount=Number(document.getElementById('amount').value),currency=document.getElementById('currency').value,exchange_rate=Number(document.getElementById('rate').value)||0,category=document.getElementById('category').value;if(!note||amount<=0)return alert('أدخل الوصف والمبلغ');const r=await fetch('/api/expenses',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({note,amount,currency,exchange_rate,category})});const d=await r.json();if(!d.ok)return alert(d.error||'تعذر الحفظ');document.getElementById('note').value='';document.getElementById('amount').value='';load()}
 async function removeExpense(id){if(!confirm('إلغاء المصروف؟'))return;await fetch('/api/expenses/'+id,{method:'DELETE'});load()}
 function esc(v){return String(v||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}load();
-</script></body></html>
+</script>  <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
+</body></html>

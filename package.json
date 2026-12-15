@@ -1,0 +1,27 @@
+{
+  "name": "kashir-alqaisar-pos",
+  "version": "1.0.0",
+  "description": "نظام كاشير قيصر محلي يعمل دون إنترنت لمطاعم الوجبات السريعة والمطاعم داخل سوريا. يتضمن نقطة البيع، إدارة المنيو والمخزون، إدارة الصالة والطاولات، شاشة المطبخ، التقارير، الصلاحيات، القفل السريع، النسخ الاحتياطي، ودعم الطباعة الحرارية.",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "node tests/pr_j_keyboard_shortcuts.dom.mjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sham4753/kashir-alqaisar-pos.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Sham4753/kashir-alqaisar-pos/issues"
+  },
+  "homepage": "https://github.com/Sham4753/kashir-alqaisar-pos#readme",
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}
