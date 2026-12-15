@@ -1,0 +1,83 @@
+{
+  "feature": "pr-j",
+  "base": "ce27015",
+  "scope": "keyboard shortcuts for operational navigation",
+  "shortcuts": {
+    "F1": "shift.html#cashier-inventory",
+    "F2": "raw_materials.html",
+    "F3": "employees.html#worker-advances",
+    "F4": "#supplierDueToggle",
+    "F6": "#pendingDeliveryToggle",
+    "F7": "debts.html#customers",
+    "F8": "#quickShamCashButton",
+    "F9": "shift.html#printDailyReportButton"
+  },
+  "reserved_keys": [
+    "F5",
+    "F11",
+    "F12"
+  ],
+  "safety": [
+    "preventDefault for used keys",
+    "ignore editable fields",
+    "disabled while screen locked",
+    "permission denial without navigation",
+    "identity required before shortcuts initialize",
+    "F4/F6 click actual POS toggles",
+    "no business logic or Vault changes",
+    "F4 and F9 roles match manager-only controls"
+  ],
+  "configuration": "manager settings local shortcut destinations",
+  "markup_added": {
+    "index.html": [
+      [
+        "div",
+        [
+          [
+            "data-shortcuts-list",
+            null
+          ]
+        ]
+      ]
+    ],
+    "employees.html": [
+      [
+        "div",
+        [
+          [
+            "id",
+            "worker-advances"
+          ]
+        ]
+      ]
+    ],
+    "debts.html": [
+      [
+        "div",
+        [
+          [
+            "id",
+            "customers"
+          ]
+        ]
+      ]
+    ],
+    "shift.html": [
+      [
+        "section",
+        [
+          [
+            "id",
+            "cashier-inventory"
+          ]
+        ]
+      ]
+    ]
+  },
+  "ui": [
+    "shortcut labels generated in JavaScript",
+    "POS shortcut container marked with data-shortcuts-list",
+    "shortcut list in settings",
+    "quick links for inventory, materials, worker advances"
+  ]
+}

@@ -11,4 +11,5 @@ async function load(){try{const [dr,or]=await Promise.all([fetch('/api/delivery/
 async function addDriver(){const name=driverName.value.trim(),phone=driverPhone.value.trim();if(!name)return toast('أدخل اسم السائق');const r=await fetch('/api/delivery/drivers',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,phone})}),d=await r.json();toast(d.ok?'تمت إضافة السائق':' '+(d.error||'تعذر الحفظ'));if(d.ok){driverName.value='';driverPhone.value='';load()}}
 async function saveOrder(id){const driver_id=document.getElementById('driver-'+id).value,status=document.getElementById('status-'+id).value;if(!driver_id)return toast('عيّن سائقًا أولًا');const r=await fetch('/api/delivery/orders/'+encodeURIComponent(id),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({driver_id,status})}),d=await r.json();toast(d.ok?'تم تحديث طلب الدليفري':' '+(d.error||'تعذر التحديث'));if(d.ok)load()}
 load();setInterval(load,20000);
-</script></body></html>
+</script>  <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
+</body></html>
