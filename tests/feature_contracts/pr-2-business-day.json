@@ -1,0 +1,73 @@
+{
+  "feature": "PR-2 business-day cutoff",
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "_daily_cashbook_summary",
+        "_daily_expense_totals",
+        "_daily_report_date",
+        "_daily_report_payment_summary",
+        "_hard_delete_sales_orders",
+        "_in_report_period",
+        "_report_period_orders",
+        "_structured_orders_page",
+        "_supplier_payment_date",
+        "_today_orders",
+        "add_debt",
+        "add_employee",
+        "add_material",
+        "archive_orders",
+        "attendance_rows",
+        "cashbook_summary_api",
+        "close_shift",
+        "close_shift_secure",
+        "closing_count_report",
+        "current_shift",
+        "daily_dashboard",
+        "daily_items_report",
+        "expenses_api",
+        "financial_cash_movements",
+        "financial_report_payload",
+        "get_analytics",
+        "next_daily_order_no",
+        "next_order_id",
+        "orders",
+        "supplier_due_invoices_api",
+        "supplier_payments"
+      ],
+      "added_definitions": [
+        "business_date",
+        "business_day_cutoff_hour",
+        "business_day_cutoff_settings",
+        "business_day_timestamp_bounds"
+      ]
+    }
+  },
+  "markup_added": {
+    "settings.html": [
+      [
+        "select",
+        [
+          [
+            "id",
+            "businessDayCutoffHour"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "saveBusinessDayCutoff"
+          ]
+        ]
+      ]
+    ]
+  },
+  "api_added": {
+    "settings.html": {
+      "/api/settings/business-day-cutoff": 2
+    }
+  }
+}
