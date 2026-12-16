@@ -86,6 +86,7 @@ jobs:
           npm ci
           node tests/verify_frontend.mjs 2>&1 | tee frontend.log
           node tests/pr_j_keyboard_shortcuts.dom.mjs 2>&1 | tee -a frontend.log
+          node tests/pr_migrated_product_images.dom.mjs 2>&1 | tee -a frontend.log
           git diff --check
       - name: Retain full test evidence only (no application data)
         if: always()

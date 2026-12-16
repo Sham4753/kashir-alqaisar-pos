@@ -6,7 +6,6 @@ const script = await readFile(new URL('../app/keyboard-shortcuts.js', import.met
 const errors = new VirtualConsole();
 const dom = new JSDOM(`<!doctype html><html><body>
   <div id="status" role="status"></div>
-  <div data-shortcuts-list></div>
   <button id="supplierDueToggle"></button><button id="pendingDeliveryToggle"></button>
   <button id="quickShamCashButton"></button>
   <div id="supplierDuePanel" hidden></div><div id="pendingDeliveryPanel" hidden></div>
@@ -31,6 +30,10 @@ window.addEventListener('caesar:shortcut-navigate', event => { navigations.push(
 window.eval(script);
 window.dispatchEvent(new window.Event('caesar:identity-ready'));
 assert.ok(window.CAESARKeyboardShortcuts, 'keyboard controls initialize only after identity is available');
+window.CAESARKeyboardShortcuts.render();
+assert.equal(document.querySelector('.ops-shortcuts'), null, 'the visible shortcut toolbar is removed from the POS');
+assert.equal(document.querySelector('[data-shortcuts-list]'), null, 'no shortcut-list container is required');
+assert.equal(document.querySelectorAll('.shortcut-link, [data-shortcut-key]').length, 0, 'no visible shortcut buttons are rendered');
 
 function press(key, target = document.body) {
   const event = new window.KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
@@ -85,7 +88,7 @@ assert.equal(supplierOpened, beforeManagerOnly, 'cashier cannot open the manager
 
 const reserved = press('F5');
 assert.equal(reserved.defaultPrevented, false, 'reserved F5 is not intercepted');
-console.log('PR-J jsdom keyboard behavior: all checks passed');
+console.log('Keyboard-only shortcut behavior: all checks passed; no visible shortcut buttons');
 dom.window.close();
 
 const unauthenticated = new JSDOM('<!doctype html><body></body>', { url: 'http://localhost/index.html', runScripts: 'outside-only' });

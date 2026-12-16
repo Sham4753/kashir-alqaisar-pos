@@ -18,4 +18,45 @@
 <a class="q-appbar-link " href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.18 2.18-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56V21h-3.08v-.08a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.18-2.18.06-.06A1.7 1.7 0 0 0 6.8 15a1.7 1.7 0 0 0-1.56-1.04H5v-3.08h.24A1.7 1.7 0 0 0 6.8 9.84 1.7 1.7 0 0 0 6.46 7.96l-.06-.06 2.18-2.18.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1.04-1.56V4.5h3.08v.06a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.18 2.18-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.04H21v3.08h-.04A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>الإعدادات</span></a></div>
   <span class="q-appbar-status">محلي وآمن</span>
 </nav>
-<main class="max-w-6xl mx-auto p-5"><header class="bg-white rounded-xl shadow p-5 mb-5 text-center"><h1 id="title" class="text-2xl font-bold"> كاشير قيصر</h1></header><div id="menu" class="grid md:grid-cols-3 gap-4"></div></main><script>async function load(){const d=await (await fetch('/api/qr/menu')).json();document.getElementById('title').textContent=' '+(d.restaurant.name||'كاشير قيصر');document.getElementById('menu').innerHTML=Object.entries(d.menu||{}).map(([c,items])=>`<section class="md:col-span-1"><h2 class="font-bold text-lg mb-2"> ${c}</h2>${items.map(p=>`<article class="bg-white rounded-xl shadow p-3 mb-2 flex gap-3">${p.image?`<img loading="lazy" src="${p.image_thumb_url||p.image_url||p.image}" alt="${String(p.name||'صورة المنتج').replace(/"/g,'&quot;')}" class="w-16 h-16 rounded-lg object-cover">`:''}<div><b>${p.name}</b><div class="text-orange-600 font-bold mt-1">${Number(p.price||0).toLocaleString('ar')} ل.س</div><div class="text-xs text-gray-400">${p.combo_items&&p.combo_items.length?'وجبة مركبة':''}</div></div></article>`).join('')}</section>`).join('')}</script></body></html>
+<main class="max-w-6xl mx-auto p-5"><header class="bg-white rounded-xl shadow p-5 mb-5 text-center"><h1 id="title" class="text-2xl font-bold"> كاشير قيصر</h1></header><div id="menu" class="grid md:grid-cols-3 gap-4"></div></main><script src="/product-images.js?v=20261216-migrated-images"></script>
+<script>
+async function load() {
+  const data = await (await fetch('/api/qr/menu')).json();
+  document.getElementById('title').textContent = ' ' + (data.restaurant.name || 'كاشير قيصر');
+  const menu = document.getElementById('menu');
+  menu.replaceChildren();
+  Object.entries(data.menu || {}).forEach(([category, products]) => {
+    const section = document.createElement('section');
+    section.className = 'md:col-span-1';
+    const heading = document.createElement('h2');
+    heading.className = 'font-bold text-lg mb-2';
+    heading.textContent = ' ' + category;
+    section.append(heading);
+    (products || []).forEach(product => {
+      const article = document.createElement('article');
+      article.className = 'bg-white rounded-xl shadow p-3 mb-2 flex gap-3';
+      const imageUrl = window.CAESARProductImages.sourceFor(product);
+      const visual = window.CAESARProductImages.createVisual(product, document, {
+        imageUrl,
+        imageClass: 'w-16 h-16 rounded-lg object-cover',
+        placeholderClass: 'w-16 h-16 rounded-lg bg-gray-200 flex items-center justify-center text-gray-500 font-bold',
+        placeholderText: String(product.name || 'ص').trim().slice(0, 1) || 'ص'
+      });
+      const details = document.createElement('div');
+      const name = document.createElement('b');
+      name.textContent = product.name || '';
+      const price = document.createElement('div');
+      price.className = 'text-orange-600 font-bold mt-1';
+      price.textContent = Number(product.price || 0).toLocaleString('ar') + ' ل.س';
+      const combo = document.createElement('div');
+      combo.className = 'text-xs text-gray-400';
+      combo.textContent = product.combo_items && product.combo_items.length ? 'وجبة مركبة' : '';
+      details.append(name, price, combo);
+      article.append(visual, details);
+      section.append(article);
+    });
+    menu.append(section);
+  });
+}
+load().catch(error => console.error(error));
+</script></body></html>

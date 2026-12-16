@@ -29,17 +29,6 @@
   ],
   "configuration": "manager settings local shortcut destinations",
   "markup_added": {
-    "index.html": [
-      [
-        "div",
-        [
-          [
-            "data-shortcuts-list",
-            null
-          ]
-        ]
-      ]
-    ],
     "employees.html": [
       [
         "div",
@@ -75,8 +64,7 @@
     ]
   },
   "ui": [
-    "shortcut labels generated in JavaScript",
-    "POS shortcut container marked with data-shortcuts-list",
+    "keyboard-only POS shortcuts; no visible shortcut list",
     "shortcut list in settings",
     "quick links for inventory, materials, worker advances"
   ]

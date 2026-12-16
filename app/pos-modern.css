@@ -675,8 +675,3 @@ body.caesar-page-index .supplier-due-amount { grid-column:2; grid-row:1 / span 2
 body.caesar-page-index .supplier-due-overdue { grid-column:1; color:var(--q-danger); font-size:10px; font-weight:900; }
 body.caesar-page-index .supplier-due-link { min-height:42px; display:grid; place-items:center; border-radius:9px; color:var(--q-on-brand); background:var(--q-brand); font-size:11px; font-weight:900; text-decoration:none; }
 @media (max-width:600px) { body.caesar-page-index .supplier-due-toggle { min-height:40px; padding-inline:8px; font-size:10px; } body.caesar-page-index .supplier-due-panel { inset-inline-end:0; width:min(360px,calc(100vw - 20px)); max-height:min(65dvh,500px); padding:12px; } }
-
-body.caesar-page-index .ops-shortcuts { display:flex; flex-wrap:wrap; gap:5px; max-width:min(34vw,420px); }
-body.caesar-page-index .ops-shortcuts .shortcut-link { min-height:36px; padding:5px 8px; border:1px solid var(--q-line); border-radius:8px; color:var(--q-ink-soft); background:var(--q-surface); font:inherit; font-size:9px; font-weight:800; white-space:nowrap; }
-body.caesar-page-index .ops-shortcuts .shortcut-link:hover, body.caesar-page-index .ops-shortcuts .shortcut-link:focus-visible { border-color:var(--q-brand); color:var(--q-brand-strong); outline:2px solid var(--q-brand-soft); outline-offset:1px; }
-@media (max-width:760px) { body.caesar-page-index .ops-shortcuts { display:none; } }
