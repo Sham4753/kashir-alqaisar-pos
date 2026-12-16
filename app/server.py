@@ -3453,7 +3453,7 @@ def add_debt():
         'id': new_id, 'name': payload.get('name'), 'amount': amount, 'paid': 0,
         'currency': snap['currency'], 'exchange_rate': snap['exchange_rate'],
         'payments': [], 'note': payload.get('note', ''),
-        'date': datetime.now().strftime('%Y-%m-%d')
+        'date': business_date(data=data)
     })
     save(data)
     backup()
@@ -3657,7 +3657,7 @@ def add_employee():
         'name': request.json.get('name'),
         'salary': request.json.get('salary'),
         'advance': advance,
-        'start_date': request.json.get('start_date', datetime.now().strftime('%Y-%m-%d'))
+        'start_date': request.json.get('start_date') or business_date(data=data)
     })
     # السلفة تُخصم فوراً من الكاشير قيصر كمصروف
     if advance:
@@ -3978,14 +3978,15 @@ def _supplier_payment_method(value):
     text = str(value or 'نقدي').strip()
     return text if text in allowed else None
 
-def _supplier_payment_date(value):
-    today = datetime.now().date()
-    text = str(value or today.isoformat()).strip()[:10]
+def _supplier_payment_date(value, data=None):
+    today = business_date(data=data)
+    text = str(value or today).strip()[:10]
     try:
         parsed = datetime.strptime(text, '%Y-%m-%d').date()
+        today_date = datetime.strptime(today, '%Y-%m-%d').date()
     except ValueError:
         return None
-    if parsed > today or parsed < today - timedelta(days=31):
+    if parsed > today_date or parsed < today_date - timedelta(days=31):
         return None
     return text
 
@@ -4142,7 +4143,7 @@ def supplier_payments(sid):
     due = float(summary.get('due_total', 0) or 0) if summary else 0
     if amount > round_money(due):
         return jsonify({'ok': False, 'error': 'دفعة المورد أكبر من الرصيد المستحق'}), 400
-    payment_date = _supplier_payment_date(payload.get('payment_date'))
+    payment_date = _supplier_payment_date(payload.get('payment_date'), data=data)
     if not payment_date:
         return jsonify({'ok': False, 'error': 'تاريخ الدفع غير صالح؛ يجب أن يكون اليوم أو خلال آخر 31 يوماً'}), 400
     payments = data.setdefault('supplier_payments', [])
@@ -4180,7 +4181,7 @@ def supplier_payments(sid):
 @app.route('/api/suppliers/due-invoices', methods=['GET'])
 def supplier_due_invoices_api():
     data = load(); rows = supplier_due_invoices(data)
-    today = datetime.now().strftime('%Y-%m-%d')
+    today = business_date(data=data)
     supplier_names = {str(supplier.get('id')): supplier.get('name', '')
                       for supplier in data.get('suppliers', []) or []}
     for row in rows:
@@ -4269,7 +4270,7 @@ def add_material():
         return jsonify({'ok': False, 'error': 'المورد المختار غير موجود'}), 404
     materials = data.setdefault('materials', [])
     new_id = max([int(m.get('id', 0) or 0) for m in materials if isinstance(m, dict)] or [0]) + 1
-    purchase_date = str(payload.get('purchase_date') or datetime.now().strftime('%Y-%m-%d'))[:10]
+    purchase_date = str(payload.get('purchase_date') or business_date(data=data))[:10]
     pending_receipt = payload.get('pending_receipt') is True
     received_at = None if pending_receipt else (str(payload.get('received_at') or '').strip()[:30] or datetime.now().isoformat())
     material = {

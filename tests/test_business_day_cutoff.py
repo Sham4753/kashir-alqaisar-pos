@@ -115,6 +115,52 @@ class BusinessDayCutoffTests(unittest.TestCase):
         self.assertEqual(stored['orders'][0]['timestamp'], '2026-03-09T03:00:00')
         self.assertEqual(len(stored['orders']), 1)
 
+    def test_cutoff_two_groups_all_accounting_defaults_to_business_day(self):
+        data = server.load()
+        data['settings']['business_day_cutoff_hour'] = 2
+        data.update({
+            'debts': [], 'employees': [], 'materials': [], 'suppliers': [{'id': 1, 'name': 'مورد'}],
+            'supplier_payments': [], 'inventory': [],
+        })
+        server.save(data)
+        early = datetime(2026, 12, 16, 1, 30)
+        late = datetime(2026, 12, 16, 2, 10)
+        self.assertEqual(server.business_date(early, data), '2026-12-15')
+        self.assertEqual(server.business_date(late, data), '2026-12-16')
+        self.assertEqual(server.business_date(early, {'settings': {'business_day_cutoff_hour': 0}}), '2026-12-16')
+
+        # كل القيم الافتراضية في المسارات المحاسبية تستخدم business_date(data=data).
+        with patch.object(server, 'business_date', return_value='2026-12-15'):
+            debt = self.request_api('post', '/api/debts', json={'name': 'عميل', 'amount': 10})
+            self.assertEqual(debt.status_code, 200)
+            employee = self.request_api('post', '/api/employees', json={'name': 'موظف', 'salary': 100, 'advance': 0})
+            self.assertEqual(employee.status_code, 200)
+            material = self.request_api('post', '/api/materials', json={
+                'name': 'مادة', 'unit': 'كغ', 'quantity': 1, 'price': 20, 'paid_amount': 0,
+                'supplier_id': 1, 'payment': 'نقدي',
+            })
+            self.assertEqual(material.status_code, 200)
+            payment = self.request_api('post', '/api/suppliers/1/payments', json={'amount': 5, 'payment': 'نقدي'})
+            self.assertEqual(payment.status_code, 201)
+
+        stored = server.load()
+        self.assertEqual(stored['debts'][-1]['date'], '2026-12-15')
+        self.assertEqual(stored['employees'][-1]['start_date'], '2026-12-15')
+        self.assertEqual(stored['materials'][-1]['purchase_date'], '2026-12-15')
+        self.assertEqual(stored['supplier_payments'][-1]['payment_date'], '2026-12-15')
+
+        stored['materials'].append({
+            'id': 99, 'name': 'مادة قديمة', 'quantity': 1, 'unit': 'كغ', 'price': 10,
+            'paid_amount': 0, 'supplier_id': 1, 'purchase_date': '2026-12-15', 'date': '2026-12-15T01:30:00',
+        })
+        server.save(stored)
+        with patch.object(server, 'business_date', return_value='2026-12-15'):
+            current = self.request_api('get', '/api/suppliers/due-invoices').get_json()
+        self.assertFalse(next(row for row in current['invoices'] if row['id'] == 99)['overdue'])
+        with patch.object(server, 'business_date', return_value='2026-12-16'):
+            next_day = self.request_api('get', '/api/suppliers/due-invoices').get_json()
+        self.assertTrue(next(row for row in next_day['invoices'] if row['id'] == 99)['overdue'])
+
 
 if __name__ == '__main__':
     unittest.main()

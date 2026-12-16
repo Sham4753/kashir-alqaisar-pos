@@ -11,7 +11,11 @@
         "_in_report_period",
         "_report_period_orders",
         "_structured_orders_page",
+        "_supplier_payment_date",
         "_today_orders",
+        "add_debt",
+        "add_employee",
+        "add_material",
         "archive_orders",
         "attendance_rows",
         "cashbook_summary_api",
@@ -27,7 +31,9 @@
         "get_analytics",
         "next_daily_order_no",
         "next_order_id",
-        "orders"
+        "orders",
+        "supplier_due_invoices_api",
+        "supplier_payments"
       ],
       "added_definitions": [
         "business_date",
