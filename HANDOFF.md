@@ -2,6 +2,12 @@
 
 **تاريخ الحالة:** 2026-12-16. الفقرات التالية هي الحالة النشطة؛ ما بعدها سجل تاريخي لا يصف حالة الفروع الحالية.
 
+## PR #43 — إصلاح مراجعة تنقل المراكز
+
+- الفرع `feature/navigation-centers-phase1` مبني من `main@92281d5`، وDraft PR [#43](https://github.com/Sham4753/kashir-alqaisar-pos/pull/43) ما زال بلا دمج. أصلح التحديث توليد سمات تبويبات HTML بإزالة الاقتباس الزائد، وجعل اختيار المركز يعتمد على تطابق `path` و`hash` مع fallback لأول تبويب من الصفحة نفسها، ويختار `manager_ops.html` مركز «المنيو والعروض» و`employees.html` مركز «الموظفون» و`employees.html#worker-advances` مركز «الحسابات».
+- أضيفت إعادة رسم للمضيف عند `hashchange`، مع اختبار DOM للحالات بلا hash ومعه وبعد تغييره، وفحص وجود تبويب نشط واحد، وتصفية الأدوار `cashier` و`supervisor` و`manager`. لا تغييرات في الخادم أو البيانات أو واجهات API، ولم تُقرأ أو تُعدّل أي Vault حقيقية.
+- الفحوص المحلية الناجحة: `node tests/navigation.dom.mjs`، `node tests/verify_frontend.mjs`، `node --check app/navigation.js`، `git diff --check`، و`python3 -m unittest tests.test_navigation_contract tests.test_phase4_design_contract -v` (**13 اختبارًا ناجحًا**). الخطوة التالية دفع commit التحديث وانتظار Linux وWindows CI؛ لا دمج قبل «بخير» من المالك و«ادمج».
+
 ## PR‑2 — ساعة نهاية يوم العمل
 
 - الفرع `fix/business-day-cutoff-hour` وطلب المراجعة المسودة [#42](https://github.com/Sham4753/kashir-alqaisar-pos/pull/42) مبنيان على `main@7f7507f`. أُصلحت خمسة مواضع كانت تستخدم تاريخ التقويم بدل `business_date(data=data)`: الديون، تاريخ الشراء الافتراضي، دفعات الموردين، فواتير الموردين المستحقة، وتاريخ بدء الموظف/السلفة.

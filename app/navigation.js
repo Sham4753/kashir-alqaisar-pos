@@ -2,7 +2,6 @@
 (function () {
   'use strict';
 
-  const ROLE_ORDER = { waiter: 1, cashier: 2, supervisor: 3, manager: 4 };
   const centers = [
     {
       id: 'closing', label: 'الإغلاق والتقارير', pages: [
@@ -42,27 +41,57 @@
 
   function currentPage() {
     const path = (window.location.pathname.split('/').pop() || 'index.html').toLowerCase();
-    const hash = window.location.hash || '';
-    return { path, hash };
+    return { path, hash: window.location.hash || '' };
   }
 
-  function isCurrent(href) {
+  function pageUrl(href) {
     const url = new URL(href, window.location.href);
-    const current = currentPage();
-    const path = (url.pathname.split('/').pop() || 'index.html').toLowerCase();
-    if (path !== current.path) return false;
-    return !url.hash || url.hash === current.hash;
+    return {
+      path: (url.pathname.split('/').pop() || 'index.html').toLowerCase(),
+      hash: url.hash || ''
+    };
+  }
+
+  function samePage(page, current) {
+    const target = pageUrl(page.href);
+    return target.path === current.path && target.hash === current.hash;
+  }
+
+  function samePath(page, current) {
+    return pageUrl(page.href).path === current.path;
+  }
+
+  function icon(label) {
+    const first = label.trim().charAt(0);
+    return '<span class="caesar-center-icon" aria-hidden="true">' + first + '</span>';
+  }
+
+  function activeCenter(visible, current) {
+    const exact = visible.find(center => center.pages.some(page => samePage(page, current)));
+    if (exact) return exact;
+    if (!current.hash) {
+      const pageWithoutHash = visible.find(center => center.pages.some(page => {
+        const target = pageUrl(page.href);
+        return target.path === current.path && !target.hash;
+      }));
+      if (pageWithoutHash) return pageWithoutHash;
+    }
+    return visible.find(center => center.pages.some(page => samePath(page, current))) || visible[0];
+  }
+
+  function activePage(page, index, center, current) {
+    if (samePage(page, current)) return true;
+    if (!current.hash) {
+      const firstSamePath = center.pages.findIndex(item => samePath(item, current));
+      return firstSamePath !== -1 && index === firstSamePath;
+    }
+    return false;
   }
 
   function getRole() {
     const bodyRole = document.body && document.body.dataset.role;
     const user = window.caesarUser || window.currentUser || {};
     return String(bodyRole || user.role || 'cashier').toLowerCase();
-  }
-
-  function icon(label) {
-    const first = label.trim().charAt(0);
-    return '<span class="caesar-center-icon" aria-hidden="true">' + first + '</span>';
   }
 
   function render(host, role) {
@@ -72,14 +101,16 @@
     })).filter(center => center.pages.length);
     if (!visible.length) { host.hidden = true; return; }
 
-    const active = visible.find(center => center.pages.some(page => isCurrent(page.href))) || visible[0];
+    const current = currentPage();
+    const active = activeCenter(visible, current);
+    host.hidden = false;
     host.className = 'caesar-center-navigation';
     host.setAttribute('aria-label', 'مراكز النظام');
     host.innerHTML = '<div class="caesar-center-tabs" role="tablist" aria-label="المراكز الأربعة">' +
       visible.map(center => '<a class="caesar-center-tab ' + (center.id === active.id ? 'is-active' : '') + '" href="' + center.pages[0].href + '" role="tab" aria-selected="' + (center.id === active.id) + '" data-center="' + center.id + '">' + icon(center.label) + '<span>' + center.label + '</span></a>').join('') +
       (window.location.pathname.endsWith('/index.html') || window.location.pathname === '/' ? '<button class="caesar-center-more" type="button" data-caesar-more aria-controls="sidebarNav">المزيد</button>' : '') +
       '</div><div class="caesar-page-tabs" role="navigation" aria-label="تبويبات المركز ' + active.label + '">' +
-      active.pages.map(page => '<a class="caesar-page-tab ' + (isCurrent(page.href) ? 'is-active' : '') + '" href="' + page.href + '"' + (isCurrent(page.href) ? ' aria-current="page"' : '') + '" data-center-page="' + page.href + '">' + page.label + '</a>').join('') +
+      active.pages.map((page, index) => '<a class="caesar-page-tab ' + (activePage(page, index, active, current) ? 'is-active' : '') + '" href="' + page.href + '"' + (activePage(page, index, active, current) ? ' aria-current="page"' : '') + ' data-center-page="' + page.href + '">' + page.label + '</a>').join('') +
       '</div>';
     const more = host.querySelector('[data-caesar-more]');
     if (more) more.addEventListener('click', () => document.getElementById('menuToggle')?.click());
@@ -96,10 +127,12 @@
         if (user && user.role) role = String(user.role).toLowerCase();
       }
     } catch (_) { /* الواجهة لا تمنع الصفحة عند تعذر فحص الجلسة */ }
-    hosts.forEach(host => render(host, role));
+    const redraw = () => hosts.forEach(host => render(host, role));
+    redraw();
+    window.addEventListener('hashchange', redraw);
   }
 
-  window.CAESARNavigation = { centers, render, init };
+  window.CAESARNavigation = { centers, render, init, activeCenter, activePage };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init, { once: true });
   else init();
 })();
