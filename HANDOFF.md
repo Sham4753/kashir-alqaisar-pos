@@ -6,7 +6,7 @@
 
 - الفرع `feature/navigation-centers-phase1` مبني من `main@92281d5`، وDraft PR [#43](https://github.com/Sham4753/kashir-alqaisar-pos/pull/43) ما زال بلا دمج. أصلح التحديث توليد سمات تبويبات HTML بإزالة الاقتباس الزائد، وجعل اختيار المركز يعتمد على تطابق `path` و`hash` مع fallback لأول تبويب من الصفحة نفسها، ويختار `manager_ops.html` مركز «المنيو والعروض» و`employees.html` مركز «الموظفون» و`employees.html#worker-advances` مركز «الحسابات».
 - أضيفت إعادة رسم للمضيف عند `hashchange`، مع اختبار DOM للحالات بلا hash ومعه وبعد تغييره، وفحص وجود تبويب نشط واحد، وتصفية الأدوار `cashier` و`supervisor` و`manager`. لا تغييرات في الخادم أو البيانات أو واجهات API، ولم تُقرأ أو تُعدّل أي Vault حقيقية.
-- الفحوص المحلية الناجحة: `node tests/navigation.dom.mjs`، `node tests/verify_frontend.mjs`، `node --check app/navigation.js`، `git diff --check`، و`python3 -m unittest tests.test_navigation_contract tests.test_phase4_design_contract -v` (**13 اختبارًا ناجحًا**). الخطوة التالية دفع commit التحديث وانتظار Linux وWindows CI؛ لا دمج قبل «بخير» من المالك و«ادمج».
+- الفحوص المحلية الناجحة: `node tests/navigation.dom.mjs`، `node tests/verify_frontend.mjs`، `node --check app/navigation.js`، `git diff --check`، و`python3 -m unittest tests.test_navigation_contract tests.test_phase4_design_contract -v` (**13 اختبارًا ناجحًا**). بعد الدفع، نجحت تشغيلات GitHub `50171914920` (Linux وWindows full regression) و`50171914913` (Windows CI/test-and-package)، بما في ذلك البناء دون نشر حزمة. لا دمج قبل «بخير» من المالك و«ادمج».
 
 ## PR‑2 — ساعة نهاية يوم العمل
 
