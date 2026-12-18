@@ -12,6 +12,7 @@ PHASE5_ROUTES = {
     '/api/reports/daily-items/v2', '/api/reports/closing-count/v2',
     '/api/printer/daily-report/v2/print', '/api/printer/closing-count/v2/print',
     '/api/suppliers/due-invoices', '/api/materials/<mid>/receive',
+    '/api/purchases/defaults', '/api/purchases/invoices',
 }
 
 
@@ -48,7 +49,7 @@ class Phase5Boundaries(unittest.TestCase):
                              if entry.elts[1].value in PHASE5_ROUTES | {'/api/business-date'}]
                 phase5 = [entry for entry in additions if entry.elts[1].value in PHASE5_ROUTES]
                 self.assertEqual({entry.elts[1].value for entry in phase5}, PHASE5_ROUTES)
-                self.assertTrue(all(entry.elts[2].id == 'MANAGER_ONLY' for entry in phase5))
+                self.assertTrue(all(entry.elts[2].id == ('MANAGEMENT_ROLES' if entry.elts[1].value == '/api/purchases/defaults' else 'MANAGER_ONLY') for entry in phase5))
                 business_date = [entry for entry in additions if entry.elts[1].value == '/api/business-date']
                 self.assertEqual(len(business_date), 1)
                 self.assertEqual(ast.dump(business_date[0].elts[2]),
