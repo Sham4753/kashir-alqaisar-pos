@@ -12,6 +12,7 @@ PHASE5_ROUTES = {
     '/api/reports/daily-items/v2', '/api/reports/closing-count/v2',
     '/api/printer/daily-report/v2/print', '/api/printer/closing-count/v2/print',
     '/api/suppliers/due-invoices', '/api/materials/<mid>/receive',
+    '/api/purchases/defaults', '/api/purchases/invoices',
 }
 
 
@@ -46,6 +47,6 @@ class Phase5Boundaries(unittest.TestCase):
             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'ROUTE_POLICIES' for t in node.targets):
                 extra = [entry for entry in node.value.elts if entry.elts[1].value in PHASE5_ROUTES]
                 self.assertEqual({entry.elts[1].value for entry in extra}, PHASE5_ROUTES)
-                self.assertTrue(all(entry.elts[2].id == 'MANAGER_ONLY' for entry in extra))
+                self.assertTrue(all(entry.elts[2].id == ('MANAGEMENT_ROLES' if entry.elts[1].value == '/api/purchases/defaults' else 'MANAGER_ONLY') for entry in extra))
                 node.value.elts = [entry for entry in node.value.elts if entry not in extra]
         self.assertEqual(ast.dump(before), ast.dump(after))

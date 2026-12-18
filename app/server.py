@@ -4222,6 +4222,12 @@ def get_materials():
     data = load()
     return jsonify(data.get('materials', []))
 
+@app.route('/api/purchases/defaults', methods=['GET'])
+def purchase_defaults():
+    """القيم الافتراضية لفاتورة الشراء من حالة الخادم لا من ساعة الجهاز."""
+    data = load()
+    return jsonify({'ok': True, 'business_date': business_date(data=data)})
+
 def sync_inventory_add(data, name, unit, qty):
     """يضيف كمية لرصيد المخزون (يبحث بنفس الاسم، وإلا ينشئ مادة جديدة بالمخزون).
     يُستدعى تلقائياً مع كل عملية شراء مادة خام."""
@@ -4302,6 +4308,138 @@ def add_material():
     _record_supplier_audit(data, 'supplier_purchase', {'material_id': new_id, 'supplier_id': supplier_id, 'price': price, 'paid_amount': paid_amount, 'purchase_date': material['purchase_date'], 'received_at': material['received_at']})
     save(data); backup()
     return jsonify({"ok": True, "id": new_id, "due_amount": round(price - paid_amount, 2), 'received_at': material['received_at']})
+
+@app.route('/api/purchases/invoices', methods=['POST'])
+def create_purchase_invoice():
+    """يحفظ فاتورة شراء كاملة في لقطة واحدة بعد التحقق من جميع الأسطر."""
+    if not has_role('manager'):
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    idempotency_key = str(payload.get('idempotency_key', '') or '').strip()[:100]
+    try:
+        supplier_id = int(payload.get('supplier_id'))
+    except (TypeError, ValueError):
+        supplier_id = 0
+    invoice_no = str(payload.get('invoice_no', '') or '').strip()[:100]
+    lines = payload.get('lines')
+    if not idempotency_key or not supplier_id or not invoice_no or not isinstance(lines, list) or not 1 <= len(lines) <= 100:
+        return jsonify({'ok': False, 'error': 'المورد ورقم الفاتورة وسطر واحد على الأقل ومفتاح العملية مطلوبة'}), 400
+
+    # نبقي القراءة والفحص ومفتاح منع التكرار والكتابة ضمن القفل نفسه كي لا
+    # تنجح محاولتان متزامنتان بالمفتاح ذاته.
+    with DATA_LOCK:
+        data = load(run_maintenance=False)
+        requests = data.setdefault('purchase_invoice_requests', {})
+        previous = requests.get(idempotency_key)
+        if previous:
+            return jsonify({**previous, 'already_processed': True}), 200
+        supplier = supplier_by_id(data, supplier_id)
+        if not supplier:
+            return jsonify({'ok': False, 'error': 'المورد المختار غير موجود'}), 404
+        purchase_date = str(payload.get('purchase_date') or business_date(data=data)).strip()[:10]
+        try:
+            invoice_day = datetime.strptime(purchase_date, '%Y-%m-%d').date()
+            today_day = datetime.strptime(business_date(data=data), '%Y-%m-%d').date()
+        except ValueError:
+            return jsonify({'ok': False, 'error': 'تاريخ الفاتورة غير صالح'}), 400
+        if invoice_day > today_day:
+            return jsonify({'ok': False, 'error': 'لا يمكن تسجيل فاتورة بتاريخ مستقبلي'}), 400
+
+        payment_source = str(payload.get('payment_source', '') or '').strip()
+        payment_methods = {'من الصندوق': 'نقدي', 'نقدي': 'نقدي',
+                           'من جيب المالك': 'من جيب المالك', 'شام كاش': 'شام كاش'}
+        payment_method = payment_methods.get(payment_source)
+        if not payment_method:
+            return jsonify({'ok': False, 'error': 'مصدر الدفع غير صالح'}), 400
+
+        validated = []
+        for index, line in enumerate(lines, 1):
+            if not isinstance(line, dict):
+                return jsonify({'ok': False, 'error': f'السطر {index} غير صالح'}), 400
+            name = str(line.get('name', '') or '').strip()[:120]
+            unit = str(line.get('unit', '') or '').strip()[:30]
+            quantity = positive_amount(line.get('quantity'))
+            unit_price = as_money(line.get('unit_price'), None)
+            if not name or not unit or quantity is None or unit_price is None or unit_price <= 0:
+                return jsonify({'ok': False, 'error': f'السطر {index}: أدخل مادة ووحدة وكمية وسعر وحدة صحيحاً'}), 400
+            line_total = round_money(Decimal(str(quantity)) * Decimal(str(unit_price)))
+            if line_total <= 0:
+                return jsonify({'ok': False, 'error': f'إجمالي السطر {index} غير صالح'}), 400
+            validated.append({'name': name, 'unit': unit, 'quantity': quantity,
+                              'unit_price': unit_price, 'price': line_total})
+
+        invoice_total = sum_money(line['price'] for line in validated)
+        paid_total = as_money(payload.get('paid_amount', 0), None)
+        if paid_total is None or paid_total > invoice_total:
+            return jsonify({'ok': False, 'error': 'المبلغ المدفوع يجب أن يكون بين صفر وإجمالي الفاتورة'}), 400
+
+        # لا تُحفظ أي تغييرات قبل انتهاء التحقق من كامل الحمولة أعلاه.
+        invoice_id = uuid.uuid4().hex
+        materials = data.setdefault('materials', [])
+        expenses = data.setdefault('expenses', [])
+        next_id = max([int(row.get('id', 0) or 0) for row in materials if isinstance(row, dict)] or [0]) + 1
+        remaining_paid = paid_total
+        material_ids = []
+        timestamp = datetime.now().isoformat()
+        for line in validated:
+            line_paid = min(line['price'], remaining_paid)
+            remaining_paid = round_money(remaining_paid - line_paid)
+            material = {
+                'id': next_id, 'name': line['name'], 'quantity': line['quantity'], 'unit': line['unit'],
+                'price': line['price'], 'unit_price': line['unit_price'], 'paid_amount': line_paid,
+                'supplier_id': supplier_id, 'invoice_no': invoice_no, 'purchase_invoice_id': invoice_id,
+                'notes': str(payload.get('notes', '') or '').strip()[:240], 'payment': payment_method,
+                'date': timestamp, 'purchase_date': purchase_date, 'received_at': timestamp,
+                'pending_receipt': False, 'created_by': session.get('username', 'نظام محلي')
+            }
+            materials.append(material)
+            material_ids.append(next_id)
+            expenses.append({
+                'material_id': next_id, 'amount': line['price'], 'amount_base': line['price'],
+                'date': timestamp, 'note': f"شراء مادة: {line['name']}", 'supplier_id': supplier_id,
+                'paid_amount': line_paid, 'paid_amount_base': line_paid, 'payment': payment_method,
+                'invoice_no': invoice_no, 'purchase_invoice_id': invoice_id,
+                'created_by': session.get('username', 'نظام محلي')
+            })
+            sync_inventory_add(data, line['name'], line['unit'], line['quantity'])
+            record_inventory_movement(data, line['name'], line['quantity'], 'purchase', unit=line['unit'],
+                                      reference_type='material_purchase', reference_id=next_id,
+                                      note='فاتورة مورد: ' + invoice_no)
+            _record_supplier_audit(data, 'supplier_purchase', {
+                'material_id': next_id, 'supplier_id': supplier_id, 'price': line['price'],
+                'paid_amount': line_paid, 'purchase_date': purchase_date, 'received_at': timestamp,
+                'purchase_invoice_id': invoice_id
+            })
+            next_id += 1
+
+        if paid_total:
+            if payment_method == 'نقدي':
+                record_cash_movement(data, 'out', paid_total, 'شراء مواد خام', channel='cash',
+                                     reference_type='purchase_invoice', reference_id=invoice_id,
+                                     supplier_id=supplier_id, note='فاتورة مشتريات: ' + invoice_no)
+            elif payment_method == 'شام كاش':
+                record_payment_movement(data, 'out', paid_total, reference_type='purchase_invoice',
+                                        reference_id=invoice_id,
+                                        note='فاتورة مشتريات: ' + invoice_no + ' — شام كاش')
+
+        invoice = {
+            'id': invoice_id, 'invoice_no': invoice_no, 'supplier_id': supplier_id,
+            'purchase_date': purchase_date, 'total': invoice_total, 'paid_amount': paid_total,
+            'due_amount': round_money(invoice_total - paid_total), 'payment': payment_method,
+            'material_ids': material_ids, 'created_at': timestamp,
+            'created_by': session.get('username', 'نظام محلي')
+        }
+        data.setdefault('purchase_invoices', []).append(invoice)
+        response_body = {'ok': True, 'invoice': invoice, 'invoice_no': invoice_no,
+                         'line_count': len(validated), 'due_amount': invoice['due_amount']}
+        requests[idempotency_key] = response_body
+        # حدّ النمو يمنع تضخم مفتاح idempotency مع الحفاظ على أحدث الطلبات.
+        if len(requests) > 500:
+            for old_key in list(requests)[:-500]:
+                requests.pop(old_key, None)
+        save(data)
+    backup()
+    return jsonify(response_body), 201
 
 @app.route('/api/materials/<int:mid>/receive', methods=['POST'])
 def receive_material(mid):

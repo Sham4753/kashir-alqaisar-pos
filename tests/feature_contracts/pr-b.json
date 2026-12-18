@@ -2,6 +2,98 @@
   "feature": "pr-b",
   "base": "d4f1c51d166883270f67ddaccac6488b1abaeb59",
   "markup_added": {
+    "raw_materials.html": [
+      [
+        "select",
+        [
+          [
+            "id",
+            "invoiceSupplier"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "invoiceDate"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "invoiceNumber"
+          ]
+        ]
+      ],
+      [
+        "tbody",
+        [
+          [
+            "id",
+            "purchaseInvoiceLines"
+          ]
+        ]
+      ],
+      [
+        "datalist",
+        [
+          [
+            "id",
+            "purchaseMaterialOptions"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "invoiceTotal"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "invoicePaid"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "invoiceDue"
+          ]
+        ]
+      ],
+      [
+        "select",
+        [
+          [
+            "id",
+            "invoicePaymentSource"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "savePurchaseInvoice"
+          ]
+        ]
+      ]
+    ],
     "menu_manager.html": [
       [
         "input",
@@ -34,6 +126,12 @@
       ]
     ]
   },
+  "api_added": {
+    "raw_materials.html": {
+      "/api/purchases/defaults": 1,
+      "/api/purchases/invoices": 1
+    }
+  },
   "modules": {
     "server.py": {
       "changed_definitions": [
@@ -54,10 +152,12 @@
         "_a4_render_command",
         "_dispatch_single_print_job",
         "_record_routing_result",
+        "create_purchase_invoice",
         "enriched_report_api",
         "enriched_report_view",
         "print_enriched_report",
         "printer_profiles_api",
+        "purchase_defaults",
         "test_printer_profile"
       ],
       "removed_statements": [],
@@ -71,10 +171,12 @@
       "changed_definitions": [],
       "added_definitions": [],
       "removed_statements": [
-        "4778d26836efa7b9e87ae9b53b9169da394c513c34db22bbd52d2ffad427aa1d"
+        "4778d26836efa7b9e87ae9b53b9169da394c513c34db22bbd52d2ffad427aa1d",
+        "8fd632d239635a34e4ca14590c436e2e17200eba43385ea30167b7af06a52703"
       ],
       "added_statements": [
-        "8fd632d239635a34e4ca14590c436e2e17200eba43385ea30167b7af06a52703"
+        "8fd632d239635a34e4ca14590c436e2e17200eba43385ea30167b7af06a52703",
+        "28cb2dfd29db10c0a97ce7479c2a567e1573d4b54c7e39e34868a9dbc3745318"
       ]
     }
   }
