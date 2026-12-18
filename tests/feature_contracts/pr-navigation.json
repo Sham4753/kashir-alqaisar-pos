@@ -1,0 +1,24 @@
+{
+  "feature": "navigation centers phase 1",
+  "base": "92281d55ce4b3c2787c9459c9674cc648c0f7623",
+  "scope": "shared center/page tabs, role-aware visibility, and index more button; UI only",
+  "markup_added": {
+    "index.html": [["div", [["data-caesar-navigation", null]]]],
+    "dashboard.html": [["div", [["data-caesar-navigation", null]]]],
+    "shift.html": [["div", [["data-caesar-navigation", null]]]],
+    "daily_guide.html": [["div", [["data-caesar-navigation", null]]]],
+    "analytics.html": [["div", [["data-caesar-navigation", null]]]],
+    "debts.html": [["div", [["data-caesar-navigation", null]]]],
+    "expenses.html": [["div", [["data-caesar-navigation", null]]]],
+    "raw_materials.html": [["div", [["data-caesar-navigation", null]]]],
+    "employees.html": [["div", [["data-caesar-navigation", null]]]],
+    "attendance.html": [["div", [["data-caesar-navigation", null]]]],
+    "menu_manager.html": [["div", [["data-caesar-navigation", null]]]],
+    "manager_ops.html": [["div", [["data-caesar-navigation", null]]]]
+  },
+  "invariants": [
+    "server.py and permissions.py are unchanged",
+    "legacy page IDs, data attributes, API paths, and keyboard shortcut destinations remain unchanged",
+    "no Vault or operational data is read or migrated"
+  ]
+}
