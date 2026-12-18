@@ -30,12 +30,75 @@
           ]
         ]
       ]
+    ],
+    "shift.html": [
+      [
+        "div",
+        [
+          [
+            "id",
+            "reportDateControls"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "reportDate"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "reportDateToday"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "reportDateYesterday"
+          ]
+        ]
+      ]
     ]
   },
   "api_added": {
     "orders_list.html": {
       "/api/auth/me": 1,
       "/api/printer/daily-report/print": 1
+    },
+    "shift.html": {
+      "/api/auth/me": 1,
+      "/api/business-date": 1
+    }
+  },
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "print_daily_items_report",
+        "print_closing_count_report"
+      ],
+      "added_definitions": [
+        "_daily_report_data_exists",
+        "_manual_report_date_error",
+        "business_date_api"
+      ]
+    },
+    "permissions.py": {
+      "removed_statements": [
+        "8fd632d239635a34e4ca14590c436e2e17200eba43385ea30167b7af06a52703"
+      ],
+      "added_statements": [
+        "3aac7b4a76c8b3a985e1202964164f3507d788a6a376529cf05ec10d4a6b34cf"
+      ]
     }
   }
 }

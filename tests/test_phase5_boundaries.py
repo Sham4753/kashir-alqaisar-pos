@@ -45,8 +45,14 @@ class Phase5Boundaries(unittest.TestCase):
         after = ast.parse((ROOT / 'app/permissions.py').read_text(encoding='utf-8-sig'))
         for node in after.body:
             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'ROUTE_POLICIES' for t in node.targets):
-                extra = [entry for entry in node.value.elts if entry.elts[1].value in PHASE5_ROUTES]
-                self.assertEqual({entry.elts[1].value for entry in extra}, PHASE5_ROUTES)
-                self.assertTrue(all(entry.elts[2].id == ('MANAGEMENT_ROLES' if entry.elts[1].value == '/api/purchases/defaults' else 'MANAGER_ONLY') for entry in extra))
-                node.value.elts = [entry for entry in node.value.elts if entry not in extra]
+                additions = [entry for entry in node.value.elts
+                             if entry.elts[1].value in PHASE5_ROUTES | {'/api/business-date'}]
+                phase5 = [entry for entry in additions if entry.elts[1].value in PHASE5_ROUTES]
+                self.assertEqual({entry.elts[1].value for entry in phase5}, PHASE5_ROUTES)
+                self.assertTrue(all(entry.elts[2].id == ('MANAGEMENT_ROLES' if entry.elts[1].value == '/api/purchases/defaults' else 'MANAGER_ONLY') for entry in phase5))
+                business_date = [entry for entry in additions if entry.elts[1].value == '/api/business-date']
+                self.assertEqual(len(business_date), 1)
+                self.assertEqual(ast.dump(business_date[0].elts[2]),
+                                 ast.dump(ast.parse("frozenset({'cashier', 'manager'})").body[0].value))
+                node.value.elts = [entry for entry in node.value.elts if entry not in additions]
         self.assertEqual(ast.dump(before), ast.dump(after))

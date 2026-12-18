@@ -5584,6 +5584,34 @@ def _daily_report_date(value):
         return None
 
 
+def _daily_report_data_exists(data, day):
+    orders = _report_period_orders(data, 'daily', day, day)
+    if orders:
+        return True
+    expenses = _daily_expense_totals(data, day)
+    if any(expenses[key] > 0 for key in ('purchases_total', 'payroll_total', 'other_expenses_total',
+                                         'purchases_on_account', 'supplier_payments_today')):
+        return True
+    cashbook = _daily_cashbook_summary(data, day)
+    return bool(cashbook['cash_in'] or cashbook['cash_out'])
+
+
+def _manual_report_date_error(data, day):
+    if day > business_date(data=data):
+        return 'لا يمكن طباعة تقرير لتاريخ مستقبلي.'
+    if not _daily_report_data_exists(data, day):
+        return 'لا توجد بيانات مبيعات أو مصروفات لهذا اليوم؛ لم تتم الطباعة.'
+    return None
+
+
+@app.route('/api/business-date', methods=['GET'])
+def business_date_api():
+    if not has_role('manager', 'cashier'):
+        return permission_error()
+    data = load()
+    return jsonify({'ok': True, 'business_date': business_date(data=data)})
+
+
 @app.route('/api/reports/daily-items', methods=['GET'])
 def daily_items_report_api():
     if not has_role('manager'):
@@ -5603,6 +5631,9 @@ def print_daily_items_report():
     if not day:
         return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
     data = load()
+    date_error = _manual_report_date_error(data, day)
+    if date_error:
+        return jsonify({'ok': False, 'error': date_error}), 400
     printer = _report_printer_for_manual_print(data) or {}
     is_network = printer.get('connection_mode') == 'network'
     configured = bool(str(printer.get('network_host') or '').strip()) if is_network else bool(str(printer.get('printer_name') or '').strip())
@@ -5637,6 +5668,9 @@ def print_closing_count_report():
     if not day:
         return jsonify({'ok': False, 'error': 'التاريخ غير صالح؛ استخدم YYYY-MM-DD'}), 400
     data = load()
+    date_error = _manual_report_date_error(data, day)
+    if date_error:
+        return jsonify({'ok': False, 'error': date_error}), 400
     printer = _report_printer_for_manual_print(data) or {}
     is_network = printer.get('connection_mode') == 'network'
     configured = bool(str(printer.get('network_host') or '').strip()) if is_network else bool(str(printer.get('printer_name') or '').strip())

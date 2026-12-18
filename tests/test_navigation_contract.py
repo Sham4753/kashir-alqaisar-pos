@@ -1,0 +1,59 @@
+import re
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+APP = ROOT / 'app'
+
+
+class NavigationContractTests(unittest.TestCase):
+    def test_shared_navigation_assets_define_four_centers(self):
+        source = (APP / 'navigation.js').read_text(encoding='utf-8')
+        self.assertEqual(source.count("id: 'closing'"), 1)
+        self.assertEqual(source.count("id: 'accounts'"), 1)
+        self.assertEqual(source.count("id: 'staff'"), 1)
+        self.assertEqual(source.count("id: 'menu'"), 1)
+        self.assertIn("/api/auth/me", source)
+        self.assertIn('aria-current="page"', source)
+
+    def test_navigation_does_not_change_business_or_api_files(self):
+        self.assertTrue((APP / 'navigation.js').exists())
+        self.assertTrue((APP / 'navigation.css').exists())
+        self.assertFalse((APP / 'permissions.py').read_text(encoding='utf-8').find('CAESARNavigation') >= 0)
+
+    def test_target_pages_load_shared_component(self):
+        pages = {
+            'dashboard.html', 'shift.html', 'daily_guide.html', 'analytics.html',
+            'debts.html', 'expenses.html', 'raw_materials.html', 'employees.html',
+            'attendance.html', 'menu_manager.html', 'manager_ops.html', 'index.html'
+        }
+        for name in pages:
+            source = (APP / name).read_text(encoding='utf-8')
+            self.assertIn('data-caesar-navigation', source, name)
+            self.assertIn('/navigation.js', source, name)
+            self.assertIn('/navigation.css', source, name)
+
+    def test_legacy_ids_and_shortcut_script_remain(self):
+        index = (APP / 'index.html').read_text(encoding='utf-8')
+        self.assertIn('id="sidebarNav"', index)
+        self.assertIn('class="cashier-rail"', index)
+        self.assertIn('id="menuToggle"', index)
+        self.assertIn('id="navScrim"', index)
+        for name in ('shift.html', 'employees.html', 'manager_ops.html'):
+            source = (APP / name).read_text(encoding='utf-8')
+            self.assertIn('keyboard-shortcuts.js', source, name)
+
+    def test_required_legacy_destinations_are_still_present(self):
+        checks = {
+            'index.html': ('raw_materials.html', 'settings.html#printing', 'shift.html', 'employees.html'),
+            'employees.html': ('id="worker-advances"',),
+            'shift.html': ('id="printDailyReportButton"', 'id="printClosingCountButton"'),
+        }
+        for name, needles in checks.items():
+            source = (APP / name).read_text(encoding='utf-8')
+            for needle in needles:
+                self.assertIn(needle, source, f'{name}: {needle}')
+
+
+if __name__ == '__main__':
+    unittest.main()

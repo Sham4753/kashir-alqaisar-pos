@@ -182,7 +182,10 @@ class PRSLazyDependencyCoverageTests(unittest.TestCase):
             server.app.before_request_funcs[None] = []
             server._STARTUP_MAINTENANCE_DEFERRED = False
             server.init_database()
-            server.save({'menu': {}, 'orders': [], 'orders_archive': [],
+            server.save({'menu': {}, 'orders': [{'id': 'ORD-COLD-REPORT',
+                         'timestamp': datetime.now().strftime('%Y-%m-%d') + 'T12:00:00',
+                         'total': 1, 'items': [{'name': 'صنف اختبار', 'price': 1, 'quantity': 1}]}],
+                         'orders_archive': [],
                          'settings': {'restaurant': {'name': 'اختبار'}, 'currency': 'SYP',
                                       'printer': {'connection_mode': 'network', 'network_host': '127.0.0.1',
                                                   'network_port': 9100, 'paper_width': 58,
