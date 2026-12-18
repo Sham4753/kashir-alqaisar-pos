@@ -192,6 +192,60 @@ class DailyItemsReportTests(unittest.TestCase):
         response = self.request_api('get', '/api/reports/daily-items?date=not-a-date')
         self.assertEqual(response.status_code, 400)
 
+    def test_manual_print_for_previous_day_uses_only_that_day_and_prints_date(self):
+        previous_day = (datetime.strptime(self.today, '%Y-%m-%d') - timedelta(days=1)).strftime('%Y-%m-%d')
+        data = server.load()
+        data['orders'] = [
+            {'id': 'ORD-PREVIOUS', 'timestamp': previous_day + 'T23:00:00', 'total': 75,
+             'items': [{'name': 'صنف الأمس', 'price': 75, 'quantity': 1}]},
+            {'id': 'ORD-TODAY', 'timestamp': self.today + 'T12:00:00', 'total': 999,
+             'items': [{'name': 'صنف اليوم', 'price': 999, 'quantity': 1}]},
+        ]
+        data['orders_archive'] = []
+        data['expenses'] = []
+        server.save(data)
+        with patch.object(server, 'submit_network_raw_print', return_value={
+            'ok': True, 'status': 'submitted', 'message': 'test print', 'job_id': 'test-job',
+        }) as submit:
+            response = self.request_api('post', '/api/printer/daily-report/print', json={'date': previous_day})
+        self.assertEqual(response.status_code, 200)
+        report = response.get_json()['report']
+        self.assertEqual(report['date'], previous_day)
+        self.assertEqual(report['sales_total'], 75)
+        self.assertEqual([row['name'] for row in report['items']], ['صنف الأمس'])
+        commands = [line[1:].split(server.RECEIPT_US) for line in submit.call_args.args[2].splitlines()]
+        printed_lines = [parts[1] for parts in commands if parts[0] == 'C']
+        self.assertEqual(printed_lines[:2], ['تقرير آخر النهار', 'التاريخ: ' + previous_day])
+        with patch.object(server, 'submit_network_raw_print', return_value={
+            'ok': True, 'status': 'submitted', 'message': 'test print', 'job_id': 'closing-test-job',
+        }) as closing_submit:
+            closing_response = self.request_api('post', '/api/printer/closing-count/print',
+                                                json={'date': previous_day})
+        self.assertEqual(closing_response.status_code, 200)
+        self.assertEqual(closing_response.get_json()['report']['date'], previous_day)
+        closing_text = closing_submit.call_args.args[2]
+        self.assertIn('التاريخ: ' + previous_day, closing_text)
+
+    def test_manual_report_print_rejects_future_date_and_empty_day(self):
+        future_day = (datetime.strptime(self.today, '%Y-%m-%d') + timedelta(days=1)).strftime('%Y-%m-%d')
+        future_response = self.request_api('post', '/api/printer/daily-report/print', json={'date': future_day})
+        self.assertEqual(future_response.status_code, 400)
+        self.assertIn('مستقبلي', future_response.get_json()['error'])
+        empty_day = '2001-01-01'
+        response = self.request_api('post', '/api/printer/closing-count/print', json={'date': empty_day})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('لا توجد بيانات', response.get_json()['error'])
+
+    def test_business_date_api_is_available_to_manager_and_cashier_only(self):
+        for role in ('manager', 'cashier'):
+            self.set_role(role)
+            with self.subTest(role=role):
+                response = self.request_api('get', '/api/business-date')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.get_json()['business_date'], self.today)
+        self.set_role('supervisor')
+        self.assertEqual(self.request_api('get', '/api/business-date').status_code, 403)
+
     def test_manual_report_print_without_printer_returns_400_without_changing_settings(self):
         data = server.load()
         data['settings'].pop('printer', None)

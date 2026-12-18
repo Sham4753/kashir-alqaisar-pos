@@ -56,6 +56,13 @@ class RbacPolicyTests(unittest.TestCase):
         self.assertTrue(role_can_access("POST", "/api/category", "manager"))
         self.assertEqual(allowed_roles_for_request("POST", "/api/category"), frozenset({"manager"}))
 
+    def test_business_date_is_available_to_cashier_and_manager_but_not_supervisor(self):
+        method, path = 'GET', '/api/business-date'
+        self.assertTrue(role_can_access(method, path, 'cashier'))
+        self.assertTrue(role_can_access(method, path, 'manager'))
+        self.assertFalse(role_can_access(method, path, 'supervisor'))
+        self.assertEqual(allowed_roles_for_request(method, path), frozenset({'cashier', 'manager'}))
+
     def test_daily_items_report_and_print_are_manager_only(self):
         routes = (
             ("GET", "/api/reports/daily-items"),

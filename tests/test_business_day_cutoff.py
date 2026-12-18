@@ -65,6 +65,20 @@ class BusinessDayCutoffTests(unittest.TestCase):
         for invalid in (-1, 9, True, 'not-an-hour'):
             self.assertEqual(server.business_day_cutoff_hour({'settings': {'business_day_cutoff_hour': invalid}}), 0)
 
+    def test_business_date_api_default_respects_cutoff_at_0130(self):
+        class FrozenDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return cls(2026, 12, 18, 1, 30)
+
+        data = server.load()
+        data.setdefault('settings', {})['business_day_cutoff_hour'] = 2
+        server.save(data)
+        with patch.object(server, 'datetime', FrozenDateTime):
+            response = self.request_api('get', '/api/business-date')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json()['business_date'], '2026-12-17')
+
     def test_daily_number_rolls_at_cutoff_not_midnight(self):
         data = {'settings': {'business_day_cutoff_hour': 4}, 'daily_order_counter': 0,
                 'orders': [], 'orders_archive': []}
