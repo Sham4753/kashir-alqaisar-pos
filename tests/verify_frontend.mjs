@@ -24,6 +24,7 @@ const shiftPath = resolve(process.cwd(), 'app', 'shift.html');
 const shift = readFileSync(shiftPath, 'utf8');
 const analyticsHtml = analytics;
 const shiftHtml = shift;
+const employeesHtml = readFileSync(resolve(process.cwd(), 'app', 'employees.html'), 'utf8');
 const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/gi)];
 
 function requireText(value, text, message) {
@@ -33,6 +34,16 @@ function requireText(value, text, message) {
 if (!scripts.length) throw new Error('لم يتم العثور على JavaScript لواجهة نقطة البيع');
 if (html.includes('window.print') || html.includes('window.open')) {
   throw new Error('لا يجب أن تستدعي واجهة الإيصال نافذة أو مربع طباعة المتصفح');
+}
+
+// POS already owns its sidebar; the shared top navigation must remain on internal pages only.
+if (html.includes('data-caesar-navigation') || html.includes('/navigation.css')) {
+  throw new Error('شاشة البيع يجب ألا تحتوي شريط navigation العلوي المكرر');
+}
+for (const [name, content] of [['shift.html', shiftHtml], ['employees.html', employeesHtml]]) {
+  for (const marker of ['data-caesar-navigation', '/navigation.css', '/navigation.js']) {
+    requireText(content, marker, `صفحة ${name} يجب أن تبقي ${marker}`);
+  }
 }
 
 // Cache-busted visual layers: POS reads colors only from the shared palette.
@@ -95,6 +106,9 @@ for (const label of ['بيع', 'طلبات', 'مطبخ', 'طاولات', 'توص
 }
 if (html.split('id="total"').length - 1 !== 1 || html.includes('id="subtotal"')) {
   throw new Error('يجب عرض إجمالي واحد فقط في السلة');
+}
+if (!posCss.includes('height: 100dvh') || !posCss.includes('min-height: 0') || !posCss.includes('overflow: auto') || !posCss.includes('position: sticky')) {
+  throw new Error('تخطيط لوحة الطلب والسلة والإجمالي الثابت غير مكتمل');
 }
 if (!posCss.includes('@media (max-width: 1080px)') ||
     !posCss.includes('body.caesar-page-index.cart-open .order-panel') ||

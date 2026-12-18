@@ -25,13 +25,16 @@ class NavigationContractTests(unittest.TestCase):
         pages = {
             'dashboard.html', 'shift.html', 'daily_guide.html', 'analytics.html',
             'debts.html', 'expenses.html', 'raw_materials.html', 'employees.html',
-            'attendance.html', 'menu_manager.html', 'manager_ops.html', 'index.html'
+            'attendance.html', 'menu_manager.html', 'manager_ops.html'
         }
         for name in pages:
             source = (APP / name).read_text(encoding='utf-8')
             self.assertIn('data-caesar-navigation', source, name)
             self.assertIn('/navigation.js', source, name)
             self.assertIn('/navigation.css', source, name)
+        index = (APP / 'index.html').read_text(encoding='utf-8')
+        self.assertNotIn('data-caesar-navigation', index)
+        self.assertNotIn('/navigation.css', index)
 
     def test_legacy_ids_and_shortcut_script_remain(self):
         index = (APP / 'index.html').read_text(encoding='utf-8')

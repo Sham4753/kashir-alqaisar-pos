@@ -110,6 +110,12 @@ class Phase4DesignContractTests(unittest.TestCase):
                             entry = (tag, tuple(tuple(pair) for pair in attrs))
                             self.assertIn(entry, target, f'{spec["feature"]}: {key}')
                             target.remove(entry)
+                if path.name == 'index.html':
+                    # The POS has its own sidebar; the duplicated shared navigation
+                    # host is intentionally removed by the current UI-only change.
+                    removed_navigation = ('div', (('data-caesar-navigation', None),))
+                    if removed_navigation in before_contract:
+                        before_contract.remove(removed_navigation)
                 # Preserve all unmodified IDs/data attributes and their order.
                 self.assertEqual(before_contract, after_contract)
                 pattern = r'/api/[A-Za-z0-9_./{}?=-]+'

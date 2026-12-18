@@ -3,7 +3,6 @@
   "base": "92281d55ce4b3c2787c9459c9674cc648c0f7623",
   "scope": "shared center/page tabs, role-aware visibility, and index more button; UI only",
   "markup_added": {
-    "index.html": [["div", [["data-caesar-navigation", null]]]],
     "dashboard.html": [["div", [["data-caesar-navigation", null]]]],
     "shift.html": [["div", [["data-caesar-navigation", null]]]],
     "daily_guide.html": [["div", [["data-caesar-navigation", null]]]],

@@ -137,10 +137,13 @@ for (const role of ['cashier', 'supervisor']) {
   assertValidAnchors(operational.host);
 }
 
-for (const page of ['index.html', 'dashboard.html', 'shift.html', 'daily_guide.html', 'analytics.html', 'debts.html', 'expenses.html', 'raw_materials.html', 'employees.html', 'attendance.html', 'menu_manager.html', 'manager_ops.html']) {
+for (const page of ['dashboard.html', 'shift.html', 'daily_guide.html', 'analytics.html', 'debts.html', 'expenses.html', 'raw_materials.html', 'employees.html', 'attendance.html', 'menu_manager.html', 'manager_ops.html']) {
   const html = fs.readFileSync(new URL(page, root), 'utf8');
   assert.match(html, /data-caesar-navigation/);
   assert.match(html, /navigation\.js/);
   assert.match(html, /navigation\.css/);
 }
+const posHtml = fs.readFileSync(new URL('index.html', root), 'utf8');
+assert.doesNotMatch(posHtml, /data-caesar-navigation/);
+assert.doesNotMatch(posHtml, /navigation\.css/);
 console.log('navigation DOM contract: ok');
