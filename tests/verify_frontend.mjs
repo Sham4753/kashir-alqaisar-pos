@@ -269,6 +269,10 @@ requireText(shift, "$('printDailyReportButton').hidden=me.role!=='manager'", 'ز
 requireText(shift, "if(me?.role!=='manager')return", 'معالج تقرير الوردية لا يتحقق من دور المدير');
 requireText(shift, "json('/api/printer/daily-report/print'", 'زر الوردية لا يستدعي مسار طباعة التقرير المختصر');
 requireText(shift, 'id="printClosingCountButton"', 'زر طباعة الجرد المستقل غير موجود في صفحة الوردية');
+requireText(shift, 'id="reportDate" type="date"', 'اختيار تاريخ تقارير الوردية غير موجود');
+requireText(shift, 'id="reportDateToday"', 'اختصار اليوم لتقارير الوردية غير موجود');
+requireText(shift, 'id="reportDateYesterday"', 'اختصار أمس لتقارير الوردية غير موجود');
+requireText(shift, "json('/api/business-date')", 'تاريخ التقرير الافتراضي لا يأتي من تاريخ العمل لدى الخادم');
 requireText(shift, "button.hidden=!response.ok||user.role!=='manager'", 'زر الجرد في الوردية يجب أن يظهر للمدير فقط');
 requireText(shift, "json('/api/printer/closing-count/print'", 'زر الجرد في الوردية لا يستدعي مسار الطباعة الجديد');
 if ((shift.match(/\/api\/printer\/daily-report\/print/g) || []).length !== 1 || shift.includes('window.print')) {

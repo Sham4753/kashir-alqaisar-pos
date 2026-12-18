@@ -112,6 +112,7 @@ ROUTE_POLICIES = (
     ("DELETE", "/api/employees/<eid>", MANAGER_ONLY),
     ("POST", "/api/employees/<eid>/pay-salary", MANAGER_ONLY),
     ("POST", "/api/employees/<eid>/advance", MANAGER_ONLY),
+    ("GET", "/api/business-date", frozenset({"cashier", "manager"})),
     ("GET", "/api/shift/users", OPERATIONAL_ROLES),
     ("GET", "/api/shifts", OPERATIONAL_ROLES),
     ("GET", "/api/shifts/cashiers", OPERATIONAL_ROLES),
