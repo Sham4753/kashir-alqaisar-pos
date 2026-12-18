@@ -4310,6 +4310,7 @@ def add_material():
     materials = data.setdefault('materials', [])
     new_id = max([int(m.get('id', 0) or 0) for m in materials if isinstance(m, dict)] or [0]) + 1
     purchase_date = str(payload.get('purchase_date') or business_date(data=data))[:10]
+    paid_date = business_date(data=data)
     pending_receipt = payload.get('pending_receipt') is True
     received_at = None if pending_receipt else (str(payload.get('received_at') or '').strip()[:30] or datetime.now().isoformat())
     material = {
@@ -4317,7 +4318,7 @@ def add_material():
         'paid_amount': paid_amount, 'supplier_id': supplier_id,
         'invoice_no': str(payload.get('invoice_no', '') or '').strip()[:100],
         'notes': str(payload.get('notes', '') or '').strip()[:240], 'payment': payment_method,
-        'date': datetime.now().isoformat(), 'purchase_date': purchase_date,
+        'date': datetime.now().isoformat(), 'purchase_date': purchase_date, 'paid_date': paid_date,
         'received_at': received_at, 'pending_receipt': pending_receipt, 'created_by': session.get('username', 'نظام محلي')
     }
     materials.append(material)
@@ -4339,7 +4340,6 @@ def add_material():
             record_cash_movement(data, 'out', paid_amount, 'شراء مواد خام', channel='cash', reference_type='material_purchase', reference_id=new_id, supplier_id=supplier_id, note='شراء: ' + name)
         elif payment_method == 'شام كاش':
             record_payment_movement(data, 'out', paid_amount, reference_type='material_purchase', reference_id=new_id, note='شراء: ' + name + ' — شام كاش')
-            data['payment_movements'][-1]['timestamp'] = purchase_date + 'T12:00:00'
     _record_supplier_audit(data, 'supplier_purchase', {'material_id': new_id, 'supplier_id': supplier_id, 'price': price, 'paid_amount': paid_amount, 'purchase_date': material['purchase_date'], 'received_at': material['received_at']})
     save(data); backup()
     return jsonify({"ok": True, "id": new_id, "due_amount": round(price - paid_amount, 2), 'received_at': material['received_at']})
@@ -4410,6 +4410,7 @@ def create_purchase_invoice():
 
         # لا تُحفظ أي تغييرات قبل انتهاء التحقق من كامل الحمولة أعلاه.
         invoice_id = uuid.uuid4().hex
+        paid_date = business_date(data=data)
         materials = data.setdefault('materials', [])
         expenses = data.setdefault('expenses', [])
         next_id = max([int(row.get('id', 0) or 0) for row in materials if isinstance(row, dict)] or [0]) + 1
@@ -4424,7 +4425,7 @@ def create_purchase_invoice():
                 'price': line['price'], 'unit_price': line['unit_price'], 'paid_amount': line_paid,
                 'supplier_id': supplier_id, 'invoice_no': invoice_no, 'purchase_invoice_id': invoice_id,
                 'notes': str(payload.get('notes', '') or '').strip()[:240], 'payment': payment_method,
-                'date': timestamp, 'purchase_date': purchase_date, 'received_at': timestamp,
+                'date': timestamp, 'purchase_date': purchase_date, 'paid_date': paid_date, 'received_at': timestamp,
                 'pending_receipt': False, 'created_by': session.get('username', 'نظام محلي')
             }
             materials.append(material)
@@ -4457,11 +4458,10 @@ def create_purchase_invoice():
                 record_payment_movement(data, 'out', paid_total, reference_type='purchase_invoice',
                                         reference_id=invoice_id,
                                         note='فاتورة مشتريات: ' + invoice_no + ' — شام كاش')
-                data['payment_movements'][-1]['timestamp'] = purchase_date + 'T12:00:00'
 
         invoice = {
             'id': invoice_id, 'invoice_no': invoice_no, 'supplier_id': supplier_id,
-            'purchase_date': purchase_date, 'total': invoice_total, 'paid_amount': paid_total,
+            'purchase_date': purchase_date, 'paid_date': paid_date, 'total': invoice_total, 'paid_amount': paid_total,
             'due_amount': round_money(invoice_total - paid_total), 'payment': payment_method,
             'material_ids': material_ids, 'created_at': timestamp,
             'created_by': session.get('username', 'نظام محلي')
@@ -5020,9 +5020,12 @@ def _daily_expense_totals(data, day):
     dated_materials = [m for m in data.get('materials', []) or []
                        if isinstance(m, dict) and not m.get('voided') and str(m.get('purchase_date', m.get('date', '')))[:10] == day]
     result['purchases_on_account'] = round_money(sum_money(max(0, float(m.get('price', 0) or 0) - float(m.get('paid_amount', m.get('price', 0)) or 0)) for m in dated_materials))
-    result['purchases_paid_cash'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in dated_materials if m.get('payment') in {'نقدي', 'من الصندوق'}))
-    result['purchases_paid_owner'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in dated_materials if m.get('payment') == 'من جيب المالك'))
-    result['purchases_paid_sham_cash'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in dated_materials if m.get('payment') == 'شام كاش'))
+    paid_materials = [m for m in data.get('materials', []) or []
+                      if isinstance(m, dict) and not m.get('voided')
+                      and str(m.get('paid_date', m.get('purchase_date', m.get('date', ''))))[:10] == day]
+    result['purchases_paid_cash'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in paid_materials if m.get('payment') in {'نقدي', 'من الصندوق'}))
+    result['purchases_paid_owner'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in paid_materials if m.get('payment') == 'من جيب المالك'))
+    result['purchases_paid_sham_cash'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in paid_materials if m.get('payment') == 'شام كاش'))
     result['supplier_payments_today'] = round_money(sum_money(float(x.get('amount', 0) or 0) for x in data.get('supplier_payments', []) or []
         if not x.get('voided') and str(x.get('payment_date', x.get('date', '')))[:10] == day))
     result['owner_pocket_supplier_payments'] = round_money(result['purchases_paid_owner'] + sum_money(float(x.get('amount', 0) or 0) for x in data.get('supplier_payments', []) or []

@@ -245,6 +245,29 @@ class PurchaseInvoiceTests(unittest.TestCase):
         self.assertTrue(data['materials'][0]['received_at'].startswith(yesterday))
         self.assertTrue(data['inventory_movements'][0]['timestamp'].startswith(yesterday))
 
+    def test_paid_date_follows_money_out_date_not_invoice_date(self):
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        sources = [('من الصندوق', 'purchases_paid_cash'),
+                   ('من جيب المالك', 'purchases_paid_owner'),
+                   ('شام كاش', 'purchases_paid_sham_cash')]
+        for index, (source, report_key) in enumerate(sources):
+            before_cash = server.closing_count_report(server.load(), self.day)['expected_cash']
+            response = self.request(self.payload(
+                [{'name': f'تاريخ الدفع {index}', 'unit': 'قطعة', 'quantity': 1, 'unit_price': 25}],
+                purchase_date=yesterday, paid_amount=25, payment_source=source,
+                invoice_no=f'PAID-DATE-{index}', idempotency_key=f'paid-date-{index}'))
+            self.assertEqual(response.status_code, 201, response.get_json())
+            data = server.load()
+            self.assertEqual(data['materials'][-1]['paid_date'], self.day)
+            self.assertEqual(data['purchase_invoices'][-1]['paid_date'], self.day)
+            self.assertEqual(server._daily_expense_totals(data, yesterday)[report_key], 0)
+            self.assertEqual(server._daily_expense_totals(data, self.day)[report_key], 25)
+            if source == 'من الصندوق':
+                self.assertEqual(server.closing_count_report(data, self.day)['expected_cash'], before_cash - 25)
+                self.assertEqual(server.business_date(data['cash_movements'][-1]['timestamp'], data), self.day)
+            elif source == 'شام كاش':
+                self.assertEqual(server.business_date(data['payment_movements'][-1]['timestamp'], data), self.day)
+
     def test_supplier_statement_is_chronological_and_matches_summary_balance(self):
         self.request(self.payload([{'name': 'كشف', 'unit': 'كغ', 'quantity': 1, 'unit_price': 100}],
                                   paid_amount=20, invoice_no='STAT-1'))
