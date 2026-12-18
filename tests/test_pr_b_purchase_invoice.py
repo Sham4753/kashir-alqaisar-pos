@@ -4,7 +4,7 @@ import os
 import sys
 import tempfile
 import unittest
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -197,6 +197,79 @@ class PurchaseInvoiceTests(unittest.TestCase):
             invoice = self.client.post('/api/purchases/invoices', json=self.payload())
         self.assertEqual(defaults.status_code, 200)
         self.assertIn(invoice.status_code, (401, 403))
+
+
+    def test_daily_purchases_on_account_uses_remaining_line_balance(self):
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        data = server.load()
+        data['materials'] = [{'id': 1, 'name': 'سطر أول', 'price': 30000, 'paid_amount': 20000,
+                              'purchase_date': yesterday, 'supplier_id': 1},
+                             {'id': 2, 'name': 'سطر ثان', 'price': 26502.5, 'paid_amount': 0,
+                              'purchase_date': yesterday, 'supplier_id': 1}]
+        data['expenses'] = []
+        self.assertEqual(server._daily_expense_totals(data, yesterday)['purchases_on_account'], 36502.5)
+
+    def test_owner_paid_invoice_is_reported_without_cash_out(self):
+        response = self.request(self.payload(
+            [{'name': 'مالك', 'unit': 'كغ', 'quantity': 1, 'unit_price': 300}],
+            paid_amount=300, payment_source='من جيب المالك', invoice_no='OWNER-1'))
+        self.assertEqual(response.status_code, 201, response.get_json())
+        data = server.load()
+        report = server.closing_count_report(data, self.day)
+        self.assertEqual(report['purchases_paid_owner'], 300)
+        self.assertEqual(report['owner_pocket_supplier_payments'], 300)
+        self.assertEqual(report['expected_cash'], 0)
+        self.assertEqual(data['cash_movements'], [])
+
+    def test_ten_line_invoice_is_one_due_row_and_one_fifo_payment_closes_it(self):
+        lines = [{'name': f'تجميع {i}', 'unit': 'كغ', 'quantity': 1, 'unit_price': 10} for i in range(10)]
+        response = self.request(self.payload(lines, paid_amount=0, invoice_no='GROUP-10', idempotency_key='group-10'))
+        self.assertEqual(response.status_code, 201, response.get_json())
+        due = server.supplier_due_invoices(server.load(), 1)
+        self.assertEqual(len(due), 1)
+        self.assertEqual(due[0]['line_count'], 10)
+        self.assertEqual(due[0]['total'], 100)
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            payment = self.client.post('/api/suppliers/1/payments', json={
+                'amount': 100, 'payment': 'من جيب المالك', 'payment_date': self.day, 'reference_no': 'GROUP-PAY'})
+        self.assertEqual(payment.status_code, 201, payment.get_json())
+        self.assertEqual(server.supplier_due_invoices(server.load(), 1), [])
+
+    def test_invoice_yesterday_uses_purchase_date_for_receipt_and_inventory_movement(self):
+        yesterday = (date.today() - timedelta(days=1)).isoformat()
+        response = self.request(self.payload(
+            [{'name': 'مؤرخ', 'unit': 'كغ', 'quantity': 2, 'unit_price': 25}],
+            purchase_date=yesterday, invoice_no='YESTERDAY', idempotency_key='yesterday'))
+        self.assertEqual(response.status_code, 201, response.get_json())
+        data = server.load()
+        self.assertTrue(data['materials'][0]['received_at'].startswith(yesterday))
+        self.assertTrue(data['inventory_movements'][0]['timestamp'].startswith(yesterday))
+
+    def test_supplier_statement_is_chronological_and_matches_summary_balance(self):
+        self.request(self.payload([{'name': 'كشف', 'unit': 'كغ', 'quantity': 1, 'unit_price': 100}],
+                                  paid_amount=20, invoice_no='STAT-1'))
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            payment = self.client.post('/api/suppliers/1/payments', json={
+                'amount': 30, 'payment': 'من جيب المالك', 'payment_date': self.day, 'reference_no': 'STAT-PAY'})
+        self.assertEqual(payment.status_code, 201, payment.get_json())
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            response = self.client.get('/api/suppliers/1/statement')
+        body = response.get_json()
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([row['type'] for row in body['entries']], ['invoice', 'payment'])
+        self.assertEqual(body['balance'], server.supplier_summary(server.load())[0]['due_total'])
+        self.assertEqual(body['balance'], 50)
+
+    def test_manual_material_and_expense_support_owner_and_sham_cash_sources(self):
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            material = self.client.post('/api/materials', json={
+                'name': 'مصدر', 'unit': 'قطعة', 'quantity': 1, 'price': 40, 'paid_amount': 40,
+                'supplier_id': 1, 'payment': 'من جيب المالك', 'purchase_date': self.day})
+            expense = self.client.post('/api/expenses', json={'note': 'مصروف شام', 'amount': 15, 'payment': 'شام كاش'})
+        self.assertEqual(expense.status_code, 200, expense.get_json())
+        data = server.load()
+        self.assertFalse(any(row.get('reference_type') == 'material_purchase' for row in data['cash_movements']))
+        self.assertTrue(any(row.get('reference_type') == 'expense' and row.get('channel') == 'wallet/sham_cash' for row in data['payment_movements']))
 
 
 if __name__ == '__main__':

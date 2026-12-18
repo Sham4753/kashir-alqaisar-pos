@@ -53,7 +53,7 @@
                     <input type="text" id="supplierNotes" class="border border-gray-300 rounded-lg px-3 py-2.5" placeholder="ملاحظات (اختياري)">
                 </div>
                 <button onclick="addSupplier()" class="w-full bg-indigo-600 text-white font-bold py-3 rounded-lg hover:bg-indigo-700 transition"> إضافة المورد</button>
-                <div id="supplierSummary" class="space-y-2 max-h-56 overflow-y-auto"></div>
+                <div id="supplierSummary" class="space-y-2 max-h-56 overflow-y-auto"></div><div class="supplier-statement hidden mt-4 border-t pt-4"></div>
             </div>
         </div>
 
@@ -124,7 +124,7 @@
             <select id="newSupplier" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-green-500 outline-none"><option value="">▼ المورد (اختياري)</option></select>
             <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
                 <input type="number" id="newPaid" class="border border-gray-300 rounded-lg px-4 py-2.5" placeholder="المدفوع" step="0.01" min="0">
-                <select id="newPaymentMethod" class="border border-gray-300 rounded-lg px-4 py-2.5"><option value="نقدي">نقدي من الصندوق</option><option value="بطاقة">بطاقة</option></select>
+                <select id="newPaymentMethod" class="border border-gray-300 rounded-lg px-4 py-2.5"><option value="نقدي">نقدي من الصندوق</option><option value="من جيب المالك">من جيب المالك</option><option value="شام كاش">شام كاش</option></select>
                 <input type="date" id="newPurchaseDate" class="border border-gray-300 rounded-lg px-4 py-2.5" title="يوم الشراء على الحساب">
                 <input type="date" id="newReceivedAt" class="border border-gray-300 rounded-lg px-4 py-2.5" title="يوم الاستلام الاختياري">
                 <label class="flex items-center gap-2 text-sm text-amber-700"><input type="checkbox" id="newPendingReceipt"> تأجيل الاستلام (لا يضيف للمخزون حتى زر تم الاستلام)</label>
@@ -374,8 +374,19 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 if (invoiceCurrent) invoiceSelect.value = invoiceCurrent;
                 await loadDueInvoices();
                 const box = document.getElementById('supplierSummary');
-                box.innerHTML = suppliers.length ? suppliers.map(s => `<div class="flex items-center justify-between gap-3 p-3 rounded-lg border bg-indigo-50 border-indigo-100"><div><div class="font-bold text-indigo-900">${escapeHtml(s.name)}</div><div class="text-xs text-gray-500">${escapeHtml(s.phone || 'بدون هاتف')} · ${s.purchase_count} مشتريات · مدفوع ${formatPrice(s.paid_total || 0)}</div></div><div class="text-left"><div class="text-xs text-gray-500">المستحق</div><div class="font-bold ${s.due_total > 0 ? 'text-red-600' : 'text-green-600'}">${formatPrice(s.due_total)}</div>${s.due_total > 0 ? `<button onclick="selectSupplierForPayment(${s.id})" class="mt-1 text-xs bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded">تسجيل دفعة</button>` : ''}</div></div>`).join('') : '<p class="text-sm text-gray-400 text-center">لا يوجد موردون بعد</p>';
+                box.innerHTML = suppliers.length ? suppliers.map(s => `<div class="flex items-center justify-between gap-3 p-3 rounded-lg border bg-indigo-50 border-indigo-100"><div><div class="font-bold text-indigo-900">${escapeHtml(s.name)}</div><div class="text-xs text-gray-500">${escapeHtml(s.phone || 'بدون هاتف')} · ${s.purchase_count} مشتريات · مدفوع ${formatPrice(s.paid_total || 0)}</div></div><div class="text-left"><div class="text-xs text-gray-500">المستحق</div><div class="font-bold ${s.due_total > 0 ? 'text-red-600' : 'text-green-600'}">${formatPrice(s.due_total)}</div><button onclick="showSupplierStatement(${s.id})" class="mt-1 ml-1 text-xs bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded">كشف الحساب</button>${s.due_total > 0 ? `<button onclick="selectSupplierForPayment(${s.id})" class="mt-1 text-xs bg-white border border-indigo-200 text-indigo-700 px-2 py-1 rounded">تسجيل دفعة</button>` : ''}</div></div>`).join('') : '<p class="text-sm text-gray-400 text-center">لا يوجد موردون بعد</p>';
             } catch(e) { console.error(e); }
+        }
+
+        async function showSupplierStatement(id) {
+            try {
+                const response = await fetch('/api/' + 'suppliers/' + id + '/statement');
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر تحميل كشف الحساب');
+                const box = document.querySelector('.supplier-statement');
+                box.classList.remove('hidden');
+                box.innerHTML = `<div class="flex justify-between items-center mb-2"><b>كشف حساب: ${escapeHtml(data.supplier.name)}</b><b class="${data.balance > 0 ? 'text-red-700' : 'text-emerald-700'}">الرصيد الحالي: ${formatPrice(data.balance)}</b></div><div class="overflow-auto"><table class="w-full text-sm"><thead><tr class="border-b text-slate-500"><th class="p-2">التاريخ</th><th class="p-2">البيان</th><th class="p-2">عليه</th><th class="p-2">له</th><th class="p-2">الرصيد</th></tr></thead><tbody>${(data.entries || []).map(row => `<tr class="border-b"><td class="p-2">${escapeHtml(row.date)}</td><td class="p-2">${escapeHtml(row.description)}${row.invoice_no ? ' · ' + escapeHtml(row.invoice_no) : ''}</td><td class="p-2">${formatPrice(row.debit)}</td><td class="p-2">${formatPrice(row.credit)}</td><td class="p-2 font-bold">${formatPrice(row.balance)}</td></tr>`).join('')}</tbody></table></div>`;
+            } catch (e) { showToast(' ' + e.message); }
         }
 
         async function loadDueInvoices() {
