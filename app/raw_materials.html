@@ -40,10 +40,10 @@
 
         </div>
 
-        <div id="cashbookCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+        <div id="cashbookCards" data-manager-only class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
 
         <!-- إدارة الموردين -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secSuppliers')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> إدارة الموردين</h2>
                 <span id="secSuppliers-icon" class="text-gray-400">▲</span>
@@ -59,7 +59,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secSupplierPayments')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> دفعات الموردين</h2>
                 <span id="secSupplierPayments-icon" class="text-gray-400">▼</span>
@@ -82,8 +82,13 @@
             </div>
         </div>
 
+        <div class="flex gap-2 mb-3" role="tablist" aria-label="عمليات المشتريات والمصروفات">
+            <button id="purchaseInvoiceTab" type="button" role="tab" aria-selected="true" onclick="selectPurchasePanel('invoice')" class="rounded-lg bg-emerald-700 text-white px-4 py-2 font-bold">فاتورة مشتريات</button>
+            <button id="quickExpenseTab" type="button" role="tab" aria-selected="false" onclick="selectPurchasePanel('expense')" class="rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold">مصروف سريع</button>
+        </div>
+
         <!-- فاتورة مشتريات متعددة الأسطر -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-emerald-100">
+        <div id="purchaseInvoicePanel" role="tabpanel" class="bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-emerald-100">
             <div class="p-4 border-b bg-emerald-50">
                 <h2 class="text-lg font-bold text-emerald-900">فاتورة مشتريات جديدة</h2>
                 <p class="text-sm text-emerald-800 mt-1">أضف كل المواد في فاتورة واحدة؛ لن يُحفظ أي سطر إذا كان أحد الأسطر غير صالح.</p>
@@ -109,6 +114,23 @@
                     <div><label for="invoicePaymentSource" class="block text-xs text-slate-500 mb-1">مصدر الدفع</label><select id="invoicePaymentSource" class="w-full border rounded-lg px-3 py-2"><option value="من الصندوق">من الصندوق</option><option value="من جيب المالك">من جيب المالك</option><option value="شام كاش">شام كاش</option></select></div>
                 </div>
                 <button id="savePurchaseInvoice" type="button" onclick="submitPurchaseInvoice()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700">حفظ فاتورة المشتريات</button>
+            </div>
+        </div>
+
+        <div id="quickExpensePanel" role="tabpanel" class="hidden bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-amber-100">
+            <div class="p-4 border-b bg-amber-50">
+                <h2 class="text-lg font-bold text-amber-900">مصروف سريع</h2>
+                <p class="text-sm text-amber-800 mt-1">سجّل المصروف اليومي مباشرة ضمن المصاريف المعتادة.</p>
+            </div>
+            <div class="p-4 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                    <div><label for="quickExpenseCategory" class="block text-xs text-slate-500 mb-1">الفئة</label><select id="quickExpenseCategory" class="w-full border rounded-lg px-3 py-2.5"><option value="غاز">غاز</option><option value="ماء">ماء</option><option value="كهرباء">كهرباء</option><option value="مشتريات صغيرة">مشتريات صغيرة</option><option value="مواصلات">مواصلات</option><option value="صيانة">صيانة</option><option value="أخرى">أخرى</option></select></div>
+                    <div><label for="quickExpenseNote" class="block text-xs text-slate-500 mb-1">وصف المصروف</label><input id="quickExpenseNote" class="w-full border rounded-lg px-3 py-2.5" maxlength="200" placeholder="مثال: تعبئة أسطوانة الغاز"></div>
+                    <div><label for="quickExpenseAmount" class="block text-xs text-slate-500 mb-1">المبلغ (ل.س)</label><input id="quickExpenseAmount" type="number" min="0.01" step="0.01" class="w-full border rounded-lg px-3 py-2.5" placeholder="المبلغ"></div>
+                    <div><label for="quickExpenseDate" class="block text-xs text-slate-500 mb-1">تاريخ المصروف</label><input id="quickExpenseDate" type="date" class="w-full border rounded-lg px-3 py-2.5"></div>
+                    <div><label for="quickExpensePayment" class="block text-xs text-slate-500 mb-1">مصدر الدفع</label><select id="quickExpensePayment" class="w-full border rounded-lg px-3 py-2.5"><option value="من الصندوق">من الصندوق</option><option value="من جيب المالك">من جيب المالك</option><option value="شام كاش">شام كاش</option></select></div>
+                </div>
+                <button id="saveQuickExpense" type="button" onclick="submitQuickExpense()" class="w-full bg-amber-600 text-white font-bold py-3 rounded-lg hover:bg-amber-700">حفظ المصروف</button>
             </div>
         </div>
 
@@ -138,7 +160,7 @@
         </div>
 
         <!-- تعديل وحذف مادة -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secEdit')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> تعديل مادة</h2>
                 <span id="secEdit-icon" class="text-gray-400">▼</span>
@@ -161,7 +183,7 @@
         </div>
 
         <!-- سجل المشتريات (كل عملية شراء على حدة) -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secLog')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> سجل المشتريات</h2>
                 <span id="secLog-icon" class="text-gray-400">▼</span>
@@ -174,7 +196,7 @@
         </div>
 
         <!-- رصيد المخزون الفعلي (يتحدث تلقائياً مع الشراء والبيع) -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secInv')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> رصيد المخزون الحالي</h2>
                 <span id="secInv-icon" class="text-gray-400">▼</span>
@@ -185,7 +207,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secMovements')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> سجل حركات المخزون</h2>
                 <span id="secMovements-icon" class="text-gray-400">▼</span>
@@ -212,6 +234,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         let materials = [];
+        let currentRole = 'manager';
         let suppliers = [];
         let supplierPayments = [];
         let currentEditId = null;
@@ -247,6 +270,58 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 const data = await response.json();
                 if (response.ok && data.business_date) document.getElementById('invoiceDate').value = data.business_date;
             } catch (e) { console.error(e); }
+        }
+        async function initializeQuickExpenseDate() {
+            const dateInput = document.getElementById('quickExpenseDate');
+            if (dateInput.value) return;
+            try {
+                const response = await fetch('/api/purchases/defaults');
+                const data = await response.json();
+                if (response.ok && data.business_date) {
+                    dateInput.value = data.business_date;
+                    if (currentRole === 'cashier') {
+                        const [year, month, day] = data.business_date.split('-').map(Number);
+                        const yesterday = new Date(year, month - 1, day);
+                        yesterday.setDate(yesterday.getDate() - 1);
+                        dateInput.min = [yesterday.getFullYear(), String(yesterday.getMonth() + 1).padStart(2, '0'), String(yesterday.getDate()).padStart(2, '0')].join('-');
+                        dateInput.max = data.business_date;
+                    }
+                }
+            } catch (e) { console.error(e); }
+        }
+        function selectPurchasePanel(panel) {
+            const invoice = panel === 'invoice';
+            document.getElementById('purchaseInvoicePanel').classList.toggle('hidden', !invoice);
+            document.getElementById('quickExpensePanel').classList.toggle('hidden', invoice);
+            document.getElementById('purchaseInvoiceTab').setAttribute('aria-selected', String(invoice));
+            document.getElementById('quickExpenseTab').setAttribute('aria-selected', String(!invoice));
+            document.getElementById('purchaseInvoiceTab').className = invoice
+                ? 'rounded-lg bg-emerald-700 text-white px-4 py-2 font-bold'
+                : 'rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold';
+            document.getElementById('quickExpenseTab').className = invoice
+                ? 'rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold'
+                : 'rounded-lg bg-amber-700 text-white px-4 py-2 font-bold';
+            if (!invoice) initializeQuickExpenseDate();
+        }
+        async function submitQuickExpense() {
+            const note = document.getElementById('quickExpenseNote').value.trim();
+            const amount = Number(document.getElementById('quickExpenseAmount').value || 0);
+            if (!note || amount <= 0) return showToast('أدخل وصف المصروف ومبلغاً أكبر من صفر');
+            const button = document.getElementById('saveQuickExpense');
+            button.disabled = true;
+            try {
+                const response = await fetch('/api/expenses', {method:'POST', headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({note, amount, currency:'SYP', exchange_rate:0,
+                        category:document.getElementById('quickExpenseCategory').value,
+                        payment:document.getElementById('quickExpensePayment').value,
+                        date:document.getElementById('quickExpenseDate').value})});
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر حفظ المصروف');
+                document.getElementById('quickExpenseNote').value = '';
+                document.getElementById('quickExpenseAmount').value = '';
+                showToast('تم تسجيل المصروف');
+            } catch (error) { showToast(error.message || 'تعذر حفظ المصروف'); }
+            finally { button.disabled = false; }
         }
         function addInvoiceLine(focus = true) {
             const tbody = document.getElementById('purchaseInvoiceLines');
@@ -345,6 +420,14 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         async function loadMaterials() {
             await loadCurrency();
             try {
+                if (currentRole === 'cashier') {
+                    materials = [];
+                    refreshInvoiceMaterialOptions();
+                    if (!document.querySelector('#purchaseInvoiceLines .invoice-line')) addInvoiceLine(false);
+                    await initializeInvoiceDate();
+                    await loadSuppliers();
+                    return;
+                }
                 const r = await fetch('/api/materials');
                 materials = await r.json();
                 refreshInvoiceMaterialOptions();
@@ -355,6 +438,21 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 renderMaterials();
             } catch(e) { console.error(e); }
             await Promise.all([loadInventory(), loadCashbook(), loadSupplierPayments(), loadInventoryMovements()]);
+        }
+
+        async function initializePurchaseRole() {
+            try {
+                const response = await fetch('/api/auth/me');
+                const user = await response.json();
+                currentRole = user.role || 'manager';
+            } catch (_) { currentRole = 'manager'; }
+            if (currentRole !== 'cashier') return;
+            document.querySelectorAll('[data-manager-only]').forEach(node => { node.hidden = true; });
+            const source = document.getElementById('invoicePaymentSource');
+            if (source) source.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
+            const expenseSource = document.getElementById('quickExpensePayment');
+            if (expenseSource) expenseSource.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
+            document.getElementById('invoicePaid')?.setAttribute('max', '0');
         }
 
         async function loadSuppliers() {
@@ -580,7 +678,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                     total += m.price || 0;
                     return `
                     <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-200">
-                        <div><span class="font-bold">${esc(m.name)}</span><div class="text-xs text-gray-500">${esc((suppliers.find(s => s.id === m.supplier_id)?.name) || 'بدون مورد')}${m.invoice_no ? ' · فاتورة ' + esc(m.invoice_no) : ''}</div></div>
+                        <div><span class="font-bold">${esc(m.name)}</span><div class="text-xs text-gray-500">${esc((suppliers.find(s => s.id === m.supplier_id)?.name) || 'بدون مورد')}${m.invoice_no ? ' · فاتورة ' + esc(m.invoice_no) : ''}</div><div class="text-xs text-slate-500">سجّله: ${esc(m.created_by || 'غير معروف')} · ${esc(({cashier:'كاشير قيصر',supervisor:'مشرف',manager:'مدير'})[m.created_by_role] || m.created_by_role || 'غير محدد')}</div></div>
                         <span class="text-gray-600">${m.quantity} ${esc(m.unit)}</span>
                         <div class="text-left"><span class="text-red-500 font-bold">${formatPrice(m.price||0)}</span><div class="text-xs text-gray-500">مدفوع ${formatPrice(m.paid_amount ?? m.price ?? 0)}</div>${m.received_at ? '<div class="text-xs text-emerald-600">تم الاستلام</div>' : `<button onclick="receiveMaterial(${m.id})" class="text-xs text-amber-700 underline">تم الاستلام</button>`}</div>
                     </div>`;
@@ -704,7 +802,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         document.getElementById('invoicePaid').addEventListener('input', updateInvoiceTotals);
-        loadMaterials();
+        initializePurchaseRole().then(() => loadMaterials());
     </script>
   <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
   <script src="/navigation.js?v=phase1-centers"></script>

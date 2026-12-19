@@ -17,6 +17,7 @@ ALL_ROLES = frozenset(ROLE_LABELS)
 OPERATIONAL_ROLES = frozenset({"cashier", "supervisor", "manager"})
 MANAGEMENT_ROLES = frozenset({"supervisor", "manager"})
 MANAGER_ONLY = frozenset({"manager"})
+CASHIER_PURCHASE_ROLES = frozenset({"cashier", "manager"})
 
 ROLE_PAGE_ACCESS = {
     "index.html": set(OPERATIONAL_ROLES),
@@ -34,7 +35,8 @@ ROLE_PAGE_ACCESS = {
     "printer_settings.html": set(MANAGER_ONLY),
     "menu_manager.html": set(MANAGER_ONLY),
     "employees.html": set(MANAGER_ONLY),
-    "raw_materials.html": set(MANAGEMENT_ROLES),
+    # الكاشير يرى شاشة تسجيل فاتورة الشراء فقط؛ الخادم يحجب بقية أقسامها.
+    "raw_materials.html": set(OPERATIONAL_ROLES),
     "analytics.html": set(MANAGER_ONLY),
     "manager_ops.html": set(MANAGER_ONLY),
     "expenses.html": set(MANAGER_ONLY),
@@ -132,18 +134,19 @@ ROUTE_POLICIES = (
     ("GET", "/api/attendance", OPERATIONAL_ROLES),
     ("POST", "/api/attendance/clock", OPERATIONAL_ROLES),
     ("GET", "/api/materials", MANAGEMENT_ROLES),
-    ("POST", "/api/materials", MANAGER_ONLY),
-    ("GET", "/api/purchases/defaults", MANAGEMENT_ROLES),
-    ("POST", "/api/purchases/invoices", MANAGER_ONLY),
+    ("POST", "/api/materials", CASHIER_PURCHASE_ROLES),
+    ("GET", "/api/purchases/defaults", OPERATIONAL_ROLES),
+    ("POST", "/api/purchases/invoices", CASHIER_PURCHASE_ROLES),
     ("PUT", "/api/materials/<mid>", MANAGER_ONLY),
     ("DELETE", "/api/materials/<mid>", MANAGER_ONLY),
     ("POST", "/api/materials/<mid>/receive", MANAGER_ONLY),
     ("GET", "/api/suppliers", OPERATIONAL_ROLES),
     ("GET", "/api/suppliers/<sid>/payments", MANAGEMENT_ROLES),
     ("GET", "/api/suppliers/due-invoices", MANAGER_ONLY),
+    ("GET", "/api/suppliers/<sid>/statement", MANAGEMENT_ROLES),
     ("POST", "/api/suppliers/<sid>/payments", MANAGER_ONLY),
     ("GET", "/api/expenses", MANAGER_ONLY),
-    ("POST", "/api/expenses", MANAGER_ONLY),
+    ("POST", "/api/expenses", CASHIER_PURCHASE_ROLES),
     ("DELETE", "/api/expenses/<eid>", MANAGER_ONLY),
     ("POST", "/api/orders", OPERATIONAL_ROLES),
     ("GET", "/api/settings/cashier-rounding-limit", OPERATIONAL_ROLES),

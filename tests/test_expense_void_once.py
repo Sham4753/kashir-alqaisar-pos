@@ -19,7 +19,7 @@ class ExpenseVoidOnceTests(unittest.TestCase):
         created = self.client.post('/api/expenses', json={
             'amount': 125, 'note': 'مصروف اختبار', 'payment': 'نقدي'
         })
-        self.assertEqual(created.status_code, 200)
+        self.assertEqual(created.status_code, 201)
         expense_id = created.get_json()['expense']['id']
 
         self.assertEqual(self.client.delete(f'/api/expenses/{expense_id}').status_code, 200)
