@@ -141,7 +141,7 @@ ROUTE_POLICIES = (
     ("DELETE", "/api/materials/<mid>", MANAGER_ONLY),
     ("POST", "/api/materials/<mid>/receive", MANAGER_ONLY),
     ("GET", "/api/suppliers", OPERATIONAL_ROLES),
-    ("GET", "/api/suppliers/<sid>/payments", MANAGER_ONLY),
+    ("GET", "/api/suppliers/<sid>/payments", MANAGEMENT_ROLES),
     ("GET", "/api/suppliers/due-invoices", MANAGER_ONLY),
     ("GET", "/api/suppliers/<sid>/statement", MANAGEMENT_ROLES),
     ("POST", "/api/suppliers/<sid>/payments", MANAGER_ONLY),

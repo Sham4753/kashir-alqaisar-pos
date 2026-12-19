@@ -52,7 +52,7 @@ class RbacPolicyTests(unittest.TestCase):
             ("POST", "/api/materials"): {"cashier", "manager"},
             ("GET", "/api/suppliers"): {"cashier", "supervisor", "manager"},
             ("GET", "/api/materials"): {"supervisor", "manager"},
-            ("GET", "/api/suppliers/1/payments"): {"manager"},
+            ("GET", "/api/suppliers/1/payments"): {"supervisor", "manager"},
             ("GET", "/api/suppliers/due-invoices"): {"manager"},
             ("GET", "/api/suppliers/1/statement"): {"supervisor", "manager"},
             ("POST", "/api/suppliers/1/payments"): {"manager"},
