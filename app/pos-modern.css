@@ -703,9 +703,10 @@ body.caesar-page-index .management-menu-toggle[aria-expanded="true"] {
 body.caesar-page-index .management-menu-toggle .nav-icon { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; color: var(--q-brand); background: var(--q-surface-muted); }
 body.caesar-page-index .management-menu { display: grid; gap: 12px; min-width: 270px; max-width: min(390px, calc(100vw - 24px)); max-height: min(78vh, 680px); padding: 14px; overflow: auto; border: 1px solid var(--q-line); border-radius: 14px; background: var(--q-surface); box-shadow: var(--q-shadow); }
 body.caesar-page-index .management-menu[hidden] { display: none; }
-body.caesar-page-index .management-menu-group { display: grid; gap: 3px; }
-body.caesar-page-index .management-menu-group h3 { margin: 0 0 3px; padding: 3px 6px; color: var(--q-muted); font-size: 11px; font-weight: 900; }
-body.caesar-page-index .management-menu-group a { display: block; padding: 8px 9px; border-radius: 8px; color: var(--q-ink); font-size: 11px; font-weight: 800; text-decoration: none; }
+html body.caesar-page-index .sidebar .management-menu { gap: 6px; max-height: min(78vh, calc(100dvh - 140px)); }
+html body.caesar-page-index .sidebar .management-menu .management-menu-group { display: grid; gap: 2px; }
+html body.caesar-page-index .sidebar .management-menu .management-menu-group h3 { margin: 0 0 1px; padding: 2px 6px; color: var(--q-muted); font-size: 12px; line-height: 1.35; font-weight: 900; }
+html body.caesar-page-index .sidebar .management-menu .management-menu-group a { display: block; min-height: 36px; height: auto; flex-direction: row; padding: 7px 9px; border-radius: 8px; color: var(--q-ink); font-size: 13px; line-height: 1.35; font-weight: 800; text-align: start; text-decoration: none; }
 body.caesar-page-index .management-menu-group a:hover,
 body.caesar-page-index .management-menu-group a.is-active { color: var(--q-brand-strong); background: var(--q-brand-soft); }
 @media (min-width: 1081px) {

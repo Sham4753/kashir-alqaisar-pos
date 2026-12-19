@@ -1,4 +1,5 @@
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -59,6 +60,22 @@ class NavigationContractTests(unittest.TestCase):
             source = sources[name]
             for needle in needles:
                 self.assertIn(needle, source, f'{name}: {needle}')
+
+    def test_legacy_sidebar_destinations_remain_reachable(self):
+        """Every old sidebar href remains in the POS HTML or management registry."""
+        baseline = subprocess.check_output(
+            ['git', 'show', 'd4f1c51d166883270f67ddaccac6488b1abaeb59:app/index.html'],
+            cwd=ROOT, text=True,
+        )
+        legacy = set(re.findall(r'<a\b[^>]*\bhref=["\']([^"\']+)', baseline))
+        index = (APP / 'index.html').read_text(encoding='utf-8')
+        navigation = (APP / 'navigation.js').read_text(encoding='utf-8')
+        reachable = set(re.findall(r'\bhref=["\']([^"\']+)', index))
+        reachable.update(re.findall(r'\bhref:\s*["\']([^"\']+)', navigation))
+        normalize = lambda href: href.lstrip('/')
+        missing = sorted(normalize(href) for href in legacy
+                         if normalize(href) not in {normalize(item) for item in reachable})
+        self.assertEqual([], missing)
 
 
 if __name__ == '__main__':

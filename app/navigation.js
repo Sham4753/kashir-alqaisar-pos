@@ -25,7 +25,7 @@
       ]
     },
     {
-      id: 'menu', label: 'المنيو والعروض والمواد الأولية والقائمة الرقمية', pages: [
+      id: 'menu', label: 'المنيو والمخزون', pages: [
         { href: 'menu_manager.html', label: 'إدارة المنيو', roles: ['manager'] },
         { href: 'manager_ops.html', label: 'مركز المدير', roles: ['manager'] },
         { href: 'manager_ops.html#offers', label: 'العروض والموديفاير', roles: ['manager'] },
