@@ -13,7 +13,11 @@
     "employees.html": [["div", [["data-caesar-navigation", null]]]],
     "attendance.html": [["div", [["data-caesar-navigation", null]]]],
     "menu_manager.html": [["div", [["data-caesar-navigation", null]]]],
-    "manager_ops.html": [["div", [["data-caesar-navigation", null]]]]
+    "manager_ops.html": [["div", [["data-caesar-navigation", null]]]],
+    "index.html": [
+      ["button", [["id", "managementMenuToggle"]]],
+      ["div", [["id", "managementMenu"], ["data-management-menu", null]]]
+    ]
   },
   "invariants": [
     "server.py and permissions.py are unchanged",

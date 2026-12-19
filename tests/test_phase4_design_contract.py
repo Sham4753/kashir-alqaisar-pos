@@ -111,6 +111,21 @@ class Phase4DesignContractTests(unittest.TestCase):
                             self.assertIn(entry, target, f'{spec["feature"]}: {key}')
                             target.remove(entry)
                 if path.name == 'index.html':
+                    # PR-1 intentionally relocates the old sidebar destinations into
+                    # navigation.js. Compare the POS controls and data contracts, but
+                    # not the navigation anchors whose data-zone is being relocated.
+                    def is_relocated_navigation(entry):
+                        tag, attrs = entry
+                        return tag == 'a' and any(key == 'data-zone' for key, _ in attrs)
+
+                    before_contract[:] = [
+                        entry for entry in before_contract
+                        if not is_relocated_navigation(entry)
+                    ]
+                    after_contract[:] = [
+                        entry for entry in after_contract
+                        if not is_relocated_navigation(entry)
+                    ]
                     # The POS has its own sidebar; the duplicated shared navigation
                     # host is intentionally removed by the current UI-only change.
                     removed_navigation = ('div', (('data-caesar-navigation', None),))

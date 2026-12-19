@@ -1,4 +1,5 @@
 import re
+import subprocess
 import unittest
 from pathlib import Path
 
@@ -47,15 +48,34 @@ class NavigationContractTests(unittest.TestCase):
             self.assertIn('keyboard-shortcuts.js', source, name)
 
     def test_required_legacy_destinations_are_still_present(self):
+        navigation = (APP / 'navigation.js').read_text(encoding='utf-8')
         checks = {
-            'index.html': ('raw_materials.html', 'settings.html#printing', 'shift.html', 'employees.html'),
+            'navigation.js': ('raw_materials.html', 'settings.html#printing', 'shift.html', 'employees.html'),
             'employees.html': ('id="worker-advances"',),
             'shift.html': ('id="printDailyReportButton"', 'id="printClosingCountButton"'),
         }
+        sources = {'navigation.js': navigation}
+        sources.update({name: (APP / name).read_text(encoding='utf-8') for name in checks if name != 'navigation.js'})
         for name, needles in checks.items():
-            source = (APP / name).read_text(encoding='utf-8')
+            source = sources[name]
             for needle in needles:
                 self.assertIn(needle, source, f'{name}: {needle}')
+
+    def test_legacy_sidebar_destinations_remain_reachable(self):
+        """Every old sidebar href remains in the POS HTML or management registry."""
+        baseline = subprocess.check_output(
+            ['git', 'show', 'd4f1c51d166883270f67ddaccac6488b1abaeb59:app/index.html'],
+            cwd=ROOT, text=True,
+        )
+        legacy = set(re.findall(r'<a\b[^>]*\bhref=["\']([^"\']+)', baseline))
+        index = (APP / 'index.html').read_text(encoding='utf-8')
+        navigation = (APP / 'navigation.js').read_text(encoding='utf-8')
+        reachable = set(re.findall(r'\bhref=["\']([^"\']+)', index))
+        reachable.update(re.findall(r'\bhref:\s*["\']([^"\']+)', navigation))
+        normalize = lambda href: href.lstrip('/')
+        missing = sorted(normalize(href) for href in legacy
+                         if normalize(href) not in {normalize(item) for item in reachable})
+        self.assertEqual([], missing)
 
 
 if __name__ == '__main__':
