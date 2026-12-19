@@ -14,6 +14,11 @@ PHASE5_ROUTES = {
     '/api/suppliers/due-invoices', '/api/materials/<mid>/receive',
     '/api/purchases/defaults', '/api/purchases/invoices',
 }
+PURCHASE_ROUTE_ROLES = {
+    ('GET', '/api/purchases/defaults'): 'OPERATIONAL_ROLES',
+    ('POST', '/api/purchases/invoices'): 'CASHIER_PURCHASE_ROLES',
+    ('POST', '/api/materials'): 'CASHIER_PURCHASE_ROLES',
+}
 
 
 class Phase5Boundaries(unittest.TestCase):
@@ -49,10 +54,36 @@ class Phase5Boundaries(unittest.TestCase):
                              if entry.elts[1].value in PHASE5_ROUTES | {'/api/business-date'}]
                 phase5 = [entry for entry in additions if entry.elts[1].value in PHASE5_ROUTES]
                 self.assertEqual({entry.elts[1].value for entry in phase5}, PHASE5_ROUTES)
-                self.assertTrue(all(entry.elts[2].id == ('MANAGEMENT_ROLES' if entry.elts[1].value == '/api/purchases/defaults' else 'MANAGER_ONLY') for entry in phase5))
+                for entry in phase5:
+                    method, path, roles = entry.elts
+                    if (method.value, path.value) in PURCHASE_ROUTE_ROLES:
+                        self.assertEqual(roles.id, PURCHASE_ROUTE_ROLES[(method.value, path.value)])
+                    else:
+                        self.assertEqual(roles.id, 'MANAGER_ONLY')
                 business_date = [entry for entry in additions if entry.elts[1].value == '/api/business-date']
                 self.assertEqual(len(business_date), 1)
                 self.assertEqual(ast.dump(business_date[0].elts[2]),
                                  ast.dump(ast.parse("frozenset({'cashier', 'manager'})").body[0].value))
                 node.value.elts = [entry for entry in node.value.elts if entry not in additions]
+                node.value.elts = [entry for entry in node.value.elts
+                                   if not (entry.elts[0].value == 'GET'
+                                           and entry.elts[1].value == '/api/suppliers/<sid>/statement')]
+                for entry in node.value.elts:
+                    method, path, roles = entry.elts
+                    route = (method.value, path.value)
+                    if route == ('POST', '/api/materials'):
+                        entry.elts[2] = ast.Name(id='MANAGER_ONLY', ctx=ast.Load())
+                    elif route == ('POST', '/api/expenses'):
+                        entry.elts[2] = ast.Name(id='MANAGER_ONLY', ctx=ast.Load())
+                    elif route == ('GET', '/api/suppliers/<sid>/payments'):
+                        entry.elts[2] = ast.Name(id='MANAGEMENT_ROLES', ctx=ast.Load())
+            if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'ROLE_PAGE_ACCESS' for t in node.targets):
+                for key, value in zip(node.value.keys, node.value.values):
+                    if isinstance(key, ast.Constant) and key.value == 'raw_materials.html':
+                        node.value.values[node.value.keys.index(key)] = ast.Call(
+                            func=ast.Name(id='set', ctx=ast.Load()),
+                            args=[ast.Name(id='MANAGEMENT_ROLES', ctx=ast.Load())], keywords=[])
+        after.body = [node for node in after.body if not (
+            isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'CASHIER_PURCHASE_ROLES' for t in node.targets)
+        )]
         self.assertEqual(ast.dump(before), ast.dump(after))

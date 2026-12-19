@@ -553,13 +553,15 @@ class SecurityAndPrintTests(unittest.TestCase):
 
     def test_page_role_matrix_covers_all_registered_html_pages(self):
         operational_pages = ('index.html', 'orders_list.html', 'kitchen.html', 'tables.html', 'customers.html', 'delivery.html', 'waiting_screen.html', 'daily_guide.html', 'attendance.html', 'mobile.html')
-        supervisor_pages = ('dashboard.html', 'debts.html', 'raw_materials.html')
+        supervisor_pages = ('dashboard.html', 'debts.html')
         manager_pages = ('settings.html', 'printer_settings.html', 'menu_manager.html', 'analytics.html', 'manager_ops.html', 'expenses.html', 'employees.html')
 
         self.login('cashier', 'cashier-pass')
         for page_name in operational_pages:
             with self.subTest(role='cashier', page=page_name):
                 self.assertEqual(self.page_status(page_name)[0], 200)
+        with self.subTest(role='cashier', page='raw_materials.html'):
+            self.assertEqual(self.page_status('raw_materials.html')[0], 200)
         for page_name in supervisor_pages + manager_pages:
             with self.subTest(role='cashier', denied_page=page_name):
                 self.assertEqual(self.page_status(page_name)[0], 302)

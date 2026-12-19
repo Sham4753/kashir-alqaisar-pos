@@ -33,10 +33,8 @@ class RbacPolicyTests(unittest.TestCase):
             ("DELETE", "/api/employees/1"),
             ("POST", "/api/employees/1/pay-salary"),
             ("POST", "/api/employees/1/advance"),
-            ("POST", "/api/materials"),
             ("PUT", "/api/materials/1"),
             ("DELETE", "/api/materials/1"),
-            ("POST", "/api/expenses"),
             ("DELETE", "/api/expenses/1"),
             ("POST", "/api/suppliers/1/payments"),
         )
@@ -45,6 +43,36 @@ class RbacPolicyTests(unittest.TestCase):
                 self.assertTrue(role_can_access(method, path, "manager"))
                 self.assertFalse(role_can_access(method, path, "cashier"))
                 self.assertFalse(role_can_access(method, path, "supervisor"))
+
+
+    def test_purchase_supplier_route_matrix_is_explicit_for_all_roles(self):
+        allowed = {
+            ("GET", "/api/purchases/defaults"): {"cashier", "supervisor", "manager"},
+            ("POST", "/api/purchases/invoices"): {"cashier", "manager"},
+            ("POST", "/api/materials"): {"cashier", "manager"},
+            ("GET", "/api/suppliers"): {"cashier", "supervisor", "manager"},
+            ("GET", "/api/materials"): {"supervisor", "manager"},
+            ("GET", "/api/suppliers/1/payments"): {"manager"},
+            ("GET", "/api/suppliers/due-invoices"): {"manager"},
+            ("GET", "/api/suppliers/1/statement"): {"supervisor", "manager"},
+            ("POST", "/api/suppliers/1/payments"): {"manager"},
+            ("POST", "/api/expenses"): {"cashier", "manager"},
+            ("GET", "/api/expenses"): {"manager"},
+            ("DELETE", "/api/expenses/1"): {"manager"},
+            ("POST", "/api/suppliers"): {"manager"},
+            ("PUT", "/api/suppliers/1"): {"manager"},
+            ("DELETE", "/api/suppliers/1"): {"manager"},
+            ("PUT", "/api/materials/1"): {"manager"},
+            ("DELETE", "/api/materials/1"): {"manager"},
+            ("POST", "/api/suppliers/1/payments/void"): {"manager"},
+            ("GET", "/api/settings/business-day-cutoff"): {"supervisor", "manager"},
+            ("POST", "/api/settings/business-day-cutoff"): {"manager"},
+        }
+        for route, permitted_roles in allowed.items():
+            method, path = route
+            for role in ("cashier", "supervisor", "manager"):
+                with self.subTest(method=method, path=path, role=role):
+                    self.assertEqual(role_can_access(method, path, role), role in permitted_roles)
 
     def test_supervisor_can_read_materials_but_not_employees_or_spend_money(self):
         self.assertTrue(role_can_access("GET", "/api/materials", "supervisor"))

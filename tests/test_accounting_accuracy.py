@@ -31,7 +31,7 @@ class AccountingAccuracyTests(unittest.TestCase):
             'note': 'اختبار مصروف بالدولار', 'amount': 10, 'currency': 'USD',
             'exchange_rate': 15000, 'category': 'عام', 'payment': 'نقدي'
         })
-        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.status_code, 201)
         self.assertEqual(response.get_json()['expense']['amount_base'], 150000)
 
         cashbook = self.client.get('/api/cashbook/summary').get_json()

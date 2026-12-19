@@ -4,6 +4,64 @@
   "markup_added": {
     "raw_materials.html": [
       [
+        "div",
+        [
+          [
+            "id",
+            "cashbookCards"
+          ],
+          [
+            "data-manager-only",
+            null
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "data-manager-only",
+            null
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "data-manager-only",
+            null
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "purchaseInvoiceTab"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "quickExpenseTab"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "purchaseInvoicePanel"
+          ]
+        ]
+      ],
+      [
         "select",
         [
           [
@@ -92,6 +150,105 @@
             "savePurchaseInvoice"
           ]
         ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "quickExpensePanel"
+          ]
+        ]
+      ],
+      [
+        "select",
+        [
+          [
+            "id",
+            "quickExpenseCategory"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "quickExpenseNote"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "quickExpenseAmount"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "quickExpenseDate"
+          ]
+        ]
+      ],
+      [
+        "select",
+        [
+          [
+            "id",
+            "quickExpensePayment"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "saveQuickExpense"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "data-manager-only",
+            null
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "data-manager-only",
+            null
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "data-manager-only",
+            null
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "data-manager-only",
+            null
+          ]
+        ]
       ]
     ],
     "menu_manager.html": [
@@ -126,31 +283,39 @@
       ]
     ]
   },
+  "markup_removed": {
+    "raw_materials.html": [
+      [
+        "div",
+        [
+          [
+            "id",
+            "cashbookCards"
+          ]
+        ]
+      ]
+    ]
+  },
   "api_added": {
     "raw_materials.html": {
-      "/api/purchases/defaults": 1,
+      "/api/auth/me": 1,
+      "/api/expenses": 1,
+      "/api/purchases/defaults": 2,
       "/api/purchases/invoices": 1
     }
   },
   "modules": {
     "server.py": {
       "changed_definitions": [
-        "_dispatch_print_job",
         "_print_worker",
-        "add_product",
-        "approved_order_items",
-        "print_closing_count_report",
-        "print_daily_items_report",
-        "queue_thermal_print",
-        "render_escpos_raster_payload",
         "reprint_order",
-        "retry_failed_print",
-        "thermal_receipt_text",
-        "update_product"
+        "retry_failed_print"
       ],
       "added_definitions": [
         "_a4_render_command",
+        "_cashier_purchase_date_allowed",
         "_dispatch_single_print_job",
+        "_purchase_actor",
         "_record_routing_result",
         "create_purchase_invoice",
         "enriched_report_api",
@@ -162,22 +327,28 @@
       ],
       "removed_statements": [],
       "added_statements": [
+        "139b9c933a4b3872ebd81fd16b5ff70c30180f8f9170abe83637dc59c88e4f5d",
         "391d2188a50266e0aed23de7a5d59e8766dcfdf7fbec7d8cdedd91ece0c092ac",
-        "e71062601faea0d2d88f16308cfda33b9ac8c2ccc31d3bef46cf054508516dbc",
-        "139b9c933a4b3872ebd81fd16b5ff70c30180f8f9170abe83637dc59c88e4f5d"
+        "e71062601faea0d2d88f16308cfda33b9ac8c2ccc31d3bef46cf054508516dbc"
       ]
     },
     "permissions.py": {
       "changed_definitions": [],
       "added_definitions": [],
       "removed_statements": [
+        "3aac7b4a76c8b3a985e1202964164f3507d788a6a376529cf05ec10d4a6b34cf",
         "4778d26836efa7b9e87ae9b53b9169da394c513c34db22bbd52d2ffad427aa1d",
-        "3aac7b4a76c8b3a985e1202964164f3507d788a6a376529cf05ec10d4a6b34cf"
+        "dfc194f374a58c8b9cce2e97ccc7a721dee25b82b7ebc5022502a6f1ed9124c1"
       ],
       "added_statements": [
+        "425c4de0c14ebca0aba1c9b1ddc67287258fe3e330ed43deff4e060611f2c52d",
+        "54a0e06a5b0883f19fef8e748e4eabb6e990be143d3dadf9a74ed6c2b498b9a8",
         "8fd632d239635a34e4ca14590c436e2e17200eba43385ea30167b7af06a52703",
-        "ae7698113dc33d437fe2ce64f12f307199ccff0901fc3a6aca6951d72a74d854"
+        "ca34806de7fea511a0581096e1a302325c64d44228e19093388d7410154068e9"
       ]
     }
+  },
+  "api_removed": {
+    "raw_materials.html": {}
   }
 }
