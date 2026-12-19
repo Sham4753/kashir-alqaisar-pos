@@ -47,13 +47,16 @@ class NavigationContractTests(unittest.TestCase):
             self.assertIn('keyboard-shortcuts.js', source, name)
 
     def test_required_legacy_destinations_are_still_present(self):
+        navigation = (APP / 'navigation.js').read_text(encoding='utf-8')
         checks = {
-            'index.html': ('raw_materials.html', 'settings.html#printing', 'shift.html', 'employees.html'),
+            'navigation.js': ('raw_materials.html', 'settings.html#printing', 'shift.html', 'employees.html'),
             'employees.html': ('id="worker-advances"',),
             'shift.html': ('id="printDailyReportButton"', 'id="printClosingCountButton"'),
         }
+        sources = {'navigation.js': navigation}
+        sources.update({name: (APP / name).read_text(encoding='utf-8') for name in checks if name != 'navigation.js'})
         for name, needles in checks.items():
-            source = (APP / name).read_text(encoding='utf-8')
+            source = sources[name]
             for needle in needles:
                 self.assertIn(needle, source, f'{name}: {needle}')
 
