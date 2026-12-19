@@ -40,10 +40,10 @@
 
         </div>
 
-        <div id="cashbookCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
+        <div id="cashbookCards" data-manager-only class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
 
         <!-- إدارة الموردين -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secSuppliers')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> إدارة الموردين</h2>
                 <span id="secSuppliers-icon" class="text-gray-400">▲</span>
@@ -59,7 +59,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secSupplierPayments')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> دفعات الموردين</h2>
                 <span id="secSupplierPayments-icon" class="text-gray-400">▼</span>
@@ -138,7 +138,7 @@
         </div>
 
         <!-- تعديل وحذف مادة -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secEdit')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> تعديل مادة</h2>
                 <span id="secEdit-icon" class="text-gray-400">▼</span>
@@ -161,7 +161,7 @@
         </div>
 
         <!-- سجل المشتريات (كل عملية شراء على حدة) -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secLog')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> سجل المشتريات</h2>
                 <span id="secLog-icon" class="text-gray-400">▼</span>
@@ -174,7 +174,7 @@
         </div>
 
         <!-- رصيد المخزون الفعلي (يتحدث تلقائياً مع الشراء والبيع) -->
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secInv')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> رصيد المخزون الحالي</h2>
                 <span id="secInv-icon" class="text-gray-400">▼</span>
@@ -185,7 +185,7 @@
             </div>
         </div>
 
-        <div class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secMovements')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> سجل حركات المخزون</h2>
                 <span id="secMovements-icon" class="text-gray-400">▼</span>
@@ -212,6 +212,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         let materials = [];
+        let currentRole = 'manager';
         let suppliers = [];
         let supplierPayments = [];
         let currentEditId = null;
@@ -345,6 +346,14 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         async function loadMaterials() {
             await loadCurrency();
             try {
+                if (currentRole === 'cashier') {
+                    materials = [];
+                    refreshInvoiceMaterialOptions();
+                    if (!document.querySelector('#purchaseInvoiceLines .invoice-line')) addInvoiceLine(false);
+                    await initializeInvoiceDate();
+                    await loadSuppliers();
+                    return;
+                }
                 const r = await fetch('/api/materials');
                 materials = await r.json();
                 refreshInvoiceMaterialOptions();
@@ -355,6 +364,19 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 renderMaterials();
             } catch(e) { console.error(e); }
             await Promise.all([loadInventory(), loadCashbook(), loadSupplierPayments(), loadInventoryMovements()]);
+        }
+
+        async function initializePurchaseRole() {
+            try {
+                const response = await fetch('/api/auth/me');
+                const user = await response.json();
+                currentRole = user.role || 'manager';
+            } catch (_) { currentRole = 'manager'; }
+            if (currentRole !== 'cashier') return;
+            document.querySelectorAll('[data-manager-only]').forEach(node => { node.hidden = true; });
+            const source = document.getElementById('invoicePaymentSource');
+            if (source) source.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
+            document.getElementById('invoicePaid')?.setAttribute('max', '0');
         }
 
         async function loadSuppliers() {
@@ -704,7 +726,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         document.getElementById('invoicePaid').addEventListener('input', updateInvoiceTotals);
-        loadMaterials();
+        initializePurchaseRole().then(() => loadMaterials());
     </script>
   <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>
   <script src="/navigation.js?v=phase1-centers"></script>

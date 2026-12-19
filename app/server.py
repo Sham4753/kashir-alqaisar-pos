@@ -3990,6 +3990,22 @@ def _supplier_payment_date(value, data=None):
     return text
 
 
+def _cashier_purchase_date_allowed(value, data=None):
+    """يقبل للكاشير تاريخ اليوم أو اليومين السابقين وفق يوم العمل فقط."""
+    today = business_date(data=data)
+    text = str(value or '').strip()[:10]
+    try:
+        parsed = datetime.strptime(text, '%Y-%m-%d').date()
+        today_date = datetime.strptime(today, '%Y-%m-%d').date()
+    except ValueError:
+        return False
+    return today_date - timedelta(days=2) <= parsed <= today_date
+
+
+def _purchase_actor():
+    return session.get('username', 'نظام محلي'), session.get('role', 'cashier')
+
+
 def _supplier_invoice_rows(data, supplier_id=None):
     return sorted([m for m in data.get('materials', []) or []
                    if not m.get('voided') and (supplier_id is None or m.get('supplier_id') == supplier_id)],
@@ -4291,6 +4307,7 @@ def sync_inventory_consume(data, name, qty):
 def add_material():
     """شراء مادة خام: يحدّث الرصيد، يسجل تكلفة الشراء، ويضيف تدفق الصندوق للجزء المدفوع فقط."""
     data = load()
+    cashier = session.get('role') == 'cashier'
     payload = request.get_json(silent=True) or {}
     name = str(payload.get('name', '') or '').strip()[:120]
     unit = str(payload.get('unit', '') or '').strip()[:30]
@@ -4310,6 +4327,10 @@ def add_material():
     materials = data.setdefault('materials', [])
     new_id = max([int(m.get('id', 0) or 0) for m in materials if isinstance(m, dict)] or [0]) + 1
     purchase_date = str(payload.get('purchase_date') or business_date(data=data))[:10]
+    if cashier and not _cashier_purchase_date_allowed(purchase_date, data=data):
+        return jsonify({'ok': False, 'error': 'الكاشير يستطيع تسجيل مشتريات اليوم أو اليومين السابقين فقط'}), 403
+    if cashier and payment_method != 'نقدي' and paid_amount:
+        return jsonify({'ok': False, 'error': 'الكاشير يستطيع الدفع من الصندوق فقط؛ استخدم دينًا بمبلغ مدفوع يساوي صفرًا'}), 403
     paid_date = business_date(data=data)
     pending_receipt = payload.get('pending_receipt') is True
     received_at = None if pending_receipt else (str(payload.get('received_at') or '').strip()[:30] or datetime.now().isoformat())
@@ -4319,14 +4340,15 @@ def add_material():
         'invoice_no': str(payload.get('invoice_no', '') or '').strip()[:100],
         'notes': str(payload.get('notes', '') or '').strip()[:240], 'payment': payment_method,
         'date': datetime.now().isoformat(), 'purchase_date': purchase_date, 'paid_date': paid_date,
-        'received_at': received_at, 'pending_receipt': pending_receipt, 'created_by': session.get('username', 'نظام محلي')
+        'received_at': received_at, 'pending_receipt': pending_receipt,
+        'created_by': _purchase_actor()[0], 'created_by_role': _purchase_actor()[1]
     }
     materials.append(material)
     data.setdefault('expenses', []).append({
         'material_id': new_id, 'amount': price, 'amount_base': price, 'date': material['date'], 'note': f"شراء مادة: {name}",
         'supplier_id': supplier_id, 'paid_amount': paid_amount, 'paid_amount_base': paid_amount,
         'payment': payment_method, 'invoice_no': material['invoice_no'],
-        'created_by': session.get('username', 'نظام محلي')
+        'created_by': _purchase_actor()[0], 'created_by_role': _purchase_actor()[1]
     })
     if material.get('received_at'):
         sync_inventory_add(data, name, unit, quantity)
@@ -4347,8 +4369,9 @@ def add_material():
 @app.route('/api/purchases/invoices', methods=['POST'])
 def create_purchase_invoice():
     """يحفظ فاتورة شراء كاملة في لقطة واحدة بعد التحقق من جميع الأسطر."""
-    if not has_role('manager'):
+    if not has_role('cashier', 'manager'):
         return permission_error()
+    cashier = session.get('role') == 'cashier'
     payload = request.get_json(silent=True) or {}
     idempotency_key = str(payload.get('idempotency_key', '') or '').strip()[:100]
     try:
@@ -4377,7 +4400,9 @@ def create_purchase_invoice():
             today_day = datetime.strptime(business_date(data=data), '%Y-%m-%d').date()
         except ValueError:
             return jsonify({'ok': False, 'error': 'تاريخ الفاتورة غير صالح'}), 400
-        if invoice_day > today_day:
+        if cashier and not _cashier_purchase_date_allowed(purchase_date, data=data):
+            return jsonify({'ok': False, 'error': 'الكاشير يستطيع تسجيل مشتريات اليوم أو اليومين السابقين فقط'}), 403
+        if not cashier and invoice_day > today_day:
             return jsonify({'ok': False, 'error': 'لا يمكن تسجيل فاتورة بتاريخ مستقبلي'}), 400
 
         payment_source = str(payload.get('payment_source', '') or '').strip()
@@ -4407,6 +4432,8 @@ def create_purchase_invoice():
         paid_total = as_money(payload.get('paid_amount', 0), None)
         if paid_total is None or paid_total > invoice_total:
             return jsonify({'ok': False, 'error': 'المبلغ المدفوع يجب أن يكون بين صفر وإجمالي الفاتورة'}), 400
+        if cashier and payment_method != 'نقدي' and paid_total:
+            return jsonify({'ok': False, 'error': 'الكاشير يستطيع الدفع من الصندوق فقط؛ استخدم دينًا بمبلغ مدفوع يساوي صفرًا'}), 403
 
         # لا تُحفظ أي تغييرات قبل انتهاء التحقق من كامل الحمولة أعلاه.
         invoice_id = uuid.uuid4().hex
@@ -4426,7 +4453,8 @@ def create_purchase_invoice():
                 'supplier_id': supplier_id, 'invoice_no': invoice_no, 'purchase_invoice_id': invoice_id,
                 'notes': str(payload.get('notes', '') or '').strip()[:240], 'payment': payment_method,
                 'date': timestamp, 'purchase_date': purchase_date, 'paid_date': paid_date, 'received_at': timestamp,
-                'pending_receipt': False, 'created_by': session.get('username', 'نظام محلي')
+                'pending_receipt': False, 'created_by': _purchase_actor()[0],
+                'created_by_role': _purchase_actor()[1]
             }
             materials.append(material)
             material_ids.append(next_id)
@@ -4435,7 +4463,7 @@ def create_purchase_invoice():
                 'date': timestamp, 'note': f"شراء مادة: {line['name']}", 'supplier_id': supplier_id,
                 'paid_amount': line_paid, 'paid_amount_base': line_paid, 'payment': payment_method,
                 'invoice_no': invoice_no, 'purchase_invoice_id': invoice_id,
-                'created_by': session.get('username', 'نظام محلي')
+                'created_by': _purchase_actor()[0], 'created_by_role': _purchase_actor()[1]
             })
             sync_inventory_add(data, line['name'], line['unit'], line['quantity'])
             record_inventory_movement(data, line['name'], line['quantity'], 'purchase', unit=line['unit'],
@@ -4464,7 +4492,7 @@ def create_purchase_invoice():
             'purchase_date': purchase_date, 'paid_date': paid_date, 'total': invoice_total, 'paid_amount': paid_total,
             'due_amount': round_money(invoice_total - paid_total), 'payment': payment_method,
             'material_ids': material_ids, 'created_at': timestamp,
-            'created_by': session.get('username', 'نظام محلي')
+            'created_by': _purchase_actor()[0], 'created_by_role': _purchase_actor()[1]
         }
         data.setdefault('purchase_invoices', []).append(invoice)
         response_body = {'ok': True, 'invoice': invoice, 'invoice_no': invoice_no,
