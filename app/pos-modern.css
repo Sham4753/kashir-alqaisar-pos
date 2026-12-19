@@ -675,3 +675,52 @@ body.caesar-page-index .supplier-due-amount { grid-column:2; grid-row:1 / span 2
 body.caesar-page-index .supplier-due-overdue { grid-column:1; color:var(--q-danger); font-size:10px; font-weight:900; }
 body.caesar-page-index .supplier-due-link { min-height:42px; display:grid; place-items:center; border-radius:9px; color:var(--q-on-brand); background:var(--q-brand); font-size:11px; font-weight:900; text-decoration:none; }
 @media (max-width:600px) { body.caesar-page-index .supplier-due-toggle { min-height:40px; padding-inline:8px; font-size:10px; } body.caesar-page-index .supplier-due-panel { inset-inline-end:0; width:min(360px,calc(100vw - 20px)); max-height:min(65dvh,500px); padding:12px; } }
+
+/* PR-1: compact operational rail with a permission-aware management menu. */
+body.caesar-page-index .management-menu-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: var(--q-ink);
+  background: transparent;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: start;
+}
+body.caesar-page-index .management-menu-toggle:hover,
+body.caesar-page-index .management-menu-toggle[aria-expanded="true"] {
+  color: var(--q-brand-strong);
+  background: var(--q-brand-soft);
+  border-color: var(--q-line);
+}
+body.caesar-page-index .management-menu-toggle .nav-icon { display: grid; place-items: center; width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; color: var(--q-brand); background: var(--q-surface-muted); }
+body.caesar-page-index .management-menu { display: grid; gap: 12px; min-width: 270px; max-width: min(390px, calc(100vw - 24px)); max-height: min(78vh, 680px); padding: 14px; overflow: auto; border: 1px solid var(--q-line); border-radius: 14px; background: var(--q-surface); box-shadow: var(--q-shadow); }
+body.caesar-page-index .management-menu[hidden] { display: none; }
+body.caesar-page-index .management-menu-group { display: grid; gap: 3px; }
+body.caesar-page-index .management-menu-group h3 { margin: 0 0 3px; padding: 3px 6px; color: var(--q-muted); font-size: 11px; font-weight: 900; }
+body.caesar-page-index .management-menu-group a { display: block; padding: 8px 9px; border-radius: 8px; color: var(--q-ink); font-size: 11px; font-weight: 800; text-decoration: none; }
+body.caesar-page-index .management-menu-group a:hover,
+body.caesar-page-index .management-menu-group a.is-active { color: var(--q-brand-strong); background: var(--q-brand-soft); }
+@media (min-width: 1081px) {
+  body.caesar-page-index .management-menu { position: fixed; z-index: 90; inset-inline-start: 96px; inset-block-start: 120px; }
+  body.caesar-page-index .sidebar { overflow: visible; }
+  body.caesar-page-index .sidebar .nav { overflow: visible; }
+  html body.caesar-page-index .sidebar .management-menu-toggle { flex-direction: column; justify-content: center; gap: 3px; min-height: 60px; padding: 6px 2px; font-size: 9px; text-align: center; color: var(--q-rail-muted) !important; }
+  html body.caesar-page-index .sidebar .management-menu-toggle .nav-icon { background: transparent; color: inherit; }
+  html body.caesar-page-index .sidebar .management-menu-toggle:hover,
+  html body.caesar-page-index .sidebar .management-menu-toggle[aria-expanded="true"] { color: var(--q-rail-accent) !important; background: color-mix(in srgb,var(--q-rail-accent) 12%,var(--q-rail-bg)); border-color: transparent; }
+}
+@media (max-width: 1080px) {
+  body.caesar-page-index .management-menu { margin-top: 4px; }
+  body.caesar-page-index .management-menu-toggle { color: var(--q-rail-text); }
+  body.caesar-page-index .management-menu-toggle .nav-icon { color: var(--q-rail-accent); background: transparent; }
+  body.caesar-page-index .management-menu-group a { color: var(--q-rail-text); }
+  body.caesar-page-index .management-menu-group h3 { color: var(--q-rail-muted); }
+}

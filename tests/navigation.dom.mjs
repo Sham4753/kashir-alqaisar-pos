@@ -87,7 +87,7 @@ function assertOneActive(host) {
 {
   const state = await boot('/manager_ops.html', '', 'manager');
   assert.equal(activeCenterTabs(state.host)[0].getAttribute('data-center'), 'menu');
-  assert.equal(activePageTabs(state.host)[0].getAttribute('href'), 'manager_ops.html#offers');
+  assert.equal(activePageTabs(state.host)[0].getAttribute('href'), 'manager_ops.html');
   assertOneActive(state.host);
   assertValidAnchors(state.host);
 }
@@ -129,7 +129,7 @@ for (const role of ['cashier', 'supervisor']) {
   const visibleCenters = hidden.host.anchors
     .filter(anchor => anchor.getAttribute('data-center'))
     .map(anchor => anchor.getAttribute('data-center'));
-  assert.deepEqual([...new Set(visibleCenters)], role === 'cashier' ? ['closing'] : ['closing', 'accounts']);
+    assert.deepEqual([...new Set(visibleCenters)], role === 'cashier' ? ['closing', 'menu', 'customers'] : ['closing', 'accounts', 'menu', 'customers']);
   const operational = await boot('/shift.html', '', role);
   assert.equal(operational.host.hidden, false);
   assert.equal(activeCenterTabs(operational.host)[0].getAttribute('data-center'), 'closing');
