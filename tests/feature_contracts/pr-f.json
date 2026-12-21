@@ -45,11 +45,16 @@
         "_report_printer_for_manual_print"
       ],
       "removed_statements": [],
-      "added_statements": [],
+      "added_statements": [
+        "c2ba4aa71709aca8cb207fb863cbc46fc3000754d74c035627b3c7220e55c0d3",
+        "b4d19b66d79654c9333447f3cdc0bca154fc68be51f7e6f9d339d10a679ed6dd",
+        "0bd366a96ddbd8b7b3f1cdf76ef2e2b1ac3afacf0291d450471a6711cf9765c3"
+      ],
       "changed_from_main": [
         "_dispatch_single_print_job",
         "add_product",
         "approved_order_items",
+        "close_shift",
         "enriched_report_view",
         "print_closing_count_report",
         "print_daily_items_report",
@@ -66,7 +71,20 @@
         "_aggregate_report_payment_commands",
         "_daily_report_department_sections",
         "_daily_report_payment_summary",
-        "_report_printer_for_manual_print"
+        "_report_printer_for_manual_print",
+        "_telegram_settings",
+        "_telegram_public_status",
+        "_telegram_safe_state",
+        "_telegram_backup_file",
+        "_telegram_send_backup",
+        "_telegram_after_close",
+        "telegram_settings_endpoint",
+        "telegram_pairing_qr",
+        "telegram_pair_candidates",
+        "telegram_add_recipient",
+        "telegram_delete_recipient",
+        "telegram_test_message",
+        "telegram_backup_now"
       ]
     }
   }
