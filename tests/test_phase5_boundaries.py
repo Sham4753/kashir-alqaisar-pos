@@ -13,6 +13,7 @@ PHASE5_ROUTES = {
     '/api/printer/daily-report/v2/print', '/api/printer/closing-count/v2/print',
     '/api/suppliers/due-invoices', '/api/materials/<mid>/receive',
     '/api/purchases/defaults', '/api/purchases/invoices',
+    '/api/purchases/invoices/<invoice_id>/void',
 }
 PURCHASE_ROUTE_ROLES = {
     ('GET', '/api/purchases/defaults'): 'OPERATIONAL_ROLES',

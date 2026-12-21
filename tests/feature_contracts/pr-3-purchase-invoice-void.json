@@ -1,0 +1,22 @@
+{
+  "feature": "PR-3 purchase invoice void",
+  "modules": {
+    "server.py": {
+      "changed_definitions": ["create_purchase_invoice", "_daily_expense_totals"],
+      "added_definitions": ["_business_day_after_void", "_purchase_invoice_for_id", "void_purchase_invoice"]
+    },
+    "permissions.py": {
+      "removed_statements": ["065b7aab071453cd613814528c2a90da22110219f76653af1894c5d2bcb2b7ce"],
+      "added_statements": ["f3f9474cc120fcddc4dc0bf1c6f750e2d11e79f10681be797c22c2842acb07fb"]
+    }
+  },
+  "markup_added": {
+    "raw_materials.html": [["input", [["id", "showVoidedPurchases"]]]]
+  },
+  "api_added": {
+    "raw_materials.html": {
+      "/api/purchases/invoices": 1,
+      "/api/purchases/invoices/": 2
+    }
+  }
+}
