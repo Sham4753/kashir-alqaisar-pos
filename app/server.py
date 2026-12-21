@@ -4093,6 +4093,16 @@ def supplier_payment_rows(data, supplier_id):
     return [row for row in data.get('supplier_payments', []) if row.get('supplier_id') == supplier_id and not row.get('voided')]
 
 
+def _supplier_balance_raw(data, supplier_id):
+    """الرصيد الحقيقي للمورد؛ الموجب مستحق والسالب فائض دفع."""
+    rows = [m for m in data.get('materials', []) or []
+            if m.get('supplier_id') == supplier_id and not m.get('voided')]
+    purchase_total = sum_money(m.get('price', 0) or 0 for m in rows)
+    purchase_paid = sum_money(m.get('paid_amount', m.get('price', 0)) or 0 for m in rows)
+    later_paid = sum_money(row.get('amount', 0) or 0 for row in supplier_payment_rows(data, supplier_id))
+    return round_money(purchase_total - purchase_paid - later_paid)
+
+
 def supplier_summary(data):
     suppliers = data.get('suppliers', [])
     purchases = data.get('materials', [])
@@ -4107,7 +4117,7 @@ def supplier_summary(data):
         paid_total = sum_money((purchase_paid, later_paid))
         result.append({**supplier, 'purchase_total': purchase_total, 'paid_at_purchase': purchase_paid,
                        'later_paid': later_paid, 'paid_total': paid_total,
-                       'due_total': max(0, round_money(purchase_total - paid_total)),
+                       'due_total': round_money(purchase_total - paid_total),
                        'purchase_count': len(rows), 'payment_count': len(later_payments)})
     return result
 
@@ -4623,6 +4633,15 @@ def void_purchase_invoice(invoice_id):
                                 or p.get('material_id') in material_ids)), None)
         if linked_payment:
             return jsonify({'ok': False, 'error': 'لا يمكن إلغاء الفاتورة قبل إلغاء دفعة السداد المخصصة لها'}), 409
+
+        supplier_id = invoice.get('supplier_id')
+        invoice_due = round_money(float(invoice.get('total', 0) or 0) -
+                                  float(invoice.get('paid_amount', 0) or 0))
+        projected_supplier_balance = round_money(_supplier_balance_raw(work, supplier_id) - invoice_due)
+        if projected_supplier_balance < 0:
+            excess = round_money(abs(projected_supplier_balance))
+            return jsonify({'ok': False, 'error':
+                            f'لا يمكن الإلغاء: دفعات السداد للمورد ({excess:g}) تفوق المستحق بعد الإلغاء؛ عدّل/ألغِ دفعة السداد أولاً'}), 409
 
         shortages = []
         for material in materials:
@@ -5262,6 +5281,25 @@ def _daily_expense_totals(data, day):
     return result
 
 
+def _purchase_void_report_details(data, day):
+    """يعيد أسطر إلغاء المشتريات التي يجب عرضها في تقرير يوم التصحيح."""
+    voided_today_total = 0.0
+    corrections = []
+    for invoice in data.get('purchase_invoices', []) or []:
+        if not invoice.get('voided') or str(invoice.get('voided_business_date', ''))[:10] != str(day)[:10]:
+            continue
+        total = round_money(invoice.get('total', 0) or 0)
+        voided_today_total = round_money(voided_today_total + total)
+        invoice_day = str(invoice.get('purchase_date', ''))[:10]
+        paid = round_money(invoice.get('paid_amount', 0) or 0)
+        if invoice_day < str(day)[:10] and paid and invoice.get('payment') in {'نقدي', 'من الصندوق'}:
+            corrections.append({'label': 'تصحيح: إلغاء فاتورة مشتريات سابقة',
+                                'amount': paid, 'invoice_no': invoice.get('invoice_no', '')})
+    return {'voided_purchases_today_total': voided_today_total,
+            'purchase_void_corrections': corrections,
+            'purchase_void_correction_total': round_money(sum_money(row['amount'] for row in corrections))}
+
+
 def daily_items_report(data, report_date=None):
     """يجمع أصناف ومجاميع المبيع والمصروفات الفعلية ليوم محدد بالليرة السورية."""
     day = str(report_date or business_date(data=data))
@@ -5293,7 +5331,8 @@ def daily_items_report(data, report_date=None):
     return {'date': day, 'currency': 'SYP', 'items': rows,
             'item_count': len(rows), 'quantity_total': float(quantity_total),
             'sales_total': sales_total, 'sales_total_base': round_money(sales_total),
-            **expenses, 'net_total': net_total, 'sham_cash_total': round_money(sham_cash_total)}
+            **expenses, **_purchase_void_report_details(data, day),
+            'net_total': net_total, 'sham_cash_total': round_money(sham_cash_total)}
 
 
 def _closing_count_category_sales(data, orders, sales_total):
@@ -5415,7 +5454,7 @@ def closing_count_report(data, report_date=None):
         'other_expenses_paid_cash': expenses.get('other_expenses_paid_cash', 0),
         'other_expenses_paid_owner': expenses.get('other_expenses_paid_owner', 0),
         'other_expenses_paid_sham_cash': expenses.get('other_expenses_paid_sham_cash', 0),
-        'net_total': net_total, **cashbook,
+        'net_total': net_total, **cashbook, **_purchase_void_report_details(data, day),
     }
 
 
@@ -5465,6 +5504,10 @@ def thermal_closing_count_structured(data, report):
         value = report.get(key, 0)
         if round_money(value):
             lines.append(cmd('KV', label, money(value)))
+    if round_money(report.get('voided_purchases_today_total', 0)):
+        lines.append(cmd('KV', 'فواتير ملغاة اليوم', money(report.get('voided_purchases_today_total'))))
+    for correction in report.get('purchase_void_corrections', []) or []:
+        lines.append(cmd('KV', correction.get('label', 'تصحيح: إلغاء فاتورة مشتريات سابقة'), money(correction.get('amount', 0))))
     lines.append(cmd('KV', 'الصافي', money(report.get('net_total', 0)), 1))
     if report.get('opening_cash') is not None:
         lines.append(cmd('KV', 'الرصيد الافتتاحي', money(report.get('opening_cash'))))
@@ -5507,6 +5550,10 @@ def thermal_daily_items_structured(data, report):
                        ('مدفوعات موردين سابقة', 'supplier_payments_today'), ('من جيب المالك', 'owner_pocket_supplier_payments')):
         if round_money(report.get(key, 0)):
             lines.append(cmd('C', f"{label} = {money(report.get(key, 0))} ل.س"))
+    if round_money(report.get('voided_purchases_today_total', 0)):
+        lines.append(cmd('C', f"فواتير ملغاة اليوم = {money(report.get('voided_purchases_today_total'))} ل.س"))
+    for correction in report.get('purchase_void_corrections', []) or []:
+        lines.append(cmd('C', f"{correction.get('label', 'تصحيح: إلغاء فاتورة مشتريات سابقة')} = {money(correction.get('amount', 0))} ل.س"))
     return '\n'.join(lines)
 
 

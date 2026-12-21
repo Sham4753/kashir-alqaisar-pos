@@ -56,6 +56,7 @@ class PRFBoundaries(unittest.TestCase):
                             set(self.pr_s_server_spec.get('changed_definitions', [])) |
                             set(self.pr_2_server_spec.get('changed_definitions', [])) |
                             set(self.pr_a_server_spec.get('changed_definitions', [])) |
+                            set(self.pr_3_server_spec.get('changed_definitions', [])) |
                             {'_a4_render_command'})  # PR-S defers its rendering dependencies.
         expected_changed &= self.before_defs.keys()
         expected_added = (set(self.server_spec['added_from_main']) |

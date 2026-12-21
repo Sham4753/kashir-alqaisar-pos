@@ -132,6 +132,66 @@ class PurchaseInvoiceVoidTests(unittest.TestCase):
         self.assertEqual(data['payment_movements'], [])
         self.assertEqual(server.supplier_summary(data)[0]['due_total'], 0)
 
+    def test_general_supplier_payment_blocks_void_and_preserves_payment(self):
+        invoice = self.post_invoice(paid=0, key='general-payment', no='GENERAL-PAYMENT')
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            payment = self.client.post('/api/suppliers/1/payments', json={
+                'amount': 40, 'payment': 'نقدي', 'payment_date': self.today,
+                'reference_no': 'PAY-40'
+            })
+        self.assertEqual(payment.status_code, 201, payment.get_json())
+        response = self.void(invoice['id'])
+        self.assertEqual(response.status_code, 409)
+        self.assertIn('دفعات السداد للمورد (40)', response.get_json()['error'])
+        data = server.load()
+        self.assertFalse(data['purchase_invoices'][0].get('voided'))
+        self.assertEqual(server.supplier_summary(data)[0]['due_total'], 60)
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            statement = self.client.get('/api/suppliers/1/statement').get_json()
+        self.assertEqual(statement['balance'], 60)
+        self.assertEqual(len(data['supplier_payments']), 1)
+
+    def test_general_supplier_payment_can_be_allocated_to_other_invoice(self):
+        first = self.post_invoice(paid=0, key='invoice-a', no='A', quantity=2, price=50)
+        self.post_invoice(paid=0, key='invoice-b', no='B', quantity=2, price=50)
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            payment = self.client.post('/api/suppliers/1/payments', json={
+                'amount': 40, 'payment': 'نقدي', 'payment_date': self.today,
+                'reference_no': 'PAY-40-B'
+            })
+        self.assertEqual(payment.status_code, 201, payment.get_json())
+        response = self.void(first['id'])
+        self.assertEqual(response.status_code, 200, response.get_json())
+        data = server.load()
+        self.assertEqual(server.supplier_summary(data)[0]['due_total'], 60)
+        due = server.supplier_due_invoices(data, 1)
+        self.assertEqual(len(due), 1)
+        self.assertEqual(due[0]['invoice_no'], 'B')
+        self.assertEqual(due[0]['due_amount'], 60)
+
+    def test_void_correction_is_present_in_v1_v2_and_same_day_print_text(self):
+        invoice = self.post_invoice(day=self.yesterday, paid=100, key='report-correction', no='REPORT-CORRECTION')
+        self.assertEqual(self.void(invoice['id']).status_code, 409)
+        self.assertEqual(self.void(invoice['id'], confirm_past_day=True).status_code, 200)
+        data = server.load()
+        report = server.closing_count_report(data, self.today)
+        daily = server.daily_items_report(data, self.today)
+        self.assertEqual(report['purchase_void_correction_total'], 100)
+        self.assertEqual(report['purchase_void_corrections'][0]['label'], 'تصحيح: إلغاء فاتورة مشتريات سابقة')
+        self.assertEqual(daily['purchase_void_correction_total'], 100)
+        self.assertIn('تصحيح: إلغاء فاتورة مشتريات سابقة', server.thermal_closing_count_structured(data, report))
+        self.assertIn('تصحيح: إلغاء فاتورة مشتريات سابقة', server.thermal_daily_items_structured(data, daily))
+        enriched = server.enriched_report_view(data, self.today, 'closing-count')
+        self.assertEqual(enriched['purchase_void_correction_total'], 100)
+
+        same_day = self.post_invoice(paid=50, key='same-day-void-line', no='SAME-DAY-VOID-LINE', price=25)
+        self.assertEqual(self.void(same_day['id']).status_code, 200)
+        same_day_report = server.closing_count_report(server.load(), self.today)
+        self.assertEqual(same_day_report['voided_purchases_today_total'], 150)
+        same_day_text = server.thermal_closing_count_structured(server.load(), same_day_report)
+        self.assertIn('فواتير ملغاة اليوم', same_day_text)
+        self.assertIn('تصحيح: إلغاء فاتورة مشتريات سابقة', same_day_text)
+
     def test_consumed_stock_and_linked_supplier_payment_are_rejected_without_changes(self):
         invoice = self.post_invoice(paid=20, key='stock', no='STOCK')
         data = server.load()
