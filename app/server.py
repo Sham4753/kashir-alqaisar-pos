@@ -30,6 +30,13 @@ from permissions import (
     page_allowed,
 )
 from license_crypto import license_error, LICENSE_MACHINE_MISMATCH
+from telegram_backup import (
+    clear_token as telegram_clear_token, encrypt_backup as telegram_encrypt_backup,
+    initialize_envelope as telegram_initialize_envelope,
+    get_me as telegram_get_me, get_updates as telegram_get_updates,
+    read_token as telegram_read_token, send_document as telegram_send_document,
+    send_message as telegram_send_message, split_file as telegram_split_file, store_token as telegram_store_token,
+)
 
 
 def _ensure_visual_dependencies():
@@ -1203,6 +1210,99 @@ _backup_state_lock = threading.Lock()
 _backup_executor = None
 BACKUP_FORMAT_VERSION = 3
 DAILY_BACKUP_RETENTION_DAYS = 90
+
+TELEGRAM_BACKUP_VERSION = 1
+TELEGRAM_SETTINGS_KEY = 'telegram_backup'
+
+def _telegram_settings(data):
+    settings = data.setdefault('settings', {})
+    value = settings.setdefault(TELEGRAM_SETTINGS_KEY, {})
+    if not isinstance(value, dict):
+        value = {}
+        settings[TELEGRAM_SETTINGS_KEY] = value
+    value.setdefault('enabled', False)
+    value.setdefault('recipients', [])
+    value.setdefault('backup_hour', 3)
+    value.setdefault('last_success_at', '')
+    value.setdefault('public_key', '')
+    value.setdefault('kdf_salt', '')
+    value.setdefault('public_fingerprint', '')
+    return value
+
+
+def _telegram_public_status(data):
+    cfg = _telegram_settings(data)
+    return {
+        'enabled': bool(cfg.get('enabled')),
+        'token_configured': bool(telegram_read_token(VAULT_DIR)),
+        'bot_username': str(cfg.get('bot_username', '')),
+        'recipients': [
+            {'chat_id': str(row.get('chat_id', '')), 'name': str(row.get('name', 'مستلم'))}
+            for row in cfg.get('recipients', []) if isinstance(row, dict) and row.get('chat_id')
+        ],
+        'backup_hour': int(cfg.get('backup_hour', 3) or 3),
+        'last_success_at': str(cfg.get('last_success_at', '')),
+    }
+
+
+def _telegram_safe_state(data):
+    return safe_backup_export(data)
+
+
+def _telegram_backup_file(data):
+    stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+    path = os.path.join(BACKUP_DIR, f'telegram_{stamp}.caesar.enc')
+    files = {
+        'data.json': json.dumps(_telegram_safe_state(data), ensure_ascii=False, indent=2).encode('utf-8'),
+        'settings.json': json.dumps(_telegram_safe_state(data.get('settings', {})), ensure_ascii=False, indent=2).encode('utf-8'),
+    }
+    if os.path.exists(DATABASE_FILE):
+        with open(DATABASE_FILE, 'rb') as handle:
+            files['caesar.sqlite3'] = handle.read()
+    cfg = _telegram_settings(data)
+    if not cfg.get('public_key') or not cfg.get('kdf_salt'):
+        raise ValueError('لم تتم تهيئة مفتاح النسخ؛ احفظ رمز الاسترجاع أولاً')
+    return telegram_encrypt_backup(files, path, cfg['public_key'], cfg['kdf_salt'])
+
+
+def _telegram_send_backup(data, path):
+    token = telegram_read_token(VAULT_DIR)
+    cfg = _telegram_settings(data)
+    recipients = [row for row in cfg.get('recipients', []) if isinstance(row, dict) and row.get('chat_id')]
+    if not token or not recipients:
+        raise ValueError('يجب ربط التوكن ومستلم واحد على الأقل')
+    parts = telegram_split_file(path, BACKUP_DIR)
+    for row in recipients:
+        for index, part in enumerate(parts, 1):
+            caption = f'نسخة CAESAR مشفّرة — الجزء {index}/{len(parts)}'
+            telegram_send_document(token, row['chat_id'], part, caption)
+    return len(parts)
+
+
+def _telegram_after_close(data, shift):
+    """Send an outbound-only closing summary and encrypted backup off-thread."""
+    try:
+        cfg = _telegram_settings(data)
+        if not cfg.get('enabled'):
+            return
+        token = telegram_read_token(VAULT_DIR)
+        recipients = [row for row in cfg.get('recipients', [])
+                      if isinstance(row, dict) and row.get('chat_id')]
+        if not token or not recipients:
+            return
+        message = ('تقرير إغلاق مختصر من كاشير قيصر\n'
+                   f"التاريخ: {shift.get('date', '')}\n"
+                   f"عدد الفواتير: {shift.get('orders', 0)}\n"
+                   f"إجمالي المبيعات: {shift.get('total', 0)}\n"
+                   'لا يتضمن هذا التقرير أسماء أو هواتف زبائن.')
+        for row in recipients:
+            telegram_send_message(token, row['chat_id'], message)
+        path = _telegram_backup_file(data)
+        _telegram_send_backup(data, path)
+        cfg['last_success_at'] = datetime.now().isoformat()
+        save(data)
+    except Exception:
+        error_logger.warning('فشل إرسال ملخص الإغلاق أو النسخة إلى تيليغرام', exc_info=True)
 
 
 def build_backup_bundle(data=None, include_image_payload=False):
@@ -3167,6 +3267,8 @@ def close_shift():
     shift = {"date": today, "time": now.isoformat(), "orders": len(today_orders), "total": total}
     data['shifts'].append(shift)
     save(data); backup()
+    threading.Thread(target=_telegram_after_close, args=(load(), shift),
+                     name='caesar-telegram-close', daemon=True).start()
     return jsonify(shift)
 
 @app.route('/api/backup', methods=['POST'])
@@ -9008,6 +9110,149 @@ def set_lock():
     }
     save(data)
     return jsonify({"ok": True})
+
+
+
+@app.route('/api/settings/telegram', methods=['GET', 'POST'])
+def telegram_settings_endpoint():
+    if not has_role('manager'):
+        return permission_error()
+    data = load()
+    if request.method == 'GET':
+        return jsonify({'ok': True, **_telegram_public_status(data)})
+    payload = request.get_json(silent=True) or {}
+    cfg = _telegram_settings(data)
+    one_time_recovery_code = ''
+    if not cfg.get('public_key') or not cfg.get('kdf_salt'):
+        envelope = telegram_initialize_envelope()
+        cfg.update({key: envelope[key] for key in ('public_key', 'kdf_salt', 'public_fingerprint')})
+        one_time_recovery_code = envelope['recovery_code']
+    if 'token' in payload:
+        token = str(payload.get('token') or '').strip()
+        if token:
+            try:
+                bot = telegram_get_me(token)
+            except Exception as exc:
+                return jsonify({'ok': False, 'error': f'تعذر التحقق من التوكن: {str(exc)[:160]}'}), 400
+            telegram_store_token(VAULT_DIR, token)
+            cfg['bot_username'] = str(bot.get('username', ''))
+        elif payload.get('clear_token'):
+            telegram_clear_token(VAULT_DIR)
+            cfg['bot_username'] = ''
+    if 'enabled' in payload:
+        cfg['enabled'] = bool(payload.get('enabled'))
+    if 'backup_hour' in payload:
+        try:
+            hour = int(payload.get('backup_hour'))
+        except (TypeError, ValueError):
+            hour = -1
+        if hour < 0 or hour > 23:
+            return jsonify({'ok': False, 'error': 'ساعة النسخ يجب أن تكون بين 0 و23'}), 400
+        cfg['backup_hour'] = hour
+    save(data)
+    result = {'ok': True, **_telegram_public_status(data)}
+    if one_time_recovery_code:
+        result['recovery_code'] = one_time_recovery_code
+    return jsonify(result)
+
+
+@app.route('/api/settings/telegram/qr.svg', methods=['GET'])
+def telegram_pairing_qr():
+    if not has_role('manager'):
+        return permission_error()
+    cfg = _telegram_settings(load())
+    username = str(cfg.get('bot_username', '')).lstrip('@')
+    if not username:
+        return jsonify({'ok': False, 'error': 'اربط التوكن أولاً'}), 409
+    _ensure_qrcode_dependency()
+    if not qrcode or not SvgPathImage:
+        return jsonify({'ok': False, 'error': 'مولد QR غير متاح في هذه النسخة'}), 503
+    qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=4)
+    qr.add_data('https://t.me/' + username + '?start=pair'); qr.make(fit=True)
+    image = qr.make_image(image_factory=SvgPathImage)
+    out = BytesIO(); image.save(out)
+    return Response(out.getvalue(), mimetype='image/svg+xml', headers={'Cache-Control': 'no-store'})
+
+
+@app.route('/api/settings/telegram/pair-candidates', methods=['POST'])
+def telegram_pair_candidates():
+    if not has_role('manager'):
+        return permission_error()
+    token = telegram_read_token(VAULT_DIR)
+    if not token:
+        return jsonify({'ok': False, 'error': 'احفظ توكن تيليغرام أولاً'}), 400
+    try:
+        updates = telegram_get_updates(token)
+    except Exception as exc:
+        return jsonify({'ok': False, 'error': f'تعذر جلب طلبات الربط: {str(exc)[:160]}'}), 502
+    candidates = []
+    for update in updates or []:
+        message = (update or {}).get('message') or {}
+        chat = message.get('chat') or {}
+        text = str(message.get('text') or '')
+        if chat.get('id') is not None and text.startswith('/start pair'):
+            candidates.append({'chat_id': str(chat['id']), 'name': str(chat.get('first_name') or chat.get('title') or 'مستلم')[:120]})
+    return jsonify({'ok': True, 'candidates': candidates})
+
+
+@app.route('/api/settings/telegram/recipients', methods=['POST'])
+def telegram_add_recipient():
+    if not has_role('manager'):
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    chat_id = str(payload.get('chat_id') or '').strip()
+    name = str(payload.get('name') or 'مستلم').strip()[:120]
+    if not chat_id or len(chat_id) > 80 or not re.fullmatch(r'-?\d+', chat_id):
+        return jsonify({'ok': False, 'error': 'معرّف تيليغرام غير صالح'}), 400
+    data = load(); cfg = _telegram_settings(data)
+    rows = [row for row in cfg['recipients'] if str(row.get('chat_id')) != chat_id]
+    rows.append({'chat_id': chat_id, 'name': name})
+    cfg['recipients'] = rows[:10]
+    save(data)
+    return jsonify({'ok': True, **_telegram_public_status(data)})
+
+
+@app.route('/api/settings/telegram/recipients/<chat_id>', methods=['DELETE'])
+def telegram_delete_recipient(chat_id):
+    if not has_role('manager'):
+        return permission_error()
+    data = load(); cfg = _telegram_settings(data)
+    cfg['recipients'] = [row for row in cfg['recipients'] if str(row.get('chat_id')) != str(chat_id)]
+    save(data)
+    return jsonify({'ok': True, **_telegram_public_status(data)})
+
+
+@app.route('/api/settings/telegram/test', methods=['POST'])
+def telegram_test_message():
+    if not has_role('manager'):
+        return permission_error()
+    data = load(); cfg = _telegram_settings(data); token = telegram_read_token(VAULT_DIR)
+    recipients = [row for row in cfg['recipients'] if row.get('chat_id')]
+    if not token or not recipients:
+        return jsonify({'ok': False, 'error': 'أكمل ربط التوكن والمستلمين أولاً'}), 400
+    try:
+        for row in recipients:
+            telegram_send_message(token, row['chat_id'], 'رسالة اختبار من كاشير قيصر. لا تتضمن بيانات زبائن.')
+    except Exception as exc:
+        return jsonify({'ok': False, 'error': f'فشل الإرسال: {str(exc)[:160]}'}), 502
+    return jsonify({'ok': True})
+
+
+@app.route('/api/settings/telegram/backup', methods=['POST'])
+def telegram_backup_now():
+    if not has_role('manager'):
+        return permission_error()
+    data = load(); cfg = _telegram_settings(data)
+    try:
+        path = _telegram_backup_file(data)
+        parts = _telegram_send_backup(data, path)
+    except Exception as exc:
+        error_logger.warning('فشل النسخ المشفر إلى تيليغرام: %s', str(exc)[:180])
+        return jsonify({'ok': False, 'error': 'تعذر إرسال النسخة المشفرة. تحقق من الاتصال والإعدادات.'}), 502
+    cfg['last_success_at'] = datetime.now().isoformat()
+    cfg['enabled'] = True
+    save(data)
+    return jsonify({'ok': True, 'parts': parts, 'last_success_at': cfg['last_success_at']})
 
 
 @app.route('/api/settings/backups', methods=['GET'])

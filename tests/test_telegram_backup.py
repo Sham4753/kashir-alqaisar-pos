@@ -1,0 +1,35 @@
+import os
+import tempfile
+import unittest
+from pathlib import Path
+
+from app.telegram_backup import decrypt_backup, encrypt_backup, initialize_envelope, split_file
+
+
+class TelegramEnvelopeTests(unittest.TestCase):
+    def test_round_trip_wrong_code_and_tamper_fail_without_secrets_in_file(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metadata = initialize_envelope()
+            path = os.path.join(directory, 'backup.caesar.enc')
+            encrypt_backup({'data.json': b'{"synthetic":true}', 'caesar.sqlite3': b'fixture'}, path,
+                           metadata['public_key'], metadata['kdf_salt'])
+            encrypted = Path(path).read_bytes()
+            self.assertNotIn(metadata['recovery_code'].encode(), encrypted)
+            self.assertEqual(decrypt_backup(path, metadata['recovery_code'])['data.json'], b'{"synthetic":true}')
+            with self.assertRaises(Exception):
+                decrypt_backup(path, 'WRONG-RECOVERY-CODE')
+            Path(path).write_bytes(encrypted[:-1] + bytes([encrypted[-1] ^ 1]))
+            with self.assertRaises(Exception):
+                decrypt_backup(path, metadata['recovery_code'])
+
+    def test_split_and_reassemble(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / 'large.enc'
+            source.write_bytes(b'x' * 101)
+            parts = split_file(str(source), directory, max_bytes=32)
+            self.assertEqual(b''.join(Path(part).read_bytes() for part in parts), source.read_bytes())
+            self.assertGreater(len(parts), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

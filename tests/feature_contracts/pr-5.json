@@ -1,0 +1,60 @@
+{
+  "feature": "pr-5",
+  "scope": {
+    "server.py": [
+      "Telegram outbound pairing and test message",
+      "public-key envelope encrypted backup",
+      "one-time recovery code setup"
+    ],
+    "settings.html": [
+      "alerts and encrypted backup panel",
+      "Telegram pairing candidates",
+      "one-time recovery code display"
+    ],
+    "telegram_backup.py": [
+      "X25519/HKDF/AES-GCM envelope",
+      "Telegram Bot API transport",
+      "portable backup splitting"
+    ]
+  },
+  "invariants": [
+    "bot token remains outside Git and is never returned by the API",
+    "recovery code and private X25519 key are never stored in Vault or backup",
+    "backup payload is authenticated and tamper detection fails closed",
+    "Telegram failures do not change sales data",
+    "backup restore is standalone and refuses overwriting existing files"
+  ],
+  "modules": {
+    "server.py": {
+      "changed_definitions": [],
+      "added_definitions": [
+        "_telegram_settings",
+        "_telegram_public_status",
+        "_telegram_safe_state",
+        "_telegram_backup_file",
+        "_telegram_send_backup",
+        "_telegram_after_close",
+        "telegram_settings_endpoint",
+        "telegram_pairing_qr",
+        "telegram_pair_candidates",
+        "telegram_add_recipient",
+        "telegram_delete_recipient",
+        "telegram_test_message",
+        "telegram_backup_now"
+      ],
+      "removed_statements": [],
+      "added_statements": []
+    },
+    "telegram_backup.py": {
+      "changed_definitions": [],
+      "added_definitions": [
+        "initialize_envelope",
+        "encrypt_backup",
+        "decrypt_backup",
+        "split_file"
+      ],
+      "removed_statements": [],
+      "added_statements": []
+    }
+  }
+}
