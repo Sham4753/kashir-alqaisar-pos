@@ -190,6 +190,7 @@
             </button>
             <div id="secLog" class="hidden px-6 pb-6 space-y-3">
             <input type="text" id="searchBox" oninput="renderMaterials()" class="w-full border border-gray-300 rounded-lg px-4 py-2.5 focus:ring-2 focus:ring-blue-500 outline-none" placeholder=" بحث...">
+            <label class="inline-flex items-center gap-2 text-sm text-slate-700"><input id="showVoidedPurchases" type="checkbox" onchange="renderMaterials()"> إظهار الفواتير الملغاة</label>
             <div id="materialsList" class="space-y-2 max-h-72 overflow-y-auto"></div>
             <div id="totalPrice" class="text-center font-bold text-lg text-gray-700 pt-2 border-t border-gray-200"></div>
             </div>
@@ -238,6 +239,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         let suppliers = [];
         let supplierPayments = [];
         let currentEditId = null;
+        let showVoidedPurchases = false;
         let currentCurrency = 'SYP', usdRate = 0, eurRate = 0;
         const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 
@@ -393,11 +395,16 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             button.disabled = true;
             button.textContent = 'جارٍ حفظ الفاتورة…';
             try {
-                const response = await fetch('/api/purchases/invoices', {method:'POST', headers:{'Content-Type':'application/json'},
-                    body:JSON.stringify({idempotency_key:invoiceIdempotencyKey, supplier_id, invoice_no, purchase_date, paid_amount,
-                        payment_source:document.getElementById('invoicePaymentSource').value,
-                        lines:lines.map(({name, unit, quantity, unit_price}) => ({name, unit, quantity, unit_price}))})});
-                const data = await response.json();
+                const invoicePayload = {idempotency_key:invoiceIdempotencyKey, supplier_id, invoice_no, purchase_date, paid_amount,
+                    payment_source:document.getElementById('invoicePaymentSource').value,
+                    lines:lines.map(({name, unit, quantity, unit_price}) => ({name, unit, quantity, unit_price}))};
+                let response = await fetch('/api/purchases/invoices', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(invoicePayload)});
+                let data = await response.json();
+                if (response.status === 409 && data.duplicate_warning && confirm((data.error || 'توجد فاتورة مشابهة') + '\nهل تريد التجاوز وتسجيل الفاتورة؟')) {
+                    invoicePayload.override_duplicate = true;
+                    response = await fetch('/api/purchases/invoices', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(invoicePayload)});
+                    data = await response.json();
+                }
                 if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر حفظ الفاتورة');
                 invoiceIdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('invoice-' + Date.now() + '-' + Math.random().toString(36).slice(2));
                 document.getElementById('invoiceNumber').value = '';
@@ -666,8 +673,9 @@ function jsArg(value){return JSON.stringify(String(value??''));}
 
         function renderMaterials() {
             const q = document.getElementById('searchBox').value.toLowerCase();
-            const filtered = materials.filter(m =>
-                m.name.toLowerCase().includes(q) || m.unit.toLowerCase().includes(q)
+            showVoidedPurchases = Boolean(document.getElementById('showVoidedPurchases')?.checked);
+            const filtered = materials.filter(m => (showVoidedPurchases || !m.voided) &&
+                (m.name.toLowerCase().includes(q) || m.unit.toLowerCase().includes(q))
             );
             const list = document.getElementById('materialsList');
             let total = 0;
@@ -676,16 +684,43 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             } else {
                 list.innerHTML = filtered.map(m => {
                     total += m.price || 0;
+                    const voidedClass = m.voided ? 'opacity-60 line-through bg-slate-100 border-slate-300' : 'bg-gray-50 border-gray-200';
+                    const voidLabel = m.voided ? `<div class="text-xs font-bold text-rose-700 no-underline">ملغاة · ${esc(m.void_reason || '')}</div>` : '';
+                    const canVoid = currentRole === 'manager' && !m.voided && m.purchase_invoice_id &&
+                        materials.findIndex(row => row.purchase_invoice_id === m.purchase_invoice_id) === materials.indexOf(m);
                     return `
-                    <div class="flex justify-between items-center bg-gray-50 p-3 rounded-lg border border-gray-200">
-                        <div><span class="font-bold">${esc(m.name)}</span><div class="text-xs text-gray-500">${esc((suppliers.find(s => s.id === m.supplier_id)?.name) || 'بدون مورد')}${m.invoice_no ? ' · فاتورة ' + esc(m.invoice_no) : ''}</div><div class="text-xs text-slate-500">سجّله: ${esc(m.created_by || 'غير معروف')} · ${esc(({cashier:'كاشير قيصر',supervisor:'مشرف',manager:'مدير'})[m.created_by_role] || m.created_by_role || 'غير محدد')}</div></div>
-                        <span class="text-gray-600">${m.quantity} ${esc(m.unit)}</span>
-                        <div class="text-left"><span class="text-red-500 font-bold">${formatPrice(m.price||0)}</span><div class="text-xs text-gray-500">مدفوع ${formatPrice(m.paid_amount ?? m.price ?? 0)}</div>${m.received_at ? '<div class="text-xs text-emerald-600">تم الاستلام</div>' : `<button onclick="receiveMaterial(${m.id})" class="text-xs text-amber-700 underline">تم الاستلام</button>`}</div>
+                    <div class="flex justify-between items-center ${voidedClass} p-3 rounded-lg border">
+                        <div><span class="font-bold">${esc(m.name)}</span>${voidLabel}<div class="text-xs text-gray-500 no-underline">${esc((suppliers.find(s => s.id === m.supplier_id)?.name) || 'بدون مورد')}${m.invoice_no ? ' · فاتورة ' + esc(m.invoice_no) : ''}</div><div class="text-xs text-slate-500 no-underline">سجّله: ${esc(m.created_by || 'غير معروف')} · ${esc(({cashier:'كاشير قيصر',supervisor:'مشرف',manager:'مدير'})[m.created_by_role] || m.created_by_role || 'غير محدد')}</div></div>
+                        <span class="text-gray-600 no-underline">${m.quantity} ${esc(m.unit)}</span>
+                        <div class="text-left no-underline"><span class="text-red-500 font-bold">${formatPrice(m.price||0)}</span><div class="text-xs text-gray-500">مدفوع ${formatPrice(m.paid_amount ?? m.price ?? 0)}</div>${canVoid ? `<button onclick="voidPurchaseInvoice(${jsArg(m.purchase_invoice_id)})" class="text-xs text-rose-700 underline font-bold">إلغاء الفاتورة</button>` : (m.voided ? '' : (m.received_at ? '<div class="text-xs text-emerald-600">تم الاستلام</div>' : `<button onclick="receiveMaterial(${m.id})" class="text-xs text-amber-700 underline">تم الاستلام</button>`))}</div>
                     </div>`;
                 }).join('');
             }
             document.getElementById('totalPrice').textContent =
                 filtered.length > 0 ? ` إجمالي المشتريات: ${formatPrice(total)}` : '';
+        }
+
+        async function voidPurchaseInvoice(invoiceId) {
+            const reason = prompt('اختر سبب الإلغاء بكتابة أحد الخيارات حرفياً:\nإدخال خاطئ / مكررة / مرتجع للمورد / أخرى');
+            if (!['إدخال خاطئ', 'مكررة', 'مرتجع للمورد', 'أخرى'].includes(reason)) return showToast('سبب الإلغاء غير صالح');
+            const reasonText = reason === 'أخرى' ? prompt('اكتب سبب الإلغاء بالتفصيل:') : '';
+            if (reason === 'أخرى' && !reasonText?.trim()) return showToast('يجب كتابة السبب التفصيلي');
+            if (!confirm('أؤكد أن الفاتورة لم تتم فعلياً أو أن المبلغ لم يعد مستحقاً/أُعيد')) return;
+            const body = {reason, reason_text: reasonText || '', confirm: true};
+            try {
+                let response = await fetch('/api/purchases/invoices/' + encodeURIComponent(invoiceId) + '/void', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+                let data = await response.json();
+                if (response.status === 409 && data.past_day_confirmation_required) {
+                    const effect = data.effect || {};
+                    if (!confirm(`أثر الإلغاء:\nالمبلغ المعكوس: ${formatPrice(effect.amount || 0)}\nالقناة: ${effect.payment || '—'}\n${effect.correction || ''}\nهل تريد تأكيد إلغاء فاتورة اليوم السابق؟`)) return;
+                    body.confirm_past_day = true;
+                    response = await fetch('/api/purchases/invoices/' + encodeURIComponent(invoiceId) + '/void', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+                    data = await response.json();
+                }
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر إلغاء الفاتورة');
+                await loadMaterials();
+                showToast(data.already_voided ? 'الفاتورة ملغاة مسبقاً' : 'تم إلغاء الفاتورة وعكس حركتها');
+            } catch (error) { showToast(error.message || 'تعذر إلغاء الفاتورة'); }
         }
 
         // ===== إضافة =====

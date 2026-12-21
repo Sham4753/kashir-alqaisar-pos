@@ -4025,6 +4025,19 @@ def _supplier_invoice_rows(data, supplier_id=None):
                   key=lambda m: (str(m.get('purchase_date', m.get('date', '')))[:10], int(m.get('id', 0) or 0)))
 
 
+def _business_day_after_void(row, report_day, data):
+    """Keep a voided purchase in reports strictly before its correction day."""
+    if not row.get('voided'):
+        return True
+    voided_day = str(row.get('voided_business_date') or row.get('voided_at') or '')[:10]
+    return bool(voided_day and voided_day > str(report_day)[:10])
+
+
+def _purchase_invoice_for_id(data, invoice_id):
+    return next((row for row in data.get('purchase_invoices', []) or []
+                 if str(row.get('id')) == str(invoice_id)), None)
+
+
 def supplier_due_invoices(data, supplier_id=None):
     """يعيد فاتورة واحدة لكل purchase_invoice_id، مع توافق كامل مع أسطر النسخ القديمة."""
     materials = _supplier_invoice_rows(data, supplier_id)
@@ -4080,6 +4093,16 @@ def supplier_payment_rows(data, supplier_id):
     return [row for row in data.get('supplier_payments', []) if row.get('supplier_id') == supplier_id and not row.get('voided')]
 
 
+def _supplier_balance_raw(data, supplier_id):
+    """الرصيد الحقيقي للمورد؛ الموجب مستحق والسالب فائض دفع."""
+    rows = [m for m in data.get('materials', []) or []
+            if m.get('supplier_id') == supplier_id and not m.get('voided')]
+    purchase_total = sum_money(m.get('price', 0) or 0 for m in rows)
+    purchase_paid = sum_money(m.get('paid_amount', m.get('price', 0)) or 0 for m in rows)
+    later_paid = sum_money(row.get('amount', 0) or 0 for row in supplier_payment_rows(data, supplier_id))
+    return round_money(purchase_total - purchase_paid - later_paid)
+
+
 def supplier_summary(data):
     suppliers = data.get('suppliers', [])
     purchases = data.get('materials', [])
@@ -4094,7 +4117,7 @@ def supplier_summary(data):
         paid_total = sum_money((purchase_paid, later_paid))
         result.append({**supplier, 'purchase_total': purchase_total, 'paid_at_purchase': purchase_paid,
                        'later_paid': later_paid, 'paid_total': paid_total,
-                       'due_total': max(0, round_money(purchase_total - paid_total)),
+                       'due_total': round_money(purchase_total - paid_total),
                        'purchase_count': len(rows), 'payment_count': len(later_payments)})
     return result
 
@@ -4428,6 +4451,27 @@ def create_purchase_invoice():
             return jsonify({'ok': False, 'error': 'تاريخ الشراء يجب أن يكون يوم العمل الحالي أو اليوم السابق'}), 403
         if not cashier and invoice_day > today_day:
             return jsonify({'ok': False, 'error': 'لا يمكن تسجيل فاتورة بتاريخ مستقبلي'}), 400
+
+        invoice_total_hint = sum_money(
+            round_money(Decimal(str(line.get('quantity', 0) or 0)) * Decimal(str(line.get('unit_price', 0) or 0)))
+            for line in lines if isinstance(line, dict)
+        )
+        duplicate_reasons = []
+        for existing in data.get('purchase_invoices', []) or []:
+            if existing.get('voided') or existing.get('supplier_id') != supplier_id:
+                continue
+            same_number = invoice_no and str(existing.get('invoice_no', '')).strip() == invoice_no
+            same_total_day = (round_money(existing.get('total', 0) or 0) == invoice_total_hint
+                              and str(existing.get('purchase_date', ''))[:10] == purchase_date)
+            if same_number or same_total_day:
+                duplicate_reasons.append({'invoice_id': existing.get('id'), 'invoice_no': existing.get('invoice_no', ''),
+                                          'total': existing.get('total', 0), 'purchase_date': existing.get('purchase_date', '')})
+        number_duplicates = [row for row in duplicate_reasons
+                             if row.get('invoice_no') and row.get('invoice_no') == invoice_no]
+        if number_duplicates and not payload.get('override_duplicate'):
+            return jsonify({'ok': False, 'duplicate_warning': True,
+                            'error': 'توجد فاتورة مشابهة لهذا المورد؛ راجعها أو أكد التجاوز',
+                            'duplicates': number_duplicates}), 409
         paid_date = str(payload.get('paid_date') or business_date(data=data)).strip()[:10]
         try:
             paid_day = datetime.strptime(paid_date, '%Y-%m-%d').date()
@@ -4515,7 +4559,8 @@ def create_purchase_invoice():
             if payment_method == 'نقدي':
                 record_cash_movement(data, 'out', paid_total, 'شراء مواد خام', channel='cash',
                                      reference_type='purchase_invoice', reference_id=invoice_id,
-                                     supplier_id=supplier_id, note='فاتورة مشتريات: ' + invoice_no)
+                                     supplier_id=supplier_id, movement_date=paid_date + 'T12:00:00',
+                                     note='فاتورة مشتريات: ' + invoice_no)
             elif payment_method == 'شام كاش':
                 record_payment_movement(data, 'out', paid_total, reference_type='purchase_invoice',
                                         reference_id=invoice_id,
@@ -4526,11 +4571,15 @@ def create_purchase_invoice():
             'purchase_date': purchase_date, 'paid_date': paid_date, 'total': invoice_total, 'paid_amount': paid_total,
             'due_amount': round_money(invoice_total - paid_total), 'payment': payment_method,
             'material_ids': material_ids, 'created_at': timestamp,
-            'created_by': _purchase_actor()[0], 'created_by_role': _purchase_actor()[1]
+            'created_by': _purchase_actor()[0], 'created_by_role': _purchase_actor()[1],
+            'voided': False
         }
         data.setdefault('purchase_invoices', []).append(invoice)
         response_body = {'ok': True, 'invoice': invoice, 'invoice_no': invoice_no,
                          'line_count': len(validated), 'due_amount': invoice['due_amount']}
+        if duplicate_reasons:
+            response_body['duplicate_warning'] = True
+            response_body['duplicates'] = duplicate_reasons
         requests[idempotency_key] = response_body
         # حدّ النمو يمنع تضخم مفتاح idempotency مع الحفاظ على أحدث الطلبات.
         if len(requests) > 500:
@@ -4539,6 +4588,119 @@ def create_purchase_invoice():
         save(data)
     backup()
     return jsonify(response_body), 201
+
+
+@app.route('/api/purchases/invoices/<invoice_id>/void', methods=['POST'])
+def void_purchase_invoice(invoice_id):
+    """Logically void a purchase invoice and append auditable reversal entries."""
+    if not has_role('manager'):
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    allowed_reasons = {'إدخال خاطئ', 'مكررة', 'مرتجع للمورد', 'أخرى'}
+    reason = str(payload.get('reason', '') or '').strip()
+    if reason not in allowed_reasons:
+        return jsonify({'ok': False, 'error': 'سبب الإلغاء مطلوب من القائمة المحددة'}), 400
+    if reason == 'أخرى' and not str(payload.get('reason_text', '') or '').strip():
+        return jsonify({'ok': False, 'error': 'اكتب سبب الإلغاء عند اختيار أخرى'}), 400
+    if payload.get('confirm') is not True:
+        return jsonify({'ok': False, 'error': 'يجب تأكيد أن الفاتورة لم تتم فعلياً أو أن المبلغ لم يعد مستحقاً/أُعيد'}), 400
+
+    with DATA_LOCK:
+        original = load(run_maintenance=False)
+        invoice = _purchase_invoice_for_id(original, invoice_id)
+        if not invoice:
+            return jsonify({'ok': False, 'error': 'فاتورة المشتريات غير موجودة'}), 404
+        if invoice.get('voided'):
+            return jsonify({'ok': True, 'already_voided': True, 'invoice': invoice}), 200
+        today = business_date(data=original)
+        invoice_day = str(invoice.get('purchase_date', ''))[:10]
+        if invoice_day < today and payload.get('confirm_past_day') is not True:
+            return jsonify({'ok': False, 'past_day_confirmation_required': True,
+                            'error': 'الفاتورة من يوم سابق؛ يلزم تأكيد أثر التصحيح قبل الإلغاء',
+                            'effect': {'amount': round_money(invoice.get('paid_amount', 0) or 0),
+                                       'payment': invoice.get('payment', ''),
+                                       'correction': 'تصحيح: إلغاء فاتورة مشتريات سابقة'}}), 409
+
+        work = json.loads(json.dumps(original, ensure_ascii=False))
+        materials = [m for m in work.get('materials', []) or []
+                     if str(m.get('purchase_invoice_id')) == str(invoice_id)]
+        if not materials:
+            return jsonify({'ok': False, 'error': 'لا توجد أسطر مرتبطة بالفاتورة'}), 409
+        material_ids = {m.get('id') for m in materials}
+        linked_payment = next((p for p in work.get('supplier_payments', []) or []
+                               if not p.get('voided') and
+                               (str(p.get('purchase_invoice_id')) == str(invoice_id)
+                                or p.get('material_id') in material_ids)), None)
+        if linked_payment:
+            return jsonify({'ok': False, 'error': 'لا يمكن إلغاء الفاتورة قبل إلغاء دفعة السداد المخصصة لها'}), 409
+
+        supplier_id = invoice.get('supplier_id')
+        invoice_due = round_money(float(invoice.get('total', 0) or 0) -
+                                  float(invoice.get('paid_amount', 0) or 0))
+        projected_supplier_balance = round_money(_supplier_balance_raw(work, supplier_id) - invoice_due)
+        if projected_supplier_balance < 0:
+            excess = round_money(abs(projected_supplier_balance))
+            return jsonify({'ok': False, 'error':
+                            f'لا يمكن الإلغاء: دفعات السداد للمورد ({excess:g}) تفوق المستحق بعد الإلغاء؛ عدّل/ألغِ دفعة السداد أولاً'}), 409
+
+        shortages = []
+        for material in materials:
+            item = inventory_item_by_name(work, material.get('name'))
+            available = float(item.get('stock', 0) or 0) if item else 0
+            required = float(material.get('quantity', 0) or 0)
+            if available + 1e-9 < required:
+                shortages.append(f"{material.get('name', '')}: المتاح {available:g}، المطلوب عكسه {required:g}، الفرق {required - available:g}")
+        if shortages:
+            return jsonify({'ok': False, 'error': 'لا يمكن الإلغاء لأن المخزون مستهلك جزئياً: ' + '؛ '.join(shortages)}), 409
+
+        voided_at = datetime.now().isoformat()
+        payment_reversal = None
+        for material in materials:
+            item = inventory_item_by_name(work, material.get('name'))
+            item['stock'] = round(float(item.get('stock', 0) or 0) - float(material.get('quantity', 0) or 0), 4)
+            movement = record_inventory_movement(work, material.get('name'), -float(material.get('quantity', 0) or 0),
+                                                  'void_return', unit=material.get('unit', ''),
+                                                  reference_type='purchase_invoice_void', reference_id=invoice_id,
+                                                  note='إرجاع مخزون بسبب إلغاء فاتورة: ' + str(invoice.get('invoice_no', '')))
+            if movement:
+                movement['timestamp'] = voided_at
+            material['voided'] = True
+            material['voided_at'] = voided_at
+            material['voided_business_date'] = today
+        for expense in work.get('expenses', []) or []:
+            if str(expense.get('purchase_invoice_id')) == str(invoice_id):
+                expense['voided'] = True
+                expense['voided_at'] = voided_at
+                expense['voided_business_date'] = today
+
+        paid = round_money(invoice.get('paid_amount', 0) or 0)
+        payment_method = invoice.get('payment', '')
+        if paid and payment_method in {'نقدي', 'من الصندوق'}:
+            payment_reversal = record_cash_movement(
+                work, 'in', paid, 'تصحيح إلغاء فاتورة مشتريات', channel='cash',
+                reference_type='purchase_invoice_void', reference_id=invoice_id,
+                supplier_id=invoice.get('supplier_id'), movement_date=voided_at,
+                note='عكس دفع فاتورة مشتريات: ' + str(invoice.get('invoice_no', '')))
+        elif paid and payment_method == 'شام كاش':
+            payment_reversal = record_payment_movement(
+                work, 'in', paid, reference_type='purchase_invoice_void', reference_id=invoice_id,
+                note='عكس دفع فاتورة مشتريات: ' + str(invoice.get('invoice_no', '')) + ' — شام كاش')
+
+        invoice = _purchase_invoice_for_id(work, invoice_id)
+        invoice.update({'voided': True, 'voided_at': voided_at, 'voided_business_date': today,
+                        'void_reason': reason, 'void_reason_text': str(payload.get('reason_text', '') or '')[:240],
+                        'voided_by': session.get('username', 'نظام محلي'),
+                        'voided_by_role': session.get('role', '')})
+        _record_supplier_audit(work, 'purchase_invoice_void', {
+            'invoice_id': invoice_id, 'invoice_no': invoice.get('invoice_no', ''),
+            'supplier_id': invoice.get('supplier_id'), 'reason': reason,
+            'reason_text': invoice.get('void_reason_text', ''), 'amount': invoice.get('total', 0),
+            'paid_amount': paid, 'payment': payment_method, 'reversal': payment_reversal,
+            'voided_at': voided_at, 'voided_business_date': today})
+        save(work)
+    backup()
+    return jsonify({'ok': True, 'invoice': invoice, 'already_voided': False,
+                    'payment_reversal': payment_reversal, 'correction': invoice_day < today})
 
 @app.route('/api/materials/<int:mid>/receive', methods=['POST'])
 def receive_material(mid):
@@ -5064,7 +5226,7 @@ def _daily_expense_totals(data, day):
     for expense in data.get('expenses', []) or []:
         if not isinstance(expense, dict) or business_date(expense.get('date') or '', data) != day:
             continue
-        if (expense.get('voided') or expense.get('is_reversal')
+        if ((expense.get('voided') and not _business_day_after_void(expense, day, data)) or expense.get('is_reversal')
                 or expense.get('reversal_of') not in empty_ref
                 or expense.get('reversed_by') not in empty_ref):
             continue
@@ -5102,10 +5264,11 @@ def _daily_expense_totals(data, day):
     result['other_expenses_paid_owner'] = float(payment_totals['owner'].quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
     result['other_expenses_paid_sham_cash'] = float(payment_totals['sham_cash'].quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
     dated_materials = [m for m in data.get('materials', []) or []
-                       if isinstance(m, dict) and not m.get('voided') and str(m.get('purchase_date', m.get('date', '')))[:10] == day]
+                       if isinstance(m, dict) and _business_day_after_void(m, day, data)
+                       and str(m.get('purchase_date', m.get('date', '')))[:10] == day]
     result['purchases_on_account'] = round_money(sum_money(max(0, float(m.get('price', 0) or 0) - float(m.get('paid_amount', m.get('price', 0)) or 0)) for m in dated_materials))
     paid_materials = [m for m in data.get('materials', []) or []
-                      if isinstance(m, dict) and not m.get('voided')
+                      if isinstance(m, dict) and _business_day_after_void(m, day, data)
                       and str(m.get('paid_date', m.get('purchase_date', m.get('date', ''))))[:10] == day]
     result['purchases_paid_cash'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in paid_materials if m.get('payment') in {'نقدي', 'من الصندوق'}))
     result['purchases_paid_owner'] = round_money(sum_money(m.get('paid_amount', 0) or 0 for m in paid_materials if m.get('payment') == 'من جيب المالك'))
@@ -5116,6 +5279,25 @@ def _daily_expense_totals(data, day):
         if not x.get('voided') and x.get('payment') == 'من جيب المالك' and str(x.get('payment_date', x.get('date', '')))[:10] == day))
     result['supplier_due_current'] = round_money(sum_money(row.get('due_total', 0) for row in supplier_summary(data)))
     return result
+
+
+def _purchase_void_report_details(data, day):
+    """يعيد أسطر إلغاء المشتريات التي يجب عرضها في تقرير يوم التصحيح."""
+    voided_today_total = 0.0
+    corrections = []
+    for invoice in data.get('purchase_invoices', []) or []:
+        if not invoice.get('voided') or str(invoice.get('voided_business_date', ''))[:10] != str(day)[:10]:
+            continue
+        total = round_money(invoice.get('total', 0) or 0)
+        voided_today_total = round_money(voided_today_total + total)
+        invoice_day = str(invoice.get('purchase_date', ''))[:10]
+        paid = round_money(invoice.get('paid_amount', 0) or 0)
+        if invoice_day < str(day)[:10] and paid and invoice.get('payment') in {'نقدي', 'من الصندوق'}:
+            corrections.append({'label': 'تصحيح: إلغاء فاتورة مشتريات سابقة',
+                                'amount': paid, 'invoice_no': invoice.get('invoice_no', '')})
+    return {'voided_purchases_today_total': voided_today_total,
+            'purchase_void_corrections': corrections,
+            'purchase_void_correction_total': round_money(sum_money(row['amount'] for row in corrections))}
 
 
 def daily_items_report(data, report_date=None):
@@ -5149,7 +5331,8 @@ def daily_items_report(data, report_date=None):
     return {'date': day, 'currency': 'SYP', 'items': rows,
             'item_count': len(rows), 'quantity_total': float(quantity_total),
             'sales_total': sales_total, 'sales_total_base': round_money(sales_total),
-            **expenses, 'net_total': net_total, 'sham_cash_total': round_money(sham_cash_total)}
+            **expenses, **_purchase_void_report_details(data, day),
+            'net_total': net_total, 'sham_cash_total': round_money(sham_cash_total)}
 
 
 def _closing_count_category_sales(data, orders, sales_total):
@@ -5271,7 +5454,7 @@ def closing_count_report(data, report_date=None):
         'other_expenses_paid_cash': expenses.get('other_expenses_paid_cash', 0),
         'other_expenses_paid_owner': expenses.get('other_expenses_paid_owner', 0),
         'other_expenses_paid_sham_cash': expenses.get('other_expenses_paid_sham_cash', 0),
-        'net_total': net_total, **cashbook,
+        'net_total': net_total, **cashbook, **_purchase_void_report_details(data, day),
     }
 
 
@@ -5321,6 +5504,10 @@ def thermal_closing_count_structured(data, report):
         value = report.get(key, 0)
         if round_money(value):
             lines.append(cmd('KV', label, money(value)))
+    if round_money(report.get('voided_purchases_today_total', 0)):
+        lines.append(cmd('KV', 'فواتير ملغاة اليوم', money(report.get('voided_purchases_today_total'))))
+    for correction in report.get('purchase_void_corrections', []) or []:
+        lines.append(cmd('KV', correction.get('label', 'تصحيح: إلغاء فاتورة مشتريات سابقة'), money(correction.get('amount', 0))))
     lines.append(cmd('KV', 'الصافي', money(report.get('net_total', 0)), 1))
     if report.get('opening_cash') is not None:
         lines.append(cmd('KV', 'الرصيد الافتتاحي', money(report.get('opening_cash'))))
@@ -5363,6 +5550,10 @@ def thermal_daily_items_structured(data, report):
                        ('مدفوعات موردين سابقة', 'supplier_payments_today'), ('من جيب المالك', 'owner_pocket_supplier_payments')):
         if round_money(report.get(key, 0)):
             lines.append(cmd('C', f"{label} = {money(report.get(key, 0))} ل.س"))
+    if round_money(report.get('voided_purchases_today_total', 0)):
+        lines.append(cmd('C', f"فواتير ملغاة اليوم = {money(report.get('voided_purchases_today_total'))} ل.س"))
+    for correction in report.get('purchase_void_corrections', []) or []:
+        lines.append(cmd('C', f"{correction.get('label', 'تصحيح: إلغاء فاتورة مشتريات سابقة')} = {money(correction.get('amount', 0))} ل.س"))
     return '\n'.join(lines)
 
 
