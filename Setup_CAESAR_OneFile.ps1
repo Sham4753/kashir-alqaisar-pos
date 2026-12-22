@@ -156,7 +156,7 @@ function Test-CustomerArtifact([string]$Path, [string]$Root) {
         'pythonnet\runtime\Python.Runtime.deps.json', '_internal\pythonnet\runtime\Python.Runtime.deps.json', 'runtime\_internal\pythonnet\runtime\Python.Runtime.deps.json',
         'pythonnet\runtime\System.Data.Common.dll', '_internal\pythonnet\runtime\System.Data.Common.dll', 'runtime\_internal\pythonnet\runtime\System.Data.Common.dll'
     )
-    if ($relative -in $safeStatic) { return $false }
+    if ($relative -in $safeStatic -or $relative -match '(?i)(^|\\)app\\telegram_backup\.py$') { return $false }
     if (Test-ThirdPartyLicenseMetadata -RelativePath $relative) { return $false }
     $parts = $relative -split '\\'
     foreach ($part in $parts) {
