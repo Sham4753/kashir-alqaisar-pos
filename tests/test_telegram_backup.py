@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 
 from app.telegram_backup import RetryQueue, decrypt_backup, encrypt_backup, initialize_envelope, split_file
+from tools.telegram_backup_restore import resolve_backup_path
 
 
 class TelegramEnvelopeTests(unittest.TestCase):
@@ -45,6 +46,20 @@ class TelegramEnvelopeTests(unittest.TestCase):
         retry_queue.submit({'date': '2026-12-22'})
         self.assertTrue(completed.wait(35))
         self.assertEqual(len(attempts), 2)
+
+    def test_restore_resolves_split_backup_from_first_part(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metadata = initialize_envelope()
+            source = Path(directory) / 'backup.caesar.enc'
+            encrypt_backup({'data.json': b'{"synthetic":true}', 'blob.bin': b'x' * 101}, str(source),
+                           metadata['public_key'], metadata['kdf_salt'])
+            first_part = split_file(str(source), directory, max_bytes=32)[0]
+            assembled, temporary = resolve_backup_path(first_part)
+            try:
+                self.assertTrue(temporary)
+                self.assertEqual(decrypt_backup(assembled, metadata['recovery_code'])['data.json'], b'{"synthetic":true}')
+            finally:
+                Path(assembled).unlink(missing_ok=True)
 
 
 if __name__ == '__main__':
