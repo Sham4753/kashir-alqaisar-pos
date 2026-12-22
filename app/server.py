@@ -3514,17 +3514,20 @@ def schedule_deferred_startup_maintenance(response):
 
 
 def _run_scheduled_telegram_backup():
-    data = load(); cfg = _telegram_settings(data)
-    if not cfg.get('enabled') or not telegram_read_token(VAULT_DIR):
-        return
-    path = _telegram_backup_file(data)
-    _telegram_send_backup(data, path)
-    success = datetime.now().isoformat(); day = business_date(data=data)
-    with DATA_LOCK:
-        latest = load(); latest_cfg = _telegram_settings(latest)
-        latest_cfg['last_success_at'] = success
-        latest_cfg['last_scheduled_date'] = day
-        save(latest)
+    try:
+        data = load(); cfg = _telegram_settings(data)
+        if not cfg.get('enabled') or not telegram_read_token(VAULT_DIR):
+            return
+        path = _telegram_backup_file(data)
+        _telegram_send_backup(data, path)
+        success = datetime.now().isoformat(); day = business_date(data=data)
+        with DATA_LOCK:
+            latest = load(); latest_cfg = _telegram_settings(latest)
+            latest_cfg['last_success_at'] = success
+            latest_cfg['last_scheduled_date'] = day
+            save(latest)
+    finally:
+        _telegram_schedule_loop.inflight_day = ''
 
 
 def _get_telegram_retry_queue():
@@ -3540,14 +3543,11 @@ def _telegram_schedule_loop():
             data = load(); cfg = _telegram_settings(data)
             now = datetime.now(); day = business_date(now, data)
             if (cfg.get('enabled') and telegram_read_token(VAULT_DIR)
-                    and now.hour == int(cfg.get('backup_hour', 3) or 3)
-                    and str(cfg.get('last_scheduled_date', '')) != day):
-                with DATA_LOCK:
-                    latest = load(); latest_cfg = _telegram_settings(latest)
-                    if str(latest_cfg.get('last_scheduled_date', '')) != day:
-                        latest_cfg['last_scheduled_date'] = day
-                        save(latest)
-                        _get_telegram_retry_queue().submit({'date': day})
+                    and now.hour >= int(cfg.get('backup_hour', 3) or 3)
+                    and str(cfg.get('last_scheduled_date', '')) != day
+                    and getattr(_telegram_schedule_loop, 'inflight_day', '') != day):
+                _telegram_schedule_loop.inflight_day = day
+                _get_telegram_retry_queue().submit({'date': day})
         except Exception:
             error_logger.warning('تعذر فحص جدولة تيليغرام', exc_info=True)
         time.sleep(30)
