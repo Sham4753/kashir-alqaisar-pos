@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $ScriptDir
 
@@ -149,13 +149,15 @@ function Test-CustomerArtifact([string]$Path, [string]$Root) {
     $relative = $pathFull.Substring($rootFull.Length).Replace('/', '\')
     $safeStatic = @(
         'factory_data.json', 'license_public_key.pem', 'license_public_keys.pem',
+        'telegram_backup.py', 'app\telegram_backup.py', '_internal\app\telegram_backup.py', 'runtime\_internal\app\telegram_backup.py',
         'app\factory_data.json', '_internal\app\factory_data.json', 'runtime\_internal\app\factory_data.json',
         'app\license_public_key.pem', '_internal\app\license_public_key.pem', 'runtime\_internal\app\license_public_key.pem',
         'app\license_public_keys.pem', '_internal\app\license_public_keys.pem', 'runtime\_internal\app\license_public_keys.pem',
         'pythonnet\runtime\Python.Runtime.deps.json', '_internal\pythonnet\runtime\Python.Runtime.deps.json', 'runtime\_internal\pythonnet\runtime\Python.Runtime.deps.json',
         'pythonnet\runtime\System.Data.Common.dll', '_internal\pythonnet\runtime\System.Data.Common.dll', 'runtime\_internal\pythonnet\runtime\System.Data.Common.dll'
     )
-    if ($relative -in $safeStatic) { return $false }
+    $relativeDirectory = [IO.Path]::GetDirectoryName($relative)
+    if ($relative -in $safeStatic -or ($relativeDirectory -and $relativeDirectory.Equals('app', [StringComparison]::OrdinalIgnoreCase) -and [IO.Path]::GetFileName($relative).Equals('telegram_backup.py', [StringComparison]::OrdinalIgnoreCase))) { return $false }
     if (Test-ThirdPartyLicenseMetadata -RelativePath $relative) { return $false }
     $parts = $relative -split '\\'
     foreach ($part in $parts) {

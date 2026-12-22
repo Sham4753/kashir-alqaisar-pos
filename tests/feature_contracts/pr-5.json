@@ -1,0 +1,294 @@
+{
+  "feature": "pr-5",
+  "scope": {
+    "server.py": [
+      "Telegram outbound pairing and test message",
+      "public-key envelope encrypted backup",
+      "one-time recovery code setup"
+    ],
+    "settings.html": [
+      "alerts and encrypted backup panel",
+      "Telegram pairing candidates",
+      "one-time recovery code display"
+    ],
+    "telegram_backup.py": [
+      "X25519/HKDF/AES-GCM envelope",
+      "Telegram Bot API transport",
+      "portable backup splitting"
+    ]
+  },
+  "invariants": [
+    "bot token remains outside Git and is never returned by the API",
+    "recovery code and private X25519 key are never stored in Vault or backup",
+    "backup payload is authenticated and tamper detection fails closed",
+    "Telegram failures do not change sales data",
+    "backup restore is standalone and refuses overwriting existing files"
+  ],
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "safe_backup_export"
+      ],
+      "added_definitions": [
+        "_get_telegram_retry_queue",
+        "_run_scheduled_telegram_backup",
+        "_telegram_retry_exhausted",
+        "_telegram_after_close",
+        "_telegram_backup_file",
+        "_telegram_public_status",
+        "_telegram_safe_state",
+        "_telegram_schedule_loop",
+        "_telegram_send_backup",
+        "_telegram_settings",
+        "telegram_add_recipient",
+        "telegram_backup_now",
+        "telegram_delete_recipient",
+        "telegram_initialize_endpoint",
+        "telegram_pair_candidates",
+        "telegram_pairing_qr",
+        "telegram_settings_endpoint",
+        "telegram_test_message"
+      ],
+      "removed_statements": [
+        "c2ba4aa71709aca8cb207fb863cbc46fc3000754d74c035627b3c7220e55c0d3"
+      ],
+      "added_statements": [
+        "59051b17634cdcb5a576ceb58fdc0a4e5652ed3b60d66667e92ddefd931abeca",
+        "0fad7648ee4d387487664e1352ff643458a62466b3df6535fe82039346466332",
+        "4231ea0c448b5a79a68102d695b93cdec31d155e0dbf4c68d7d552f4c3384158",
+        "391d2188a50266e0aed23de7a5d59e8766dcfdf7fbec7d8cdedd91ece0c092ac",
+        "2bde354d4b6d8c2777a34fc90b1bf11acfd191c740c194b41e2fd8726fd1dc3e",
+        "dd99d8a0dba075a0cdb41f8cfc929cc53d8e2d5c911da11c8ceb6fa186571b9c",
+        "73ed7c7da3b90552bcc6f1ea6b5a241c47681e94147dd9b8bc5fb11e9c1d8e95",
+        "f23332d122b6edf6dc95919017b66add0b99fc17f7b1f72c9fd00839b149f11d",
+        "32f910ccf398be466449f70c135a70382e6712e66b99c2b6bceb0b96034f3cbf",
+        "6f3c9308dbac21c11564ff9aba1e3d09948e71bd0486099e7017f4bfa4d2799b",
+        "63b573c7c93d9c7ace072db43619558a074a68b2d6320bd1cdfebda8ad28451e",
+        "7a54427217e5bb2b6d7e40c40d8aaa1d19f1d3afb85abbfe82b52c1d4f8fbc57",
+        "0ec7f4a1a1220c07f3756b0a1a646546504b435c867541e241d02138e0f1c75b",
+        "2d17e74e18affdfbbb06f391e776a76c39b629c27c8024deb701f8478b71410c",
+        "dafc6973ce2b0ca530f2f5f70b7898a68f99128f7563c6d2eb4e098a03b6f117",
+        "f75303142aad7991ce340d3502fb078c79be06f869a30181f4d7dd63ada08f4a",
+        "518a218898a3c2fffac98bf64a86a0951f5173a6f9fc7df2ddb0504523b38aaf",
+        "534192678b10dadf54496e21e872cdfeef9b42922299755eeffa60fabaee4c5c",
+        "492b1b2327a9bfaae12c04b1f25c6a3e6d921bd3c8a3ade291fd911de72def29",
+        "4ce306f62647ad790cb55e2c74c52f26776b6c6f2f7602de648a72ecedcf83de",
+        "e5d8896f977c3f4daa5549cd2f1981dcb7779b47f353572f8d7f3f721a046779",
+        "cb28154791ddb0d3e5b38add2176281f4ed87deba27920979c62a5d1536389b1",
+        "7838a0557ae6ce25f4f5414586a5da4cd97ff0d691164d6499ed79f8430aa172",
+        "2a918ca3538571376c79ad513598e13cc23fe0509f4832175661fbabf8514407",
+        "2f18615c878e79bc05e93b90ce145cde71d3bf947cdcdf6d9886edcf9f17fabf",
+        "1d502d02ce3445967edc6d11974bdf5f17ba2688a2f620fdc18526ecaf9745d2",
+        "b4d19b66d79654c9333447f3cdc0bca154fc68be51f7e6f9d339d10a679ed6dd",
+        "0bd366a96ddbd8b7b3f1cdf76ef2e2b1ac3afacf0291d450471a6711cf9765c3"
+      ]
+    },
+    "telegram_backup.py": {
+      "changed_definitions": [],
+      "added_definitions": [
+        "initialize_envelope",
+        "encrypt_backup",
+        "decrypt_backup",
+        "split_file",
+        "assemble_parts"
+      ],
+      "removed_statements": [],
+      "added_statements": []
+    },
+    "permissions.py": {
+      "removed_statements": [
+        "f3f9474cc120fcddc4dc0bf1c6f750e2d11e79f10681be797c22c2842acb07fb"
+      ],
+      "added_statements": [
+        "daad6af651238ca61c9c356ce25f2e3f98417c3037e9e59aff21f8d0b83cb7e5"
+      ]
+    }
+  },
+  "api_added": {
+    "settings.html": {
+      "/api/settings/telegram": 3,
+      "/api/settings/telegram/qr.svg": 1,
+      "/api/settings/telegram/recipients/": 1,
+      "/api/settings/telegram/initialize": 1,
+      "/api/settings/telegram/test": 1,
+      "/api/settings/telegram/backup": 1,
+      "/api/settings/telegram/pair-candidates": 1,
+      "/api/settings/telegram/recipients": 1
+    }
+  },
+  "markup_added": {
+    "settings.html": [
+      [
+        "button",
+        [
+          [
+            "data-tab",
+            "telegram"
+          ]
+        ]
+      ],
+      [
+        "section",
+        [
+          [
+            "id",
+            "telegram"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "telegramToken"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "telegramBackupHour"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "initializeTelegram"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "saveTelegram"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "disableTelegram"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "telegramRecovery"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "telegramRecoveryAck"
+          ]
+        ]
+      ],
+      [
+        "code",
+        [
+          [
+            "id",
+            "telegramRecoveryCode"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "telegramStatus"
+          ]
+        ]
+      ],
+      [
+        "img",
+        [
+          [
+            "id",
+            "telegramQr"
+          ]
+        ]
+      ],
+      [
+        "a",
+        [
+          [
+            "id",
+            "telegramPairLink"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "findTelegramPairings"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "telegramTest"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "telegramBackupNow"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "telegramPairings"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "telegramRecipients"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "telegramPassword"
+          ]
+        ]
+      ]
+    ]
+  }
+}

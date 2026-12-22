@@ -95,6 +95,15 @@ class Phase4DesignContractTests(unittest.TestCase):
         self.assertTrue(manifests, 'Explicit per-PR contracts must be present')
         return [json.loads(path.read_text(encoding='utf-8')) for path in manifests]
 
+    def test_settings_telegram_tab_contract_is_explicit(self):
+        text = (APP / 'settings.html').read_text(encoding='utf-8-sig')
+        self.assertIn('data-tab="telegram"', text)
+        self.assertIn('id="telegram"', text)
+        for route in ('/api/settings/telegram', '/api/settings/telegram/initialize',
+                      '/api/settings/telegram/pair-candidates', '/api/settings/telegram/recipients',
+                      '/api/settings/telegram/backup'):
+            self.assertIn(route, text)
+
     def test_ids_data_and_api_paths_are_unchanged(self):
         from collections import Counter
         specs = self.feature_contracts()
