@@ -9,6 +9,12 @@ MAGIC = b"CAESAR-TG2\0"
 AAD = b"CAESAR-TELEGRAM-ENVELOPE-v2"
 
 
+def normalize_recovery_code(value):
+    """Normalize codes copied from RTL UIs and older restore instructions."""
+    value = str(value or '').upper()
+    return ''.join(value.split()).translate(str.maketrans('', '', '\u200f\u200e\u202a\u202b\u202c\u202d\u202e-'))
+
+
 def _b64(data): return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
 def _recovery_code(): return base64.b32encode(secrets.token_bytes(16)).decode("ascii").rstrip("=")
 def _unb64(value): return base64.urlsafe_b64decode(str(value) + "=" * (-len(str(value)) % 4))
@@ -67,7 +73,7 @@ def initialize_envelope():
 
 def _derive_private(code, salt):
     from cryptography.hazmat.primitives.kdf.scrypt import Scrypt
-    return Scrypt(salt=salt,length=32,n=2**15,r=8,p=1).derive(str(code).encode())
+    return Scrypt(salt=salt,length=32,n=2**15,r=8,p=1).derive(normalize_recovery_code(code).encode())
 
 
 def encrypt_backup(files, output_path, recipient_public, kdf_salt):

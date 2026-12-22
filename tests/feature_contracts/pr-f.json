@@ -95,7 +95,11 @@
         "telegram_pair_candidates",
         "telegram_pairing_qr",
         "telegram_settings_endpoint",
-        "telegram_test_message"
+        "telegram_test_message",
+        "_telegram_sent_images_path",
+        "_telegram_read_sent_images",
+        "_telegram_unsent_images",
+        "_telegram_mark_images_sent"
       ]
     }
   }

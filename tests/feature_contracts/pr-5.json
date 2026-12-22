@@ -27,7 +27,16 @@
   "modules": {
     "server.py": {
       "changed_definitions": [
-        "safe_backup_export"
+        "safe_backup_export",
+        "_telegram_settings",
+        "_telegram_public_status",
+        "_telegram_backup_file",
+        "_telegram_send_backup",
+        "_telegram_after_close",
+        "_run_scheduled_telegram_backup",
+        "_telegram_retry_exhausted",
+        "telegram_settings_endpoint",
+        "telegram_backup_now"
       ],
       "added_definitions": [
         "_get_telegram_retry_queue",
@@ -47,7 +56,11 @@
         "telegram_pair_candidates",
         "telegram_pairing_qr",
         "telegram_settings_endpoint",
-        "telegram_test_message"
+        "telegram_test_message",
+        "_telegram_sent_images_path",
+        "_telegram_read_sent_images",
+        "_telegram_unsent_images",
+        "_telegram_mark_images_sent"
       ],
       "removed_statements": [
         "c2ba4aa71709aca8cb207fb863cbc46fc3000754d74c035627b3c7220e55c0d3"
@@ -286,6 +299,42 @@
           [
             "id",
             "telegramPassword"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "copyTelegramRecovery"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "printTelegramRecovery"
+          ]
+        ]
+      ],
+      [
+        "details",
+        [
+          [
+            "id",
+            "telegramAdvanced"
+          ]
+        ]
+      ],
+      [
+        "button",
+        [
+          [
+            "id",
+            "replaceTelegramRecovery"
           ]
         ]
       ]

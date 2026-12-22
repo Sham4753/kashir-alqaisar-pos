@@ -5,7 +5,7 @@ Usage: python telegram_backup_restore.py BACKUP.caesar.enc RECOVERY_CODE OUTPUT_
 It never needs the original Vault and refuses to write through an existing file.
 """
 from __future__ import annotations
-import argparse, hashlib, json, sys
+import argparse, hashlib, json, sqlite3, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
 from telegram_backup import assemble_parts, decrypt_backup
@@ -39,13 +39,34 @@ def main():
     parser = argparse.ArgumentParser(description='Restore a CAESAR envelope backup')
     parser.add_argument('backup')
     parser.add_argument('recovery_code')
-    parser.add_argument('output_dir')
+    parser.add_argument('output_dir', nargs='?')
+    parser.add_argument('--check', action='store_true', help='فك النسخة والتحقق من SQLite دون كتابة ملفات')
     args = parser.parse_args()
-    output = Path(args.output_dir)
-    output.mkdir(parents=True, exist_ok=True)
-    backup_path, temporary = resolve_backup_path(args.backup)
+    if not args.check and not args.output_dir:
+        parser.error('يلزم تحديد مجلد الإخراج ما لم تستخدم --check')
+    output = Path(args.output_dir) if args.output_dir else None
+    if output:
+        output.mkdir(parents=True, exist_ok=True)
+    temporary = False
     try:
+        backup_path, temporary = resolve_backup_path(args.backup)
         files = decrypt_backup(backup_path, args.recovery_code)
+        if args.check:
+            sqlite_payload = files.get('caesar.sqlite3')
+            if sqlite_payload is None:
+                raise ValueError('ملف SQLite غير موجود داخل النسخة')
+            import tempfile
+            with tempfile.NamedTemporaryFile(suffix='.sqlite3') as handle:
+                handle.write(sqlite_payload); handle.flush()
+                connection = sqlite3.connect(handle.name)
+                try:
+                    result = connection.execute('PRAGMA integrity_check').fetchone()[0]
+                finally:
+                    connection.close()
+            if result != 'ok':
+                raise ValueError('فشل فحص سلامة قاعدة SQLite')
+            print(json.dumps({'ok': True, 'check': 'integrity_check', 'result': result}, ensure_ascii=False))
+            return
         for name, data in files.items():
             target = output / name
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -54,6 +75,9 @@ def main():
             target.write_bytes(data)
         print(json.dumps({'ok': True, 'files': sorted(files), 'sha256': {
             name: hashlib.sha256(data).hexdigest() for name, data in files.items()}}, ensure_ascii=False))
+    except Exception:
+        print('رمز الاسترجاع غير صحيح أو الملف تالف', file=sys.stderr)
+        raise SystemExit(2)
     finally:
         if temporary:
             try:
