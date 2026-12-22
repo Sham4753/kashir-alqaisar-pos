@@ -9209,12 +9209,12 @@ def set_lock():
 
 
 @app.route('/api/settings/telegram', methods=['GET', 'POST'])
-def telegram_settings_endpoint():
+def telegram_settings_endpoint(payload_override=None):
     if not has_role('manager'):
         return permission_error()
     if request.method == 'GET':
         return jsonify({'ok': True, **_telegram_public_status(load())})
-    payload = request.get_json(silent=True) or {}
+    payload = payload_override if payload_override is not None else (request.get_json(silent=True) or {})
     if payload.get('initialize_envelope'):
         if payload.get('acknowledged') is not True:
             return jsonify({'ok': False, 'error': 'أكد أنك كتبت رمز الاسترجاع قبل المتابعة'}), 400
@@ -9259,8 +9259,7 @@ def telegram_settings_endpoint():
 def telegram_initialize_endpoint():
     payload = request.get_json(silent=True) or {}
     payload['initialize_envelope'] = True
-    request._cached_json = (payload, payload)
-    return telegram_settings_endpoint()
+    return telegram_settings_endpoint(payload)
 
 
 @app.route('/api/settings/telegram/qr.svg', methods=['GET'])
