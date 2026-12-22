@@ -44,11 +44,16 @@
         "_daily_report_payment_summary",
         "_report_printer_for_manual_print"
       ],
-      "removed_statements": [],
+      "removed_statements": [
+        "391d2188a50266e0aed23de7a5d59e8766dcfdf7fbec7d8cdedd91ece0c092ac"
+      ],
       "added_statements": [
-        "c2ba4aa71709aca8cb207fb863cbc46fc3000754d74c035627b3c7220e55c0d3",
+        "0bd366a96ddbd8b7b3f1cdf76ef2e2b1ac3afacf0291d450471a6711cf9765c3",
+        "2a918ca3538571376c79ad513598e13cc23fe0509f4832175661fbabf8514407",
+        "2f18615c878e79bc05e93b90ce145cde71d3bf947cdcdf6d9886edcf9f17fabf",
+        "73ed7c7da3b90552bcc6f1ea6b5a241c47681e94147dd9b8bc5fb11e9c1d8e95",
         "b4d19b66d79654c9333447f3cdc0bca154fc68be51f7e6f9d339d10a679ed6dd",
-        "0bd366a96ddbd8b7b3f1cdf76ef2e2b1ac3afacf0291d450471a6711cf9765c3"
+        "c2ba4aa71709aca8cb207fb863cbc46fc3000754d74c035627b3c7220e55c0d3"
       ],
       "changed_from_main": [
         "_dispatch_single_print_job",
@@ -59,6 +64,7 @@
         "print_closing_count_report",
         "print_daily_items_report",
         "print_enriched_report",
+        "safe_backup_export",
         "update_product"
       ],
       "added_from_main": [
@@ -71,20 +77,24 @@
         "_aggregate_report_payment_commands",
         "_daily_report_department_sections",
         "_daily_report_payment_summary",
+        "_get_telegram_retry_queue",
         "_report_printer_for_manual_print",
-        "_telegram_settings",
+        "_run_scheduled_telegram_backup",
+        "_telegram_after_close",
+        "_telegram_backup_file",
         "_telegram_public_status",
         "_telegram_safe_state",
-        "_telegram_backup_file",
+        "_telegram_schedule_loop",
         "_telegram_send_backup",
-        "_telegram_after_close",
-        "telegram_settings_endpoint",
-        "telegram_pairing_qr",
-        "telegram_pair_candidates",
+        "_telegram_settings",
         "telegram_add_recipient",
+        "telegram_backup_now",
         "telegram_delete_recipient",
-        "telegram_test_message",
-        "telegram_backup_now"
+        "telegram_initialize_endpoint",
+        "telegram_pair_candidates",
+        "telegram_pairing_qr",
+        "telegram_settings_endpoint",
+        "telegram_test_message"
       ]
     }
   }

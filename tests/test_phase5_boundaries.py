@@ -14,6 +14,10 @@ PHASE5_ROUTES = {
     '/api/suppliers/due-invoices', '/api/materials/<mid>/receive',
     '/api/purchases/defaults', '/api/purchases/invoices',
     '/api/purchases/invoices/<invoice_id>/void',
+    '/api/settings/telegram', '/api/settings/telegram/initialize',
+    '/api/settings/telegram/qr.svg', '/api/settings/telegram/pair-candidates',
+    '/api/settings/telegram/recipients', '/api/settings/telegram/recipients/<chat_id>',
+    '/api/settings/telegram/test', '/api/settings/telegram/backup',
 }
 PURCHASE_ROUTE_ROLES = {
     ('GET', '/api/purchases/defaults'): 'OPERATIONAL_ROLES',

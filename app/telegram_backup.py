@@ -114,8 +114,32 @@ def split_file(path,directory,max_bytes=MAX_PART_BYTES):
     with open(path,'rb') as source:
         index=1
         while chunk:=source.read(max_bytes):
-            part=os.path.join(directory,f'{os.path.basename(path)}.part{index:03d}'); Path(part).write_bytes(chunk); result.append(part); index+=1
+            part=os.path.join(directory,f'{os.path.basename(path)}.part{index:03d}')
+            Path(part).write_bytes(chunk); result.append(part); index+=1
     return result
+
+
+def assemble_parts(directory, prefix):
+    """Assemble .partNNN files in numeric order, returning a temporary path."""
+    import tempfile
+    root = Path(directory)
+    parts = sorted(root.glob(str(prefix) + '.part[0-9][0-9][0-9]'))
+    if not parts:
+        candidate = root / str(prefix)
+        return str(candidate) if candidate.is_file() else None
+    fd, output = tempfile.mkstemp(prefix='.assembled_', suffix='.caesar.enc', dir=str(root))
+    os.close(fd)
+    try:
+        with open(output, 'wb') as target:
+            for part in parts:
+                with open(part, 'rb') as source:
+                    for chunk in iter(lambda: source.read(1024 * 1024), b''):
+                        target.write(chunk)
+        return output
+    except Exception:
+        try: os.unlink(output)
+        except OSError: pass
+        raise
 
 class RetryQueue:
     def __init__(self,sender,max_attempts=4):

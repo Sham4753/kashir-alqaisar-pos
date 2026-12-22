@@ -126,6 +126,7 @@ ROUTE_POLICIES = (
     ("GET", "/api/backup/download", MANAGER_ONLY),
     ("GET", "/api/settings/telegram", MANAGER_ONLY),
     ("POST", "/api/settings/telegram", MANAGER_ONLY),
+    ("POST", "/api/settings/telegram/initialize", MANAGER_ONLY),
     ("GET", "/api/settings/telegram/qr.svg", MANAGER_ONLY),
     ("POST", "/api/settings/telegram/pair-candidates", MANAGER_ONLY),
     ("POST", "/api/settings/telegram/recipients", MANAGER_ONLY),
