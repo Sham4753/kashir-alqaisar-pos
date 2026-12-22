@@ -1268,22 +1268,22 @@ def _telegram_backup_file(data):
         # Never read a live SQLite file as bytes: WAL pages can be mid-commit.
         # Connection.backup produces a consistent snapshot and integrity_check
         # validates the snapshot before it enters the encrypted envelope.
-        temp_sqlite = os.path.join(BACKUP_DIR, '.telegram_sqlite_snapshot.tmp')
-        source = sqlite3.connect(DATABASE_FILE, timeout=15)
-        target = sqlite3.connect(temp_sqlite)
-        try:
-            source.backup(target)
-            target.commit()
-            check = target.execute('PRAGMA integrity_check').fetchone()[0]
-            if check != 'ok':
-                raise ValueError('فشل فحص سلامة نسخة SQLite')
-        finally:
-            target.close(); source.close()
-        try:
-            files['caesar.sqlite3'] = Path(temp_sqlite).read_bytes()
-        finally:
-            try: os.remove(temp_sqlite)
-            except OSError: pass
+        with _backup_state_lock:
+            fd, temp_sqlite = tempfile.mkstemp(prefix='.telegram_sqlite_snapshot_', suffix='.tmp', dir=BACKUP_DIR)
+            os.close(fd)
+            source = sqlite3.connect(DATABASE_FILE, timeout=15)
+            target = sqlite3.connect(temp_sqlite)
+            try:
+                source.backup(target)
+                target.commit()
+                check = target.execute('PRAGMA integrity_check').fetchone()[0]
+                if check != 'ok':
+                    raise ValueError('فشل فحص سلامة نسخة SQLite')
+                files['caesar.sqlite3'] = Path(temp_sqlite).read_bytes()
+            finally:
+                target.close(); source.close()
+                try: os.remove(temp_sqlite)
+                except OSError: pass
     cfg = _telegram_settings(data)
     if not cfg.get('public_key') or not cfg.get('kdf_salt'):
         raise ValueError('لم تتم تهيئة مفتاح النسخ؛ احفظ رمز الاسترجاع أولاً')
@@ -1296,12 +1296,16 @@ def _telegram_send_backup(data, path):
     recipients = [row for row in cfg.get('recipients', []) if isinstance(row, dict) and row.get('chat_id')]
     if not token or not recipients:
         raise ValueError('يجب ربط التوكن ومستلم واحد على الأقل')
-    parts = telegram_split_file(path, BACKUP_DIR)
-    for row in recipients:
-        for index, part in enumerate(parts, 1):
-            caption = f'نسخة CAESAR مشفّرة — الجزء {index}/{len(parts)}'
-            telegram_send_document(token, row['chat_id'], part, caption)
-    return len(parts)
+    parts_dir = tempfile.mkdtemp(prefix='telegram_parts_', dir=BACKUP_DIR)
+    try:
+        parts = telegram_split_file(path, parts_dir)
+        for row in recipients:
+            for index, part in enumerate(parts, 1):
+                caption = f'نسخة CAESAR مشفّرة — الجزء {index}/{len(parts)}'
+                telegram_send_document(token, row['chat_id'], part, caption)
+        return len(parts)
+    finally:
+        shutil.rmtree(parts_dir, ignore_errors=True)
 
 
 def _telegram_after_close(data, shift):
