@@ -1,9 +1,10 @@
 import os
 import tempfile
+import threading
 import unittest
 from pathlib import Path
 
-from app.telegram_backup import decrypt_backup, encrypt_backup, initialize_envelope, split_file
+from app.telegram_backup import RetryQueue, decrypt_backup, encrypt_backup, initialize_envelope, split_file
 
 
 class TelegramEnvelopeTests(unittest.TestCase):
@@ -29,6 +30,21 @@ class TelegramEnvelopeTests(unittest.TestCase):
             parts = split_file(str(source), directory, max_bytes=32)
             self.assertEqual(b''.join(Path(part).read_bytes() for part in parts), source.read_bytes())
             self.assertGreater(len(parts), 1)
+
+    def test_retry_queue_retries_after_synthetic_failure(self):
+        attempts = []
+        completed = threading.Event()
+
+        def sender(_job):
+            attempts.append(1)
+            if len(attempts) == 1:
+                raise RuntimeError('synthetic Telegram failure')
+            completed.set()
+
+        retry_queue = RetryQueue(sender, max_attempts=2)
+        retry_queue.submit({'date': '2026-12-22'})
+        self.assertTrue(completed.wait(35))
+        self.assertEqual(len(attempts), 2)
 
 
 if __name__ == '__main__':

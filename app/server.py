@@ -3514,20 +3514,17 @@ def schedule_deferred_startup_maintenance(response):
 
 
 def _run_scheduled_telegram_backup():
-    try:
-        data = load(); cfg = _telegram_settings(data)
-        if not cfg.get('enabled') or not telegram_read_token(VAULT_DIR):
-            return
-        path = _telegram_backup_file(data)
-        _telegram_send_backup(data, path)
-        success = datetime.now().isoformat(); day = business_date(data=data)
-        with DATA_LOCK:
-            latest = load(); latest_cfg = _telegram_settings(latest)
-            latest_cfg['last_success_at'] = success
-            latest_cfg['last_scheduled_date'] = day
-            save(latest)
-    except Exception:
-        error_logger.warning('فشل النسخ اليومي إلى تيليغرام', exc_info=True)
+    data = load(); cfg = _telegram_settings(data)
+    if not cfg.get('enabled') or not telegram_read_token(VAULT_DIR):
+        return
+    path = _telegram_backup_file(data)
+    _telegram_send_backup(data, path)
+    success = datetime.now().isoformat(); day = business_date(data=data)
+    with DATA_LOCK:
+        latest = load(); latest_cfg = _telegram_settings(latest)
+        latest_cfg['last_success_at'] = success
+        latest_cfg['last_scheduled_date'] = day
+        save(latest)
 
 
 def _get_telegram_retry_queue():
