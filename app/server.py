@@ -1228,6 +1228,7 @@ def _telegram_settings(data):
     value.setdefault('backup_hour', 3)
     value.setdefault('last_success_at', '')
     value.setdefault('last_scheduled_date', '')
+    value.setdefault('last_late_warning_at', '')
     value.setdefault('updates_offset', 0)
     value.setdefault('public_key', '')
     value.setdefault('kdf_salt', '')
@@ -1248,7 +1249,7 @@ def _telegram_public_status(data):
         ],
         'backup_hour': int(cfg.get('backup_hour', 3) or 3),
         'last_success_at': str(cfg.get('last_success_at', '')),
-        'backup_late': bool(cfg.get('last_success_at') and (datetime.now() - datetime.fromisoformat(str(cfg['last_success_at']))).total_seconds() > 36 * 3600) if cfg.get('last_success_at') else True,
+        'backup_late': bool(cfg.get('enabled') and (not cfg.get('last_success_at') or (datetime.now() - datetime.fromisoformat(str(cfg['last_success_at']))).total_seconds() > 36 * 3600)),
     }
 
 
@@ -3542,6 +3543,18 @@ def _telegram_schedule_loop():
         try:
             data = load(); cfg = _telegram_settings(data)
             now = datetime.now(); day = business_date(now, data)
+            if cfg.get('enabled') and telegram_read_token(VAULT_DIR):
+                last_success = str(cfg.get('last_success_at') or '')
+                overdue = not last_success or (now - datetime.fromisoformat(last_success)).total_seconds() > 36 * 3600
+                last_warning = str(cfg.get('last_late_warning_at') or '')
+                warning_due = not last_warning or (now - datetime.fromisoformat(last_warning)).total_seconds() >= 24 * 3600
+                recipients = [row for row in cfg.get('recipients', []) if isinstance(row, dict) and row.get('chat_id')]
+                if overdue and warning_due and recipients:
+                    warning = 'تحذير: لم تُرسل نسخة Telegram ناجحة منذ أكثر من 36 ساعة.'
+                    for row in recipients:
+                        telegram_send_message(telegram_read_token(VAULT_DIR), row['chat_id'], warning)
+                    with DATA_LOCK:
+                        latest = load(); _telegram_settings(latest)['last_late_warning_at'] = now.isoformat(); save(latest)
             if (cfg.get('enabled') and telegram_read_token(VAULT_DIR)
                     and now.hour >= int(cfg.get('backup_hour', 3) or 3)
                     and str(cfg.get('last_scheduled_date', '')) != day
