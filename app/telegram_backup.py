@@ -142,14 +142,34 @@ def assemble_parts(directory, prefix):
         raise
 
 class RetryQueue:
-    def __init__(self,sender,max_attempts=4):
-        self.sender,self.max_attempts=sender,max_attempts; self.items=queue.Queue(); threading.Thread(target=self._run,name='caesar-telegram',daemon=True).start()
-    def submit(self,job): self.items.put((job,0))
+    def __init__(self,sender,max_attempts=4,on_exhausted=None,retry_delay=None):
+        self.sender,self.max_attempts=sender,max_attempts
+        self.on_exhausted=on_exhausted
+        self.retry_delay=retry_delay or (lambda attempt: min(30, 2 ** attempt))
+        self.items=queue.Queue(); self._pending_keys=set(); self._pending_lock=threading.Lock()
+        threading.Thread(target=self._run,name='caesar-telegram',daemon=True).start()
+    def _key(self,job):
+        return ('date', str(job.get('date'))) if isinstance(job, dict) and job.get('date') else ('object', id(job))
+    def submit(self,job):
+        key=self._key(job)
+        with self._pending_lock:
+            if key in self._pending_keys:
+                return False
+            self._pending_keys.add(key)
+        self.items.put((job,0,key)); return True
     def _run(self):
         while True:
-            job,attempt=self.items.get()
+            job,attempt,key=self.items.get()
             try:self.sender(job)
             except Exception:
-                if attempt+1<self.max_attempts: time.sleep(min(30,2**attempt)); self.items.put((job,attempt+1))
-                else: LOGGER.warning('فشلت مهمة تيليغرام بعد إعادة المحاولة')
+                if attempt+1<self.max_attempts:
+                    time.sleep(self.retry_delay(attempt)); self.items.put((job,attempt+1,key))
+                else:
+                    LOGGER.warning('فشلت مهمة تيليغرام بعد إعادة المحاولة')
+                    with self._pending_lock: self._pending_keys.discard(key)
+                    if self.on_exhausted:
+                        try: self.on_exhausted(job)
+                        except Exception: LOGGER.warning('تعذر تسجيل استنفاد مهمة تيليغرام', exc_info=True)
+            else:
+                with self._pending_lock: self._pending_keys.discard(key)
             finally:self.items.task_done()

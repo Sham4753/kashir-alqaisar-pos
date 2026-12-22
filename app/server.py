@@ -3519,26 +3519,36 @@ def schedule_deferred_startup_maintenance(response):
 
 
 def _run_scheduled_telegram_backup():
-    try:
-        data = load(); cfg = _telegram_settings(data)
-        if not cfg.get('enabled') or not telegram_read_token(VAULT_DIR):
-            return
-        path = _telegram_backup_file(data)
-        _telegram_send_backup(data, path)
-        success = datetime.now().isoformat(); day = business_date(data=data)
-        with DATA_LOCK:
-            latest = load(); latest_cfg = _telegram_settings(latest)
-            latest_cfg['last_success_at'] = success
-            latest_cfg['last_scheduled_date'] = day
-            save(latest)
-    finally:
+    data = load(); cfg = _telegram_settings(data)
+    if not cfg.get('enabled') or not telegram_read_token(VAULT_DIR):
         _telegram_schedule_loop.inflight_day = ''
+        return
+    path = _telegram_backup_file(data)
+    _telegram_send_backup(data, path)
+    success = datetime.now().isoformat(); day = business_date(data=data)
+    with DATA_LOCK:
+        latest = load(); latest_cfg = _telegram_settings(latest)
+        latest_cfg['last_success_at'] = success
+        latest_cfg['last_scheduled_date'] = day
+        save(latest)
+    _telegram_schedule_loop.inflight_day = ''
+
+
+def _telegram_retry_exhausted(job):
+    """Release a failed day only after four attempts, then enforce cooldown."""
+    day = str(job.get('date') or '') if isinstance(job, dict) else ''
+    if getattr(_telegram_schedule_loop, 'inflight_day', '') == day:
+        _telegram_schedule_loop.inflight_day = ''
+    _telegram_schedule_loop.cooldown_day = day
+    _telegram_schedule_loop.cooldown_until = time.time() + 30 * 60
 
 
 def _get_telegram_retry_queue():
     global _telegram_retry_queue
     if _telegram_retry_queue is None:
-        _telegram_retry_queue = TelegramRetryQueue(lambda job: _run_scheduled_telegram_backup(), max_attempts=4)
+        _telegram_retry_queue = TelegramRetryQueue(
+            lambda job: _run_scheduled_telegram_backup(), max_attempts=4,
+            on_exhausted=_telegram_retry_exhausted)
     return _telegram_retry_queue
 
 
@@ -3562,7 +3572,9 @@ def _telegram_schedule_loop():
             if (cfg.get('enabled') and telegram_read_token(VAULT_DIR)
                     and now.hour >= int(cfg.get('backup_hour', 3) or 3)
                     and str(cfg.get('last_scheduled_date', '')) != day
-                    and getattr(_telegram_schedule_loop, 'inflight_day', '') != day):
+                    and getattr(_telegram_schedule_loop, 'inflight_day', '') != day
+                    and not (getattr(_telegram_schedule_loop, 'cooldown_day', '') == day
+                             and time.time() < getattr(_telegram_schedule_loop, 'cooldown_until', 0))):
                 _telegram_schedule_loop.inflight_day = day
                 _get_telegram_retry_queue().submit({'date': day})
         except Exception:

@@ -80,6 +80,7 @@
         "_get_telegram_retry_queue",
         "_report_printer_for_manual_print",
         "_run_scheduled_telegram_backup",
+        "_telegram_retry_exhausted",
         "_telegram_after_close",
         "_telegram_backup_file",
         "_telegram_public_status",

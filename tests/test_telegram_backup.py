@@ -47,6 +47,30 @@ class TelegramEnvelopeTests(unittest.TestCase):
         self.assertTrue(completed.wait(35))
         self.assertEqual(len(attempts), 2)
 
+    def test_retry_queue_bounds_continuous_failure_to_one_job(self):
+        attempts = []
+        exhausted = threading.Event()
+        exhausted_jobs = []
+
+        def sender(job):
+            attempts.append(job['date'])
+            raise RuntimeError('synthetic persistent Telegram outage')
+
+        def on_exhausted(job):
+            exhausted_jobs.append(job['date'])
+            exhausted.set()
+
+        retry_queue = RetryQueue(sender, max_attempts=4, on_exhausted=on_exhausted,
+                                  retry_delay=lambda _attempt: 0)
+        job = {'date': '2026-12-22'}
+        self.assertTrue(retry_queue.submit(job))
+        self.assertFalse(retry_queue.submit({'date': '2026-12-22'}))
+        self.assertTrue(exhausted.wait(5))
+        retry_queue.items.join()
+        self.assertEqual(len(attempts), 4)
+        self.assertEqual(exhausted_jobs, ['2026-12-22'])
+        self.assertLessEqual(retry_queue.items.qsize(), 1)
+
     def test_restore_resolves_split_backup_from_first_part(self):
         with tempfile.TemporaryDirectory() as directory:
             metadata = initialize_envelope()
