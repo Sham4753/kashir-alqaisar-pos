@@ -149,7 +149,7 @@ function Test-CustomerArtifact([string]$Path, [string]$Root) {
     $relative = $pathFull.Substring($rootFull.Length).Replace('/', '\')
     $safeStatic = @(
         'factory_data.json', 'license_public_key.pem', 'license_public_keys.pem',
-        'app\telegram_backup.py',
+        'telegram_backup.py', 'app\telegram_backup.py', '_internal\app\telegram_backup.py', 'runtime\_internal\app\telegram_backup.py',
         'app\factory_data.json', '_internal\app\factory_data.json', 'runtime\_internal\app\factory_data.json',
         'app\license_public_key.pem', '_internal\app\license_public_key.pem', 'runtime\_internal\app\license_public_key.pem',
         'app\license_public_keys.pem', '_internal\app\license_public_keys.pem', 'runtime\_internal\app\license_public_keys.pem',
