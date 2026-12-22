@@ -55,14 +55,21 @@ def main():
             sqlite_payload = files.get('caesar.sqlite3')
             if sqlite_payload is None:
                 raise ValueError('ملف SQLite غير موجود داخل النسخة')
-            import tempfile
-            with tempfile.NamedTemporaryFile(suffix='.sqlite3') as handle:
-                handle.write(sqlite_payload); handle.flush()
-                connection = sqlite3.connect(handle.name)
+            import os, tempfile
+            fd, sqlite_temp_path = tempfile.mkstemp(suffix='.sqlite3')
+            try:
+                with os.fdopen(fd, 'wb') as handle:
+                    handle.write(sqlite_payload)
+                connection = sqlite3.connect(sqlite_temp_path)
                 try:
                     result = connection.execute('PRAGMA integrity_check').fetchone()[0]
                 finally:
                     connection.close()
+            finally:
+                try:
+                    os.unlink(sqlite_temp_path)
+                except OSError:
+                    pass
             if result != 'ok':
                 raise ValueError('فشل فحص سلامة قاعدة SQLite')
             print(json.dumps({'ok': True, 'check': 'integrity_check', 'result': result}, ensure_ascii=False))
