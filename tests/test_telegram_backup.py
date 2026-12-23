@@ -1,4 +1,7 @@
 import os
+import sqlite3
+import subprocess
+import sys
 import tempfile
 import threading
 import unittest
@@ -9,6 +12,16 @@ from tools.telegram_backup_restore import resolve_backup_path
 
 
 class TelegramEnvelopeTests(unittest.TestCase):
+    def test_recovery_code_normalizes_case_spaces_dashes_and_direction_marks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metadata = initialize_envelope()
+            path = os.path.join(directory, 'backup.caesar.enc')
+            encrypt_backup({'data.json': b'fixture'}, path, metadata['public_key'], metadata['kdf_salt'])
+            code = metadata['recovery_code']
+            decorated = '-'.join(code[i:i + 4] for i in range(0, len(code), 4)).lower()
+            decorated = '\u200f' + decorated[:8] + '\u200e' + decorated[8:] + '\u202a'
+            self.assertEqual(decrypt_backup(path, decorated)['data.json'], b'fixture')
+
     def test_round_trip_wrong_code_and_tamper_fail_without_secrets_in_file(self):
         with tempfile.TemporaryDirectory() as directory:
             metadata = initialize_envelope()
@@ -84,6 +97,34 @@ class TelegramEnvelopeTests(unittest.TestCase):
                 self.assertEqual(decrypt_backup(assembled, metadata['recovery_code'])['data.json'], b'{"synthetic":true}')
             finally:
                 Path(assembled).unlink(missing_ok=True)
+
+    def test_restore_check_validates_sqlite_without_writing_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metadata = initialize_envelope()
+            sqlite_path = Path(directory) / 'source.sqlite3'
+            connection = sqlite3.connect(sqlite_path)
+            connection.execute('create table probe(value text)')
+            connection.execute("insert into probe values ('fixture')")
+            connection.commit(); connection.close()
+            backup = Path(directory) / 'backup.caesar.enc'
+            encrypt_backup({'caesar.sqlite3': sqlite_path.read_bytes()}, str(backup), metadata['public_key'], metadata['kdf_salt'])
+            output = Path(directory) / 'output'
+            result = subprocess.run([sys.executable, 'tools/telegram_backup_restore.py', str(backup), metadata['recovery_code'], '--check'],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('integrity_check', result.stdout)
+            self.assertFalse(output.exists())
+
+    def test_restore_wrong_code_is_arabic_without_traceback(self):
+        with tempfile.TemporaryDirectory() as directory:
+            metadata = initialize_envelope()
+            backup = Path(directory) / 'backup.caesar.enc'
+            encrypt_backup({'data.json': b'fixture'}, str(backup), metadata['public_key'], metadata['kdf_salt'])
+            result = subprocess.run([sys.executable, 'tools/telegram_backup_restore.py', str(backup), 'WRONG-CODE', str(Path(directory) / 'output')],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertIn('رمز الاسترجاع غير صحيح أو الملف تالف', result.stderr)
+            self.assertNotIn('Traceback', result.stderr)
 
 
 if __name__ == '__main__':
