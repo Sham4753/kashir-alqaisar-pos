@@ -5862,12 +5862,24 @@ def closing_count_report(data, report_date=None):
     net_total = round_money(sales_total - expenses['purchases_total']
                             - expenses['payroll_total'] - expenses['other_expenses_total'])
     cashbook = _daily_cashbook_summary(data, day)
-    count_snapshots = [row for row in data.get('inventory_counts', []) or []
-                       if row.get('date') == day]
-    latest_count = count_snapshots[-1] if count_snapshots else None
-    inventory_adjustments = []
-    if latest_count:
-        inventory_adjustments = [dict(row) for row in latest_count.get('rows', []) or []]
+    count_snapshots = sorted(
+        [row for row in data.get('inventory_counts', []) or [] if row.get('date') == day],
+        key=lambda row: str(row.get('timestamp', '')),
+    )
+    inventory_adjustments = [
+        dict(adjustment)
+        for snapshot in count_snapshots
+        for adjustment in snapshot.get('rows', []) or []
+    ]
+    inventory_count_summary = None
+    if count_snapshots:
+        inventory_count_summary = {
+            'counted_items': sum(
+                snapshot.get('counted_items', len(snapshot.get('rows', []) or [])) or 0
+                for snapshot in count_snapshots
+            ),
+            'changed_count': len(inventory_adjustments),
+        }
     return {
         'date': day, 'currency': 'SYP', 'sections': sections,
         'section_adjustment': section_adjustment, 'total_sales': sales_total,
@@ -5885,8 +5897,7 @@ def closing_count_report(data, report_date=None):
         'other_expenses_paid_owner': expenses.get('other_expenses_paid_owner', 0),
         'other_expenses_paid_sham_cash': expenses.get('other_expenses_paid_sham_cash', 0),
         'net_total': net_total, 'inventory_adjustments': inventory_adjustments,
-        'inventory_count_summary': ({'counted_items': latest_count.get('counted_items', len(latest_count.get('rows', []) or [])),
-                                    'changed_count': len(latest_count.get('rows', []) or [])} if latest_count else None),
+        'inventory_count_summary': inventory_count_summary,
         **cashbook, **_purchase_void_report_details(data, day),
     }
 

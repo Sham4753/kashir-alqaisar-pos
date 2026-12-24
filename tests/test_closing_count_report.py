@@ -323,6 +323,32 @@ class ClosingCountReportTests(unittest.TestCase):
         self.assertIn('و 2 أخرى', text)
         self.assertNotIn('1.0', text)
 
+    def test_inventory_report_combines_all_same_day_count_snapshots(self):
+        data = server.load()
+        data['inventory_counts'] = [
+            {
+                'date': self.today, 'timestamp': self.today + 'T10:00:00',
+                'counted_items': 2,
+                'rows': [
+                    {'name': 'مادة 1', 'difference': 3, 'unit': 'كغ'},
+                    {'name': 'مادة 2', 'difference': -1, 'unit': 'قطعة'},
+                ],
+            },
+            {
+                'date': self.today, 'timestamp': self.today + 'T18:00:00',
+                'counted_items': 1, 'rows': [],
+            },
+        ]
+        self.save_data(data)
+        report = self.report()
+        self.assertEqual([row['name'] for row in report['inventory_adjustments']], ['مادة 1', 'مادة 2'])
+        self.assertEqual(report['inventory_count_summary'], {'counted_items': 3, 'changed_count': 2})
+        text = server.thermal_closing_count_structured(data, report)
+        self.assertIn('تسويات الجرد: 2 مادة', text)
+        self.assertIn('مادة 1', text)
+        self.assertIn('مادة 2', text)
+        self.assertNotIn('جُرد 1 مادة بلا فروقات', text)
+
     def test_opening_cash_is_printed_when_explicitly_available_even_if_zero(self):
         report = {'date': self.today, 'opening_cash': 0}
         text = server.thermal_closing_count_structured({}, report)
