@@ -109,12 +109,8 @@
       "added_statements": []
     },
     "permissions.py": {
-      "removed_statements": [
-        "f3f9474cc120fcddc4dc0bf1c6f750e2d11e79f10681be797c22c2842acb07fb"
-      ],
-      "added_statements": [
-        "daad6af651238ca61c9c356ce25f2e3f98417c3037e9e59aff21f8d0b83cb7e5"
-      ]
+      "removed_statements": ["f3f9474cc120fcddc4dc0bf1c6f750e2d11e79f10681be797c22c2842acb07fb"],
+      "added_statements": []
     }
   },
   "api_added": {

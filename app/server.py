@@ -1,4 +1,4 @@
-import os, sys, json, shutil, threading, hashlib, hmac, base64, secrets, tempfile, subprocess, socket, uuid, re, traceback, time, platform, sqlite3, queue, math, ipaddress
+import os, sys, json, shutil, threading, hashlib, hmac, base64, secrets, tempfile, subprocess, socket, uuid, re, traceback, time, platform, sqlite3, queue, math, ipaddress, copy
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import zipfile
@@ -5085,6 +5085,151 @@ def set_inventory_threshold(iid):
     return jsonify({"ok": False, 'error': 'المادة غير موجودة'}), 404
 
 
+def _inventory_center_date(value, data):
+    """Validate a business date for inventory snapshots; future dates are forbidden."""
+    text = str(value or '').strip()
+    if not re.fullmatch(r'\d{4}-\d{2}-\d{2}', text):
+        return None
+    try:
+        datetime.strptime(text, '%Y-%m-%d')
+    except ValueError:
+        return None
+    return text if text <= business_date(data=data) else None
+
+
+def _inventory_center_rows(data):
+    material_categories = {
+        str(row.get('name', '')).strip(): str(row.get('category', '') or '').strip()
+        for row in data.get('materials', []) or [] if isinstance(row, dict)
+    }
+    rows = []
+    for item in data.get('inventory', []) or []:
+        if not isinstance(item, dict) or not str(item.get('name', '')).strip():
+            continue
+        try:
+            stock = float(item.get('stock', item.get('quantity', 0)) or 0)
+        except (TypeError, ValueError):
+            stock = 0
+        rows.append({
+            'id': item.get('id'), 'name': str(item.get('name', '')).strip(),
+            'unit': str(item.get('unit', '') or '').strip(),
+            'category': material_categories.get(str(item.get('name', '')).strip(), ''),
+            'theoretical_stock': round(stock, 4),
+            'low_stock_threshold': round(float(item.get('low_stock_threshold', 0) or 0), 4),
+        })
+    return sorted(rows, key=lambda row: (row['category'].casefold(), row['name'].casefold()))
+
+
+@app.route('/api/inventory-center', methods=['GET'])
+def inventory_center_api():
+    data = load()
+    return jsonify({'ok': True, 'business_date': business_date(data=data),
+                    'items': _inventory_center_rows(data)})
+
+
+@app.route('/api/inventory-center/count', methods=['POST'])
+def inventory_center_count_api():
+    """Save a complete count atomically; omitted quantities deliberately cause no change."""
+    payload = request.get_json(silent=True) or {}
+    count_date = str(payload.get('date') or '').strip()
+    data = load()
+    day = _inventory_center_date(count_date, data)
+    if not day:
+        return jsonify({'ok': False, 'error': 'تاريخ الجرد غير صالح أو مستقبلي'}), 400
+    key = str(payload.get('idempotency_key') or '').strip()[:120]
+    if key:
+        prior = next((row for row in data.get('inventory_count_idempotency', [])
+                      if row.get('key') == key and row.get('username') == session.get('username')), None)
+        if prior:
+            return jsonify(prior.get('response', {'ok': True, 'already_saved': True}))
+    submitted = payload.get('items')
+    if not isinstance(submitted, list):
+        return jsonify({'ok': False, 'error': 'قائمة الجرد غير صالحة'}), 400
+    work = copy.deepcopy(data)
+    by_id = {str(item.get('id')): item for item in work.get('inventory', []) if isinstance(item, dict)}
+    changes = []
+    seen = set()
+    for row in submitted:
+        if not isinstance(row, dict):
+            return jsonify({'ok': False, 'error': 'بيانات مادة غير صالحة؛ لم يُحفظ أي تغيير'}), 400
+        item_id = str(row.get('id', '')).strip()
+        if not item_id or item_id in seen or item_id not in by_id:
+            return jsonify({'ok': False, 'error': 'مادة غير موجودة أو مكررة؛ لم يُحفظ أي تغيير'}), 400
+        seen.add(item_id)
+        raw = row.get('actual_quantity', None)
+        if raw is None or str(raw).strip() == '':
+            continue
+        actual = as_money(raw, None)
+        if actual is None or actual < 0:
+            return jsonify({'ok': False, 'error': 'الكمية الفعلية يجب أن تكون رقماً صفراً أو موجباً؛ لم يُحفظ أي تغيير'}), 400
+        item = by_id[item_id]
+        old = as_money(item.get('stock', 0), 0)
+        difference = round(float(actual) - float(old), 4)
+        if difference:
+            changes.append((item, old, float(actual), difference, str(row.get('note') or '').strip()[:240]))
+    timestamp = datetime.now().isoformat()
+    for item, old, actual, difference, note in changes:
+        item['stock'] = actual
+        record_inventory_movement(work, item.get('name', ''), difference, 'inventory_count',
+                                  unit=item.get('unit', ''), reference_type='inventory_count',
+                                  reference_id=key or timestamp,
+                                  note='جرد' + (': ' + note if note else ''))
+    result = {'ok': True, 'date': day, 'changed_count': len(changes),
+              'changes': [{'id': item.get('id'), 'name': item.get('name'), 'old_stock': old,
+                           'actual_stock': actual, 'difference': difference, 'note': note}
+                          for item, old, actual, difference, note in changes]}
+    if changes:
+        snapshot = {'id': uuid.uuid4().hex, 'date': day, 'timestamp': timestamp,
+                    'username': session.get('username', 'نظام محلي'), 'rows': result['changes'],
+                    'idempotency_key': key}
+        work.setdefault('inventory_counts', []).append(snapshot)
+        work['inventory_counts'] = work['inventory_counts'][-1000:]
+        audit = work.setdefault('audit_log', [])
+        audit.append({'timestamp': timestamp, 'username': session.get('username', 'نظام محلي'),
+                      'role': session.get('role', ''), 'action': 'INVENTORY_COUNT',
+                      'path': '/api/inventory-center/count', 'reason': 'جرد',
+                      'date': day, 'changes': result['changes'], 'status': 200})
+        work['audit_log'] = audit[-500:]
+    if key:
+        work.setdefault('inventory_count_idempotency', []).append({'key': key,
+            'username': session.get('username'), 'response': result})
+        work['inventory_count_idempotency'] = work['inventory_count_idempotency'][-500:]
+    if changes or key:
+        save(work)
+        if changes:
+            backup()
+    return jsonify(result)
+
+
+@app.route('/api/inventory-center/movements', methods=['GET'])
+def inventory_center_movements_api():
+    data = load()
+    date_from = str(request.args.get('from', '') or '').strip()
+    date_to = str(request.args.get('to', '') or '').strip()
+    material = str(request.args.get('material', '') or '').strip()
+    rows = []
+    for row in data.get('inventory_movements', []) or []:
+        day = business_date(row.get('timestamp', ''), data)
+        if date_from and day < date_from or date_to and day > date_to:
+            continue
+        if material and row.get('material') != material:
+            continue
+        rows.append(dict(row))
+    return jsonify({'ok': True, 'movements': sorted(rows, key=lambda row: row.get('timestamp', ''), reverse=True)[:500]})
+
+
+@app.route('/api/inventory-center/report', methods=['GET'])
+def inventory_center_report_api():
+    data = load()
+    day = _inventory_center_date(request.args.get('date'), data)
+    if not day:
+        return jsonify({'ok': False, 'error': 'التاريخ غير صالح أو مستقبلي'}), 400
+    rows = [row for row in data.get('inventory_counts', []) or [] if row.get('date') == day]
+    if not rows:
+        return jsonify({'ok': False, 'error': 'لا توجد بيانات جرد لهذا التاريخ'}), 404
+    return jsonify({'ok': True, 'date': day, 'counts': rows})
+
+
 @app.route('/api/analytics/categories', methods=['GET'])
 def analytics_categories():
     """قائمة الأقسام لتعبئة فلتر التقرير التفصيلي - كانت الواجهة تناديها بدون ما تكون موجودة أصلاً"""
@@ -5713,6 +5858,10 @@ def closing_count_report(data, report_date=None):
     net_total = round_money(sales_total - expenses['purchases_total']
                             - expenses['payroll_total'] - expenses['other_expenses_total'])
     cashbook = _daily_cashbook_summary(data, day)
+    inventory_adjustments = sum_money(
+        row.get('quantity', 0) or 0 for row in data.get('inventory_movements', []) or []
+        if row.get('type') == 'inventory_count' and business_date(row.get('timestamp', ''), data) == day
+    )
     return {
         'date': day, 'currency': 'SYP', 'sections': sections,
         'section_adjustment': section_adjustment, 'total_sales': sales_total,
@@ -5729,7 +5878,8 @@ def closing_count_report(data, report_date=None):
         'other_expenses_paid_cash': expenses.get('other_expenses_paid_cash', 0),
         'other_expenses_paid_owner': expenses.get('other_expenses_paid_owner', 0),
         'other_expenses_paid_sham_cash': expenses.get('other_expenses_paid_sham_cash', 0),
-        'net_total': net_total, **cashbook, **_purchase_void_report_details(data, day),
+        'net_total': net_total, 'inventory_adjustments': round_money(inventory_adjustments),
+        **cashbook, **_purchase_void_report_details(data, day),
     }
 
 
@@ -5760,6 +5910,8 @@ def thermal_closing_count_structured(data, report):
     expenses = report.get('expenses', {}) or {}
     for label, key in (('المشتريات', 'purchases_total'), ('الرواتب', 'payroll_total'), ('مصاريف أخرى', 'other_expenses_total')):
         lines.append(cmd('KV', label, money(expenses.get(key, 0))))
+    if round_money(report.get('inventory_adjustments', 0)):
+        lines.append(cmd('KV', 'تسويات الجرد', money(report.get('inventory_adjustments', 0))))
     categories = report.get('other_expenses_by_category', {}) or {}
     for category in ('غاز', 'ماء', 'كهرباء', 'مشتريات صغيرة', 'مواصلات', 'صيانة', 'أخرى'):
         value = categories.get(category, 0)

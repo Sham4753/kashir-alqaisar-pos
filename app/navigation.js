@@ -31,6 +31,7 @@
         { href: 'manager_ops.html#offers', label: 'العروض والموديفاير', roles: ['manager'] },
         { href: 'manager_ops.html#gifts', label: 'بطاقات الهدية', roles: ['manager'] },
         { href: 'raw_materials.html', label: 'المواد الأولية والمشتريات', roles: ['supervisor', 'manager'] },
+        { href: 'inventory_center.html', label: 'الجرد', roles: ['manager'] },
         { href: 'qr_menu.html', label: 'القائمة الرقمية', roles: ['cashier', 'supervisor', 'manager'] },
         { href: 'mobile.html', label: 'بوابة الجوال', roles: ['cashier', 'supervisor', 'manager'] },
         { href: 'settings.html', label: 'الإعدادات العامة', roles: ['manager'] },
