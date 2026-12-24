@@ -37,6 +37,7 @@ ROLE_PAGE_ACCESS = {
     "employees.html": set(MANAGER_ONLY),
     # الكاشير يرى شاشة تسجيل فاتورة الشراء فقط؛ الخادم يحجب بقية أقسامها.
     "raw_materials.html": set(OPERATIONAL_ROLES),
+    "inventory_center.html": set(MANAGER_ONLY),
     "analytics.html": set(MANAGER_ONLY),
     "manager_ops.html": set(MANAGER_ONLY),
     "expenses.html": set(MANAGER_ONLY),
@@ -108,6 +109,10 @@ ROUTE_POLICIES = (
     ("GET", "/api/delivery/orders", OPERATIONAL_ROLES),
     ("GET", "/api/customers", OPERATIONAL_ROLES),
     ("GET", "/api/inventory/alerts", OPERATIONAL_ROLES),
+    ("GET", "/api/inventory-center", MANAGER_ONLY),
+    ("POST", "/api/inventory-center/count", MANAGER_ONLY),
+    ("GET", "/api/inventory-center/movements", MANAGER_ONLY),
+    ("GET", "/api/inventory-center/report", MANAGER_ONLY),
     ("GET", "/api/employees", MANAGER_ONLY),
     ("POST", "/api/employees", MANAGER_ONLY),
     ("PUT", "/api/employees/<eid>", MANAGER_ONLY),

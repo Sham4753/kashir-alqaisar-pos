@@ -32,7 +32,7 @@ class MarkupContract(HTMLParser):
 class Phase4DesignContractTests(unittest.TestCase):
     def test_all_pages_load_local_final_styles_and_registry_in_order(self):
         pages = list(APP.glob("*.html"))
-        self.assertEqual(len(pages), 25)
+        self.assertEqual(len(pages), 26)
         for path in pages:
             with self.subTest(page=path.name):
                 text = path.read_text(encoding="utf-8-sig")

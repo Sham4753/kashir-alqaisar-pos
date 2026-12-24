@@ -1,0 +1,47 @@
+{
+  "feature": "pr-4-inventory-center",
+  "base": "a1ea708b319c5021ed217aa98d924ba35426c556",
+  "scope": "manager-only inventory center with atomic daily counts, movement history, and saved-date reports",
+  "safety": [
+    "synthetic Vault tests only",
+    "count writes use DATA_LOCK and save a deep-copied validated state atomically",
+    "invalid rows, negative quantities, and future dates do not write",
+    "idempotency key prevents duplicate adjustment",
+    "Telegram backup mechanism is unchanged"
+  ],
+  "modules": {
+    "server.py": {
+      "changed_definitions": ["closing_count_report", "thermal_closing_count_structured"],
+      "added_definitions": ["_inventory_center_date", "_inventory_center_rows", "inventory_center_api", "inventory_center_count_api", "inventory_center_movements_api", "inventory_center_report_api"],
+      "added_statements": ["2d74767310895cc50de49eba0bf7d442cb8a4193ef1dd604eb8f5c1b32ad04b8"],
+      "removed_statements": ["ebdda3d47e0a669f87c699b2a0fc022b0576245728c9ad55dcb76ece0c721468"]
+    },
+    "permissions.py": {
+      "changed_definitions": [],
+      "added_definitions": [],
+      "added_statements": ["304c7b3c954dc0faa7f6ea3f019fe3b0cf5cf8fbcd8fb5adb752f8d651a1854a", "6a6297534dec7cadfc9ee5fc050ccbc82e0bbf2d072e30b9f8d0eed813eaa63d"],
+      "removed_statements": []
+    },
+    "navigation.js": {
+      "added_pages": ["inventory_center.html"]
+    }
+  },
+  "api_added": {
+    "inventory_center.html": {
+      "/api/inventory-center": 1,
+      "/api/inventory-center/count": 1,
+      "/api/inventory-center/movements": 1,
+      "/api/inventory-center/report": 1
+    }
+  },
+  "markup_added": {
+    "inventory_center.html": [
+      ["button", [["data-panel", "count"]]],
+      ["button", [["data-panel", "movements"]]],
+      ["button", [["data-panel", "reports"]]],
+      ["table", [["id", "countRows"]]],
+      ["table", [["id", "movementRows"]]],
+      ["div", [["id", "reportContent"]]]
+    ]
+  }
+}

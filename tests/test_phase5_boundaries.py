@@ -18,6 +18,8 @@ PHASE5_ROUTES = {
     '/api/settings/telegram/qr.svg', '/api/settings/telegram/pair-candidates',
     '/api/settings/telegram/recipients', '/api/settings/telegram/recipients/<chat_id>',
     '/api/settings/telegram/test', '/api/settings/telegram/backup',
+    '/api/inventory-center', '/api/inventory-center/count',
+    '/api/inventory-center/movements', '/api/inventory-center/report',
 }
 PURCHASE_ROUTE_ROLES = {
     ('GET', '/api/purchases/defaults'): 'OPERATIONAL_ROLES',
@@ -88,6 +90,10 @@ class Phase5Boundaries(unittest.TestCase):
                         node.value.values[node.value.keys.index(key)] = ast.Call(
                             func=ast.Name(id='set', ctx=ast.Load()),
                             args=[ast.Name(id='MANAGEMENT_ROLES', ctx=ast.Load())], keywords=[])
+                pairs = [(key, value) for key, value in zip(node.value.keys, node.value.values)
+                         if not (isinstance(key, ast.Constant) and key.value == 'inventory_center.html')]
+                node.value.keys, node.value.values = zip(*pairs)
+                node.value.keys, node.value.values = list(node.value.keys), list(node.value.values)
         after.body = [node for node in after.body if not (
             isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'CASHIER_PURCHASE_ROLES' for t in node.targets)
         )]
