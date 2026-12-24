@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from datetime import date, timedelta
 from pathlib import Path
@@ -90,6 +91,45 @@ class InventoryCenterTests(unittest.TestCase):
             response = self.client.post('/api/inventory-center/count', json={'date': self.future, 'items': [{'id': 1, 'actual_quantity': 2}]})
         self.assertEqual(response.status_code, 400)
         self.assertEqual(server.load()['inventory'][0]['stock'], 1)
+
+
+    def test_count_snapshot_is_saved_without_differences_and_report_describes_it(self):
+        response = self.post_count([{'id': 1, 'actual_quantity': 1}], key='no-diff-key')
+        self.assertEqual(response.status_code, 200, response.get_json())
+        self.assertEqual(response.get_json()['counted_items'], 1)
+        self.assertEqual(response.get_json()['changed_count'], 0)
+        saved = server.load()['inventory_counts'][-1]
+        self.assertEqual(saved['rows'], [])
+        self.assertEqual(saved['counted_items'], 1)
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            report = self.client.get('/api/inventory-center/report?date=' + self.today)
+        self.assertEqual(report.status_code, 200)
+        self.assertEqual(report.get_json()['counts'][-1]['rows'], [])
+
+    def test_count_does_not_lose_concurrent_expense_update(self):
+        writer_started = threading.Event()
+        writer_done = threading.Event()
+        original_movement = server.record_inventory_movement
+
+        def movement_then_writer(*args, **kwargs):
+            result = original_movement(*args, **kwargs)
+            def writer():
+                data = server.load()
+                data.setdefault('expenses', []).append({'id': 'concurrent', 'date': self.today, 'amount': 7})
+                server.save(data)
+                writer_done.set()
+            threading.Thread(target=writer, daemon=True).start()
+            writer_started.set()
+            return result
+
+        with patch.object(server, 'record_inventory_movement', side_effect=movement_then_writer):
+            response = self.post_count([{'id': 1, 'actual_quantity': 9}], key='lost-update-key')
+        self.assertEqual(response.status_code, 200, response.get_json())
+        self.assertTrue(writer_started.wait(2))
+        self.assertTrue(writer_done.wait(2))
+        saved = server.load()
+        self.assertEqual(saved['inventory'][0]['stock'], 9)
+        self.assertEqual(saved['expenses'][-1]['id'], 'concurrent')
 
     def test_cashier_gets_403_on_all_inventory_center_routes(self):
         self.role('cashier')

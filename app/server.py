@@ -5131,57 +5131,62 @@ def inventory_center_api():
 def inventory_center_count_api():
     """Save a complete count atomically; omitted quantities deliberately cause no change."""
     payload = request.get_json(silent=True) or {}
-    count_date = str(payload.get('date') or '').strip()
-    data = load()
-    day = _inventory_center_date(count_date, data)
-    if not day:
-        return jsonify({'ok': False, 'error': 'تاريخ الجرد غير صالح أو مستقبلي'}), 400
-    key = str(payload.get('idempotency_key') or '').strip()[:120]
-    if key:
-        prior = next((row for row in data.get('inventory_count_idempotency', [])
-                      if row.get('key') == key and row.get('username') == session.get('username')), None)
-        if prior:
-            return jsonify(prior.get('response', {'ok': True, 'already_saved': True}))
     submitted = payload.get('items')
     if not isinstance(submitted, list):
         return jsonify({'ok': False, 'error': 'قائمة الجرد غير صالحة'}), 400
-    work = copy.deepcopy(data)
-    by_id = {str(item.get('id')): item for item in work.get('inventory', []) if isinstance(item, dict)}
-    changes = []
-    seen = set()
-    for row in submitted:
-        if not isinstance(row, dict):
-            return jsonify({'ok': False, 'error': 'بيانات مادة غير صالحة؛ لم يُحفظ أي تغيير'}), 400
-        item_id = str(row.get('id', '')).strip()
-        if not item_id or item_id in seen or item_id not in by_id:
-            return jsonify({'ok': False, 'error': 'مادة غير موجودة أو مكررة؛ لم يُحفظ أي تغيير'}), 400
-        seen.add(item_id)
-        raw = row.get('actual_quantity', None)
-        if raw is None or str(raw).strip() == '':
-            continue
-        actual = as_money(raw, None)
-        if actual is None or actual < 0:
-            return jsonify({'ok': False, 'error': 'الكمية الفعلية يجب أن تكون رقماً صفراً أو موجباً؛ لم يُحفظ أي تغيير'}), 400
-        item = by_id[item_id]
-        old = as_money(item.get('stock', 0), 0)
-        difference = round(float(actual) - float(old), 4)
-        if difference:
-            changes.append((item, old, float(actual), difference, str(row.get('note') or '').strip()[:240]))
-    timestamp = datetime.now().isoformat()
-    for item, old, actual, difference, note in changes:
-        item['stock'] = actual
-        record_inventory_movement(work, item.get('name', ''), difference, 'inventory_count',
-                                  unit=item.get('unit', ''), reference_type='inventory_count',
-                                  reference_id=key or timestamp,
-                                  note='جرد' + (': ' + note if note else ''))
-    result = {'ok': True, 'date': day, 'changed_count': len(changes),
-              'changes': [{'id': item.get('id'), 'name': item.get('name'), 'old_stock': old,
-                           'actual_stock': actual, 'difference': difference, 'note': note}
-                          for item, old, actual, difference, note in changes]}
-    if changes:
+    count_date = str(payload.get('date') or '').strip()
+    key = str(payload.get('idempotency_key') or '').strip()[:120]
+    # القراءة والتحقق والنسخ والحفظ كلها داخل القفل؛ لا يجوز أن تُبنى work على
+    # لقطة قديمة بين load وsave، وإلا أمكن إسقاط بيع أو مصروف متزامن.
+    with DATA_LOCK:
+        data = load()
+        day = _inventory_center_date(count_date, data)
+        if not day:
+            return jsonify({'ok': False, 'error': 'تاريخ الجرد غير صالح أو مستقبلي'}), 400
+        if key:
+            prior = next((row for row in data.get('inventory_count_idempotency', [])
+                          if row.get('key') == key and row.get('username') == session.get('username')), None)
+            if prior:
+                return jsonify(prior.get('response', {'ok': True, 'already_saved': True}))
+        work = copy.deepcopy(data)
+        by_id = {str(item.get('id')): item for item in work.get('inventory', []) if isinstance(item, dict)}
+        changes = []
+        seen = set()
+        counted_items = 0
+        for row in submitted:
+            if not isinstance(row, dict):
+                return jsonify({'ok': False, 'error': 'بيانات مادة غير صالحة؛ لم يُحفظ أي تغيير'}), 400
+            item_id = str(row.get('id', '')).strip()
+            if not item_id or item_id in seen or item_id not in by_id:
+                return jsonify({'ok': False, 'error': 'مادة غير موجودة أو مكررة؛ لم يُحفظ أي تغيير'}), 400
+            seen.add(item_id)
+            raw = row.get('actual_quantity', None)
+            if raw is None or str(raw).strip() == '':
+                continue
+            counted_items += 1
+            actual = as_money(raw, None)
+            if actual is None or actual < 0:
+                return jsonify({'ok': False, 'error': 'الكمية الفعلية يجب أن تكون رقماً صفراً أو موجباً؛ لم يُحفظ أي تغيير'}), 400
+            item = by_id[item_id]
+            old = as_money(item.get('stock', 0), 0)
+            difference = round(float(actual) - float(old), 4)
+            if difference:
+                changes.append((item, old, float(actual), difference, str(row.get('note') or '').strip()[:240]))
+        timestamp = datetime.now().isoformat()
+        for item, old, actual, difference, note in changes:
+            item['stock'] = actual
+            record_inventory_movement(work, item.get('name', ''), difference, 'inventory_count',
+                                      unit=item.get('unit', ''), reference_type='inventory_count',
+                                      reference_id=key or timestamp,
+                                      note='جرد' + (': ' + note if note else ''))
+        result = {'ok': True, 'date': day, 'counted_items': counted_items,
+                  'changed_count': len(changes),
+                  'changes': [{'id': item.get('id'), 'name': item.get('name'), 'old_stock': old,
+                               'actual_stock': actual, 'difference': difference, 'note': note}
+                              for item, old, actual, difference, note in changes]}
         snapshot = {'id': uuid.uuid4().hex, 'date': day, 'timestamp': timestamp,
                     'username': session.get('username', 'نظام محلي'), 'rows': result['changes'],
-                    'idempotency_key': key}
+                    'counted_items': counted_items, 'idempotency_key': key}
         work.setdefault('inventory_counts', []).append(snapshot)
         work['inventory_counts'] = work['inventory_counts'][-1000:]
         audit = work.setdefault('audit_log', [])
@@ -5190,11 +5195,10 @@ def inventory_center_count_api():
                       'path': '/api/inventory-center/count', 'reason': 'جرد',
                       'date': day, 'changes': result['changes'], 'status': 200})
         work['audit_log'] = audit[-500:]
-    if key:
-        work.setdefault('inventory_count_idempotency', []).append({'key': key,
-            'username': session.get('username'), 'response': result})
-        work['inventory_count_idempotency'] = work['inventory_count_idempotency'][-500:]
-    if changes or key:
+        if key:
+            work.setdefault('inventory_count_idempotency', []).append({'key': key,
+                'username': session.get('username'), 'response': result})
+            work['inventory_count_idempotency'] = work['inventory_count_idempotency'][-500:]
         save(work)
         if changes:
             backup()
@@ -5858,10 +5862,12 @@ def closing_count_report(data, report_date=None):
     net_total = round_money(sales_total - expenses['purchases_total']
                             - expenses['payroll_total'] - expenses['other_expenses_total'])
     cashbook = _daily_cashbook_summary(data, day)
-    inventory_adjustments = sum_money(
-        row.get('quantity', 0) or 0 for row in data.get('inventory_movements', []) or []
-        if row.get('type') == 'inventory_count' and business_date(row.get('timestamp', ''), data) == day
-    )
+    count_snapshots = [row for row in data.get('inventory_counts', []) or []
+                       if row.get('date') == day]
+    latest_count = count_snapshots[-1] if count_snapshots else None
+    inventory_adjustments = []
+    if latest_count:
+        inventory_adjustments = [dict(row) for row in latest_count.get('rows', []) or []]
     return {
         'date': day, 'currency': 'SYP', 'sections': sections,
         'section_adjustment': section_adjustment, 'total_sales': sales_total,
@@ -5878,7 +5884,9 @@ def closing_count_report(data, report_date=None):
         'other_expenses_paid_cash': expenses.get('other_expenses_paid_cash', 0),
         'other_expenses_paid_owner': expenses.get('other_expenses_paid_owner', 0),
         'other_expenses_paid_sham_cash': expenses.get('other_expenses_paid_sham_cash', 0),
-        'net_total': net_total, 'inventory_adjustments': round_money(inventory_adjustments),
+        'net_total': net_total, 'inventory_adjustments': inventory_adjustments,
+        'inventory_count_summary': ({'counted_items': latest_count.get('counted_items', len(latest_count.get('rows', []) or [])),
+                                    'changed_count': len(latest_count.get('rows', []) or [])} if latest_count else None),
         **cashbook, **_purchase_void_report_details(data, day),
     }
 
@@ -5910,8 +5918,18 @@ def thermal_closing_count_structured(data, report):
     expenses = report.get('expenses', {}) or {}
     for label, key in (('المشتريات', 'purchases_total'), ('الرواتب', 'payroll_total'), ('مصاريف أخرى', 'other_expenses_total')):
         lines.append(cmd('KV', label, money(expenses.get(key, 0))))
-    if round_money(report.get('inventory_adjustments', 0)):
-        lines.append(cmd('KV', 'تسويات الجرد', money(report.get('inventory_adjustments', 0))))
+    adjustments = report.get('inventory_adjustments', []) or []
+    if adjustments:
+        lines.append(cmd('KV', 'تسويات الجرد: ' + str(len(adjustments)) + ' مادة', ''))
+        for row in adjustments[:10]:
+            amount = row.get('difference', 0)
+            sign = '+' if float(amount or 0) > 0 else ''
+            lines.append(cmd('KV', str(row.get('name', 'مادة')), sign + money(amount) + ' ' + str(row.get('unit', '') or 'وحدة')))
+        if len(adjustments) > 10:
+            lines.append(cmd('KV', 'و ' + str(len(adjustments) - 10) + ' أخرى', ''))
+    elif report.get('inventory_count_summary'):
+        summary = report['inventory_count_summary']
+        lines.append(cmd('KV', 'جُرد ' + str(summary.get('counted_items', 0)) + ' مادة بلا فروقات', ''))
     categories = report.get('other_expenses_by_category', {}) or {}
     for category in ('غاز', 'ماء', 'كهرباء', 'مشتريات صغيرة', 'مواصلات', 'صيانة', 'أخرى'):
         value = categories.get(category, 0)

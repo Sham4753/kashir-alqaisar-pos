@@ -250,6 +250,12 @@ class ClosingCountReportTests(unittest.TestCase):
         self.assertEqual(shift['expected_cash'], report['expected_cash'])
         self.assertEqual(shift['difference'], 0)
 
+    def test_cashier_cannot_print_closing_count_for_old_date(self):
+        old_day = (datetime.strptime(self.today, '%Y-%m-%d') - timedelta(days=1)).strftime('%Y-%m-%d')
+        self.set_role('cashier')
+        response = self.request_api('post', '/api/printer/closing-count/print', json={'date': old_day})
+        self.assertEqual(response.status_code, 403)
+
     def test_manager_only_endpoints_and_invalid_date(self):
         for role in ('cashier', 'supervisor'):
             self.set_role(role)
@@ -294,6 +300,28 @@ class ClosingCountReportTests(unittest.TestCase):
         saved = server.load()
         entries = [row for row in saved.get('print_log', []) if row.get('type') == 'closing_count']
         self.assertEqual(len(entries), 1)
+
+
+    def test_inventory_adjustments_keep_units_separate_and_limit_ticket_rows(self):
+        data = server.load()
+        data['inventory_counts'] = [{
+            'date': self.today, 'timestamp': self.today + 'T23:00:00', 'counted_items': 12,
+            'rows': [
+                {'name': 'طحين', 'difference': 3, 'unit': 'كغ'},
+                {'name': 'علب', 'difference': -2, 'unit': 'قطعة'},
+            ] + [{'name': f'مادة {i}', 'difference': 1, 'unit': 'وحدة'} for i in range(10)],
+        }]
+        self.save_data(data)
+        report = self.report()
+        self.assertEqual([row['unit'] for row in report['inventory_adjustments'][:2]], ['كغ', 'قطعة'])
+        self.assertEqual(report['inventory_count_summary']['changed_count'], 12)
+        text = server.thermal_closing_count_structured(data, report)
+        self.assertIn('تسويات الجرد: 12 مادة', text)
+        self.assertIn('طحين', text)
+        self.assertIn('+3 كغ', text)
+        self.assertIn('-2 قطعة', text)
+        self.assertIn('و 2 أخرى', text)
+        self.assertNotIn('1.0', text)
 
     def test_opening_cash_is_printed_when_explicitly_available_even_if_zero(self):
         report = {'date': self.today, 'opening_cash': 0}
