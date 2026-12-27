@@ -1,0 +1,26 @@
+{
+  "feature": "pr-7-material-price-history",
+  "base": "1ccd0cd7d15894b423b0d559342632e75f0b0eb3",
+  "modules": {
+    "server.py": {
+      "added_definitions": [
+        "_price_history_text",
+        "_price_history_date",
+        "_price_history_rows",
+        "_price_history_money",
+        "_price_history_summary",
+        "_price_history_public_row",
+        "material_price_history",
+        "material_price_history_detail"
+      ]
+    },
+    "permissions.py": {
+      "removed_statements": [
+        "6a6297534dec7cadfc9ee5fc050ccbc82e0bbf2d072e30b9f8d0eed813eaa63d"
+      ],
+      "added_statements": [
+        "bde16bce5fab9b0ecb74590331e8428a065f4fb8cb69d8e0339c54ea7d45b5ff"
+      ]
+    }
+  }
+}

@@ -4577,6 +4577,149 @@ def cashbook_summary_api():
                     'movements': [normalized_cash_movement(data, row) for row in sorted(rows, key=lambda row: row.get('timestamp', ''), reverse=True)[:100]]})
 
 
+def _price_history_text(value):
+    """Normalize only redundant whitespace; never merge names by guessing."""
+    return ' '.join(str(value or '').split())
+
+
+def _price_history_date(value):
+    text = str(value or '').strip()[:10]
+    if not text:
+        return ''
+    try:
+        datetime.strptime(text, '%Y-%m-%d')
+    except ValueError:
+        return None
+    return text
+
+
+def _price_history_rows(data, name=None, unit=None, date_from=None, date_to=None):
+    invoices = {str(row.get('id')): row for row in data.get('purchase_invoices', []) or []
+                if isinstance(row, dict)}
+    wanted_name = _price_history_text(name) if name is not None else None
+    wanted_unit = _price_history_text(unit) if unit is not None else None
+    rows = []
+    for material in data.get('materials', []) or []:
+        if not isinstance(material, dict) or material.get('voided'):
+            continue
+        invoice_id = material.get('purchase_invoice_id')
+        invoice = invoices.get(str(invoice_id)) if invoice_id is not None else None
+        if invoice and invoice.get('voided'):
+            continue
+        normalized_name = _price_history_text(material.get('name'))
+        normalized_unit = _price_history_text(material.get('unit'))
+        if not normalized_name or (wanted_name is not None and normalized_name != wanted_name):
+            continue
+        if wanted_unit is not None and normalized_unit != wanted_unit:
+            continue
+        purchase_date = str(material.get('purchase_date', material.get('date', '')) or '')[:10]
+        if date_from and purchase_date < date_from:
+            continue
+        if date_to and purchase_date > date_to:
+            continue
+        quantity = Decimal(str(material.get('quantity', 0) or 0))
+        total = Decimal(str(material.get('price', 0) or 0))
+        paid = Decimal(str(material.get('paid_amount', material.get('price', 0)) or 0))
+        unit_price = (total / quantity) if quantity > 0 else None
+        supplier = next((row for row in data.get('suppliers', []) or []
+                         if row.get('id') == material.get('supplier_id')), None)
+        rows.append({
+            'id': material.get('id'), 'name': normalized_name, 'unit': normalized_unit,
+            'purchase_date': purchase_date, 'supplier_id': material.get('supplier_id'),
+            'supplier_name': (supplier or {}).get('name', ''),
+            'invoice_id': invoice_id, 'invoice_no': material.get('invoice_no', ''),
+            'quantity': quantity, 'total': total, 'paid_amount': paid,
+            'unit_price': unit_price,
+            'payment_status': 'paid' if paid >= total else ('partial' if paid > 0 else 'due'),
+        })
+    return sorted(rows, key=lambda row: (row['purchase_date'], int(row.get('id') or 0)))
+
+
+def _price_history_money(value):
+    return float(value.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+
+def _price_history_summary(rows):
+    quantity = sum((row['quantity'] for row in rows), Decimal('0'))
+    total = sum((row['total'] for row in rows), Decimal('0'))
+    paid = sum((row['paid_amount'] for row in rows), Decimal('0'))
+    prices = [row['unit_price'] for row in rows if row['unit_price'] is not None]
+    return {
+        'purchase_count': len(rows),
+        'total_quantity': _price_history_money(quantity),
+        'total_amount': _price_history_money(total),
+        'paid_amount': _price_history_money(paid),
+        'due_amount': _price_history_money(total - paid),
+        'min_unit_price': _price_history_money(min(prices)) if prices else None,
+        'max_unit_price': _price_history_money(max(prices)) if prices else None,
+        'weighted_average_unit_price': _price_history_money(total / quantity) if quantity > 0 else None,
+        'last_unit_price': _price_history_money(prices[-1]) if prices else None,
+        'last_purchase_date': rows[-1]['purchase_date'] if rows else None,
+    }
+
+
+def _price_history_public_row(row):
+    return {
+        'id': row['id'], 'name': row['name'], 'unit': row['unit'],
+        'purchase_date': row['purchase_date'], 'supplier_id': row['supplier_id'],
+        'supplier_name': row['supplier_name'], 'invoice_id': row['invoice_id'],
+        'invoice_no': row['invoice_no'], 'quantity': float(row['quantity']),
+        'total_amount': _price_history_money(row['total']),
+        'paid_amount': _price_history_money(row['paid_amount']),
+        'due_amount': _price_history_money(row['total'] - row['paid_amount']),
+        'unit_price': (_price_history_money(row['unit_price'])
+                       if row['unit_price'] is not None else None),
+        'payment_status': row['payment_status'],
+    }
+
+
+@app.route('/api/materials/price-history', methods=['GET'])
+def material_price_history():
+    if not has_role('manager'):
+        return permission_error()
+    data = load()
+    rows = _price_history_rows(data)
+    groups = {}
+    for row in rows:
+        key = (row['name'], row['unit'])
+        groups.setdefault(key, []).append(row)
+    materials = []
+    for (name, unit), grouped in sorted(groups.items(), key=lambda item: (item[0][0], item[0][1])):
+        summary = _price_history_summary(grouped)
+        previous = next((row['unit_price'] for row in reversed(grouped[:-1])
+                         if row['unit_price'] is not None), None)
+        current = grouped[-1]['unit_price']
+        summary['price_change'] = (_price_history_money(current - previous)
+                                   if current is not None and previous is not None else None)
+        summary.update({'name': name, 'unit': unit})
+        materials.append(summary)
+    return jsonify({'ok': True, 'materials': materials})
+
+
+@app.route('/api/materials/price-history/<path:name>', methods=['GET'])
+def material_price_history_detail(name):
+    if not has_role('manager'):
+        return permission_error()
+    date_from = _price_history_date(request.args.get('from', ''))
+    date_to = _price_history_date(request.args.get('to', ''))
+    if date_from is None or date_to is None:
+        return jsonify({'ok': False, 'error': 'صيغة التاريخ يجب أن تكون YYYY-MM-DD'}), 400
+    if date_from and date_to and date_from > date_to:
+        return jsonify({'ok': False, 'error': 'تاريخ البداية يجب ألا يتجاوز تاريخ النهاية'}), 400
+    unit = request.args.get('unit')
+    data = load()
+    rows = _price_history_rows(data, name=name, unit=unit, date_from=date_from, date_to=date_to)
+    if not rows:
+        return jsonify({'ok': False, 'error': 'المادة غير موجودة أو لا توجد مشتريات ضمن الفترة'}), 404
+    public_rows = [_price_history_public_row(row) for row in rows]
+    prices = [row['unit_price'] for row in rows if row['unit_price'] is not None]
+    points = [{'date': row['purchase_date'], 'unit_price': _price_history_money(row['unit_price'])}
+              for row in rows if row['unit_price'] is not None]
+    return jsonify({'ok': True, 'material': {'name': rows[0]['name'], 'unit': rows[0]['unit']},
+                    'summary': _price_history_summary(rows), 'purchases': public_rows,
+                    'price_points': points})
+
+
 @app.route('/api/materials', methods=['GET'])
 def get_materials():
     data = load()

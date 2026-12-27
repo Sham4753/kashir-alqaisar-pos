@@ -12,6 +12,7 @@ PHASE5_ROUTES = {
     '/api/reports/daily-items/v2', '/api/reports/closing-count/v2',
     '/api/printer/daily-report/v2/print', '/api/printer/closing-count/v2/print',
     '/api/suppliers/due-invoices', '/api/materials/<mid>/receive',
+    '/api/materials/price-history', '/api/materials/price-history/<name>',
     '/api/purchases/defaults', '/api/purchases/invoices',
     '/api/purchases/invoices/<invoice_id>/void',
     '/api/settings/telegram', '/api/settings/telegram/initialize',
