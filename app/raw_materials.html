@@ -42,6 +42,18 @@
 
         <div id="cashbookCards" data-manager-only class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
 
+
+        <section data-manager-only id="priceHistorySection" class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+            <div class="p-4 border-b bg-sky-50 flex flex-wrap items-center justify-between gap-3">
+                <div><h2 class="text-lg font-bold text-sky-900">المواد وسجل الأسعار</h2>
+                <p class="text-sm text-sky-800 mt-1">تتبّع سعر الوحدة لكل مادة ووحدة دون خلط بين الكيلو واللتر.</p></div>
+                <div class="flex gap-2"><input id="priceHistorySearch" oninput="renderPriceHistory()" class="border rounded-lg px-3 py-2" placeholder="بحث باسم المادة">
+                <input id="priceHistoryCategory" class="border rounded-lg px-3 py-2" placeholder="فلتر الفئة" disabled title="الفئات غير محفوظة في سجل الشراء الحالي"></div>
+            </div>
+            <div id="priceHistoryList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 p-4"></div>
+            <div id="priceHistoryDetail" class="hidden border-t p-4"></div>
+        </section>
+
         <!-- إدارة الموردين -->
         <div data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secSuppliers')" class="w-full flex items-center justify-between p-4 text-right">
@@ -417,6 +429,50 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             } catch (error) { showToast(error.message || 'تعذر حفظ الفاتورة'); }
             finally { invoiceSubmitting = false; button.disabled = false; button.textContent = 'حفظ فاتورة المشتريات'; }
         }
+        let priceHistory = [];
+        function renderPriceHistory() {
+            const query = (document.getElementById('priceHistorySearch')?.value || '').trim().toLocaleLowerCase();
+            const box = document.getElementById('priceHistoryList');
+            const rows = priceHistory.filter(row => `${row.name} ${row.unit}`.toLocaleLowerCase().includes(query));
+            box.innerHTML = rows.length ? rows.map((row, index) => {
+                const change = row.price_change == null ? '—' : `${row.price_change > 0 ? '↑' : row.price_change < 0 ? '↓' : '→'} ${formatPrice(Math.abs(row.price_change))}`;
+                const changeClass = row.price_change > 0 ? 'text-rose-700' : row.price_change < 0 ? 'text-emerald-700' : 'text-slate-500';
+                return `<button type="button" onclick="showPriceHistoryDetail(${index})" class="text-right border rounded-xl p-4 hover:border-sky-400 hover:bg-sky-50 transition">
+                    <div class="flex justify-between gap-2"><b class="text-slate-900">${escapeHtml(row.name)}</b><span class="text-xs rounded-full bg-slate-100 px-2 py-1">${escapeHtml(row.unit || '—')}</span></div>
+                    <div class="grid grid-cols-2 gap-2 mt-3 text-sm"><span>مرات الشراء<br><b>${row.purchase_count}</b></span><span>آخر سعر للوحدة<br><b>${row.last_unit_price == null ? '—' : formatPrice(row.last_unit_price)}</b></span><span>آخر شراء<br><b>${escapeHtml(row.last_purchase_date || '—')}</b></span><span class="${changeClass}">مقارنة بالسابق<br><b>${change}</b></span></div></button>`;
+            }).join('') : '<p class="col-span-full text-center text-slate-500 py-5">لا توجد مواد مسجلة</p>';
+        }
+        async function loadPriceHistory() {
+            if (currentRole === 'cashier') return;
+            try {
+                const response = await fetch('/api/materials/price-history');
+                const data = await response.json();
+                if (!response.ok || !data.ok) return;
+                priceHistory = data.materials || [];
+                renderPriceHistory();
+            } catch (e) { console.error(e); }
+        }
+        async function showPriceHistoryDetail(index) {
+            const selected = priceHistory.filter(row => `${row.name} ${row.unit}`.toLocaleLowerCase().includes((document.getElementById('priceHistorySearch')?.value || '').trim().toLocaleLowerCase()))[index];
+            if (!selected) return;
+            const box = document.getElementById('priceHistoryDetail');
+            box.classList.remove('hidden');
+            box.innerHTML = '<p class="text-slate-500">جارٍ تحميل التفاصيل…</p>';
+            try {
+                const response = await fetch('/api/materials/price-history/' + encodeURIComponent(selected.name) + '?unit=' + encodeURIComponent(selected.unit));
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر تحميل سجل الأسعار');
+                const values = data.price_points || [];
+                const min = values.length ? Math.min(...values.map(point => point.unit_price)) : 0;
+                const max = values.length ? Math.max(...values.map(point => point.unit_price)) : 1;
+                const points = values.map((point, i) => `${values.length === 1 ? 50 : 10 + (i * 80 / (values.length - 1))},${90 - ((point.unit_price - min) / Math.max(max - min, 0.01) * 70)}`).join(' ');
+                box.innerHTML = `<div class="flex justify-between items-center gap-3 mb-3"><h3 class="font-bold text-sky-900">${escapeHtml(data.material.name)} — ${escapeHtml(data.material.unit)}</h3><button type="button" onclick="document.getElementById('priceHistoryDetail').classList.add('hidden')" class="text-sm text-slate-600 underline">إغلاق</button></div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-sm mb-4"><div>الكمية<br><b>${data.summary.total_quantity} ${escapeHtml(data.material.unit)}</b></div><div>المتوسط المرجّح<br><b>${data.summary.weighted_average_unit_price == null ? '—' : formatPrice(data.summary.weighted_average_unit_price)}</b></div><div>الأقل / الأعلى<br><b>${data.summary.min_unit_price == null ? '—' : formatPrice(data.summary.min_unit_price) + ' / ' + formatPrice(data.summary.max_unit_price)}</b></div><div>الإجمالي<br><b>${formatPrice(data.summary.total_amount)}</b></div></div>
+                    <div class="border rounded-lg p-2 mb-4"><svg viewBox="0 0 100 100" role="img" aria-label="تغير سعر الوحدة عبر الزمن" class="w-full h-32"><polyline points="${points}" fill="none" stroke="currentColor" stroke-width="2" class="text-sky-600" vector-effect="non-scaling-stroke"/></svg></div>
+                    <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="border-b"><th class="p-2">التاريخ</th><th class="p-2">المورد</th><th class="p-2">الفاتورة</th><th class="p-2">الكمية</th><th class="p-2">سعر الوحدة</th><th class="p-2">الإجمالي</th><th class="p-2">الحالة</th></tr></thead><tbody>${data.purchases.map(row => `<tr class="border-b"><td class="p-2">${escapeHtml(row.purchase_date)}</td><td class="p-2">${escapeHtml(row.supplier_name || '—')}</td><td class="p-2">${escapeHtml(row.invoice_no || '—')}</td><td class="p-2">${row.quantity} ${escapeHtml(row.unit)}</td><td class="p-2">${row.unit_price == null ? '—' : formatPrice(row.unit_price)}</td><td class="p-2">${formatPrice(row.total_amount)}</td><td class="p-2">${row.payment_status === 'paid' ? 'مدفوع' : row.payment_status === 'partial' ? 'جزئي' : 'آجل'}</td></tr>`).join('')}</tbody></table></div>`;
+            } catch (e) { box.innerHTML = `<p class="text-rose-700">${escapeHtml(e.message)}</p>`; }
+        }
+
         function formatPrice(p) {
             p = p || 0;
             if (currentCurrency === 'USD') return usdRate ? '$' + (p / usdRate).toFixed(2) : (p.toLocaleString() + ' ل.س');
@@ -443,6 +499,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 await loadSuppliers();
                 fillSelects();
                 renderMaterials();
+                await loadPriceHistory();
             } catch(e) { console.error(e); }
             await Promise.all([loadInventory(), loadCashbook(), loadSupplierPayments(), loadInventoryMovements()]);
         }

@@ -149,6 +149,8 @@ ROUTE_POLICIES = (
     ("GET", "/api/attendance", OPERATIONAL_ROLES),
     ("POST", "/api/attendance/clock", OPERATIONAL_ROLES),
     ("GET", "/api/materials", MANAGEMENT_ROLES),
+    ("GET", "/api/materials/price-history", MANAGER_ONLY),
+    ("GET", "/api/materials/price-history/<name>", MANAGER_ONLY),
     ("POST", "/api/materials", CASHIER_PURCHASE_ROLES),
     ("GET", "/api/purchases/defaults", OPERATIONAL_ROLES),
     ("POST", "/api/purchases/invoices", CASHIER_PURCHASE_ROLES),

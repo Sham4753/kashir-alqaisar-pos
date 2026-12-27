@@ -2,6 +2,13 @@
 
 **تاريخ الحالة:** 2026-12-16. الفقرات التالية هي الحالة النشطة؛ ما بعدها سجل تاريخي لا يصف حالة الفروع الحالية.
 
+## PR-7 — سجل أسعار المواد (Draft)
+
+- الفرع `feat/material-price-history` مبني من `main@1ccd0cd7d15894b423b0d559342632e75f0b0eb3`. أضيفت واجهتا القراءة فقط `GET /api/materials/price-history` و`GET /api/materials/price-history/<name>` للمدير فقط، مع فصل الاسم الموحّد حسب الوحدة، واستبعاد السطور والفواتير الملغاة، وحسابات `Decimal` والمتوسط المرجّح بالكمية والفلاتر الزمنية.
+- أضيفت بطاقات سجل الأسعار وتفاصيل الشراء ورسم SVG محلي في `raw_materials.html`، واختبارات الحساب والصلاحيات والفلاتر في `tests/test_material_price_history.py`، وعقد AST مستقل في `tests/feature_contracts/pr-7-material-price-history.json`.
+- فحوص Linux المعزولة: `unittest discover -s tests -p 'test_*.py' -v` — **404 ناجحة، 3 متخطاة**؛ و`npm test` — ناجح. لم تُقرأ أو تُعدّل Vault أو بيانات تشغيلية. لم تُلتقط لقطات متصفح في هذه الجلسة لأن متصفح جلسة Manus غير متاح؛ يلزم التقاطها في بيئة المتصفح قبل اعتماد PR.
+- هذا الجزء مستقل ولم يبدأ الجزء الرابع بعد. لا دمج قبل مراجعة المالك وعبارتي «بخير» و«ادمج».
+
 ## PR #43 — إصلاح مراجعة تنقل المراكز
 
 - الفرع `feature/navigation-centers-phase1` مبني من `main@92281d5`، وDraft PR [#43](https://github.com/Sham4753/kashir-alqaisar-pos/pull/43) ما زال بلا دمج. أصلح التحديث توليد سمات تبويبات HTML بإزالة الاقتباس الزائد، وجعل اختيار المركز يعتمد على تطابق `path` و`hash` مع fallback لأول تبويب من الصفحة نفسها، ويختار `manager_ops.html` مركز «المنيو والعروض» و`employees.html` مركز «الموظفون» و`employees.html#worker-advances` مركز «الحسابات».
