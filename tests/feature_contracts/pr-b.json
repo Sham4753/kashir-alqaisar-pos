@@ -312,6 +312,7 @@
         "retry_failed_print"
       ],
       "added_definitions": [
+        "_purchase_default_materials",
         "_a4_render_command",
         "_cashier_purchase_date_allowed",
         "_dispatch_single_print_job",

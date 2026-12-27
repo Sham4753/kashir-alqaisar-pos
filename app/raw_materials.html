@@ -121,11 +121,11 @@
                 <datalist id="purchaseMaterialOptions"></datalist>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-end border-t pt-4">
                     <div><label for="invoiceTotal" class="block text-xs text-slate-500 mb-1">إجمالي الفاتورة</label><input id="invoiceTotal" class="w-full bg-slate-50 border rounded-lg px-3 py-2 font-bold" readonly value="0"></div>
-                    <div><label for="invoicePaid" class="block text-xs text-slate-500 mb-1">المبلغ المدفوع</label><input type="number" id="invoicePaid" min="0" step="0.01" class="w-full border rounded-lg px-3 py-2" value="0"></div>
+                    <div><label for="invoicePaid" class="block text-xs text-slate-500 mb-1">المبلغ المدفوع</label><input type="number" id="invoicePaid" min="0" step="0.01" class="w-full border rounded-lg px-3 py-2" value="0"><div class="flex gap-1 mt-1"><button type="button" onclick="setCashierPayment('full')" class="flex-1 text-xs bg-emerald-100 text-emerald-800 rounded px-2 py-1">من الصندوق</button><button type="button" onclick="setCashierPayment('due')" class="flex-1 text-xs bg-amber-100 text-amber-800 rounded px-2 py-1">آجل</button></div></div>
                     <div><label for="invoiceDue" class="block text-xs text-slate-500 mb-1">الباقي على الحساب</label><input id="invoiceDue" class="w-full bg-amber-50 border rounded-lg px-3 py-2 font-bold text-amber-800" readonly value="0"></div>
                     <div><label for="invoicePaymentSource" class="block text-xs text-slate-500 mb-1">مصدر الدفع</label><select id="invoicePaymentSource" class="w-full border rounded-lg px-3 py-2"><option value="من الصندوق">من الصندوق</option><option value="من جيب المالك">من جيب المالك</option><option value="شام كاش">شام كاش</option></select></div>
                 </div>
-                <button id="savePurchaseInvoice" type="button" onclick="submitPurchaseInvoice()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700">حفظ فاتورة المشتريات</button>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2"><button id="savePurchaseInvoice" type="button" onclick="submitPurchaseInvoice()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700">حفظ فاتورة المشتريات</button><button id="repeatLastInvoice" type="button" onclick="repeatLastInvoice()" class="w-full bg-indigo-100 text-indigo-800 font-bold py-3 rounded-lg hover:bg-indigo-200">نفس الفاتورة السابقة</button></div>
             </div>
         </div>
 
@@ -264,6 +264,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
         let invoiceIdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('invoice-' + Date.now() + '-' + Math.random().toString(36).slice(2));
         let invoiceSubmitting = false;
+        let cashierDefaultMaterials = [];
+        let lastInvoiceTemplate = null;
         function invoiceLatestMaterials() {
             const latest = new Map();
             [...materials].sort((a, b) => Number(b.id || 0) - Number(a.id || 0)).forEach(m => {
@@ -278,11 +280,15 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             list.innerHTML = [...latest.values()].map(m => `<option value="${escapeHtml(m.name)}"></option>`).join('');
         }
         async function initializeInvoiceDate() {
-            if (document.getElementById('invoiceDate').value) return;
             try {
                 const response = await fetch('/api/purchases/defaults');
                 const data = await response.json();
-                if (response.ok && data.business_date) document.getElementById('invoiceDate').value = data.business_date;
+                if (response.ok && data.business_date && !document.getElementById('invoiceDate').value) document.getElementById('invoiceDate').value = data.business_date;
+                if (currentRole === 'cashier' && Array.isArray(data.materials)) {
+                    cashierDefaultMaterials = data.materials;
+                    materials = data.materials.map(item => ({...item, price: item.last_unit_price, quantity: 1}));
+                    refreshInvoiceMaterialOptions();
+                }
             } catch (e) { console.error(e); }
         }
         async function initializeQuickExpenseDate() {
@@ -366,8 +372,9 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const material = invoiceLatestMaterials().get(name);
             if (material) {
                 row.querySelector('.invoice-line-unit').value = material.unit || '';
-                const quantity = Number(material.quantity || 0);
-                if (quantity > 0) row.querySelector('.invoice-line-price').value = (Number(material.price || 0) / quantity).toFixed(2).replace(/\.00$/, '');
+                const lastPrice = material.last_unit_price ?? ((Number(material.quantity || 0) > 0) ? Number(material.price || 0) / Number(material.quantity || 1) : 0);
+                if (lastPrice > 0) row.querySelector('.invoice-line-price').value = Number(lastPrice).toFixed(2).replace(/\.00$/, '');
+                if (currentRole === 'cashier' && material.last_supplier_id && !document.getElementById('invoiceSupplier').value) document.getElementById('invoiceSupplier').value = material.last_supplier_id;
             }
             updateInvoiceTotals();
         }
@@ -386,11 +393,36 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             lines.forEach(line => { total += line.total; line.row.querySelector('.invoice-line-total').textContent = formatPrice(line.total); });
             total = Math.round(total * 100) / 100;
             const paidInput = document.getElementById('invoicePaid');
+            if (currentRole === 'cashier' && paidInput.dataset.manual !== '1' && total > 0) paidInput.value = total.toFixed(2);
             const paid = Number(paidInput.value || 0);
             document.getElementById('invoiceTotal').value = formatPrice(total);
             document.getElementById('invoiceTotal').dataset.amount = total.toFixed(2);
             document.getElementById('invoiceDue').value = formatPrice(Math.max(0, total - paid));
         }
+        function setCashierPayment(mode) {
+            const input = document.getElementById('invoicePaid');
+            const total = Number(document.getElementById('invoiceTotal').dataset.amount || 0);
+            input.dataset.manual = '1';
+            input.value = mode === 'full' ? total.toFixed(2) : '0';
+            updateInvoiceTotals();
+        }
+        function repeatLastInvoice() {
+            if (!lastInvoiceTemplate) return showToast('لا توجد فاتورة سابقة لنسخها');
+            document.getElementById('invoiceSupplier').value = lastInvoiceTemplate.supplier_id;
+            document.getElementById('purchaseInvoiceLines').innerHTML = '';
+            lastInvoiceTemplate.lines.forEach(line => {
+                const row = addInvoiceLine(false);
+                row.querySelector('.invoice-line-name').value = line.name;
+                row.querySelector('.invoice-line-unit').value = line.unit;
+                row.querySelector('.invoice-line-quantity').value = line.quantity;
+                row.querySelector('.invoice-line-price').value = line.unit_price;
+            });
+            document.getElementById('invoiceNumber').value = '';
+            document.getElementById('invoicePaid').dataset.manual = '0';
+            updateInvoiceTotals();
+            document.querySelector('#purchaseInvoiceLines .invoice-line-quantity')?.focus();
+        }
+
         async function submitPurchaseInvoice() {
             if (invoiceSubmitting) return;
             const lines = invoiceLineValues();
@@ -418,9 +450,11 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                     data = await response.json();
                 }
                 if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر حفظ الفاتورة');
+                lastInvoiceTemplate = {supplier_id, lines: lines.map(({name, unit, quantity, unit_price}) => ({name, unit, quantity, unit_price}))};
                 invoiceIdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('invoice-' + Date.now() + '-' + Math.random().toString(36).slice(2));
                 document.getElementById('invoiceNumber').value = '';
                 document.getElementById('invoicePaid').value = '0';
+                document.getElementById('invoicePaid').dataset.manual = '0';
                 document.getElementById('purchaseInvoiceLines').innerHTML = '';
                 addInvoiceLine(false);
                 updateInvoiceTotals();
@@ -516,7 +550,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             if (source) source.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
             const expenseSource = document.getElementById('quickExpensePayment');
             if (expenseSource) expenseSource.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
-            document.getElementById('invoicePaid')?.setAttribute('max', '0');
+            document.getElementById('invoicePaid')?.removeAttribute('max');
         }
 
         async function loadSuppliers() {
@@ -893,7 +927,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             setTimeout(() => toast.classList.add('hidden'), 2500);
         }
 
-        document.getElementById('invoicePaid').addEventListener('input', updateInvoiceTotals);
+        document.getElementById('invoicePaid').addEventListener('input', () => { document.getElementById('invoicePaid').dataset.manual = '1'; updateInvoiceTotals(); });
         initializePurchaseRole().then(() => loadMaterials());
     </script>
   <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>

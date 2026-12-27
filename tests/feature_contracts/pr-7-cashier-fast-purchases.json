@@ -1,0 +1,18 @@
+{
+  "feature": "pr-7-cashier-fast-purchases",
+  "base": "238a9d94fb8e614f6a2a65166f9a119d8947f09f",
+  "modules": {
+    "server.py": {
+      "added_definitions": ["_purchase_default_materials"]
+    }
+  },
+  "ui_requirements": {
+    "file": "app/raw_materials.html",
+    "required_identifiers": ["cashierDefaultMaterials", "setCashierPayment", "repeatLastInvoice", "last_unit_price", "last_supplier_id"],
+    "required_literals": ["/api/purchases/defaults", "idempotency_key", "نفس الفاتورة السابقة", "من الصندوق", "آجل"]
+  },
+  "security": {
+    "cashier_cannot_read_price_history": true,
+    "defaults_are_read_only": true
+  }
+}

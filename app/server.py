@@ -4725,11 +4725,27 @@ def get_materials():
     data = load()
     return jsonify(data.get('materials', []))
 
+def _purchase_default_materials(data):
+    """Lightweight cashier-safe defaults; never expose history or aggregates."""
+    latest = {}
+    for row in _price_history_rows(data):
+        key = (row['name'], row['unit'])
+        latest[key] = row
+    return [{
+        'name': row['name'], 'unit': row['unit'],
+        'last_unit_price': (_price_history_money(row['unit_price'])
+                            if row['unit_price'] is not None else None),
+        'last_supplier_id': row['supplier_id'],
+        'last_supplier_name': row['supplier_name'],
+    } for row in latest.values()]
+
+
 @app.route('/api/purchases/defaults', methods=['GET'])
 def purchase_defaults():
     """القيم الافتراضية لفاتورة الشراء من حالة الخادم لا من ساعة الجهاز."""
     data = load()
-    return jsonify({'ok': True, 'business_date': business_date(data=data)})
+    return jsonify({'ok': True, 'business_date': business_date(data=data),
+                    'materials': _purchase_default_materials(data)})
 
 def sync_inventory_add(data, name, unit, qty):
     """يضيف كمية لرصيد المخزون (يبحث بنفس الاسم، وإلا ينشئ مادة جديدة بالمخزون).

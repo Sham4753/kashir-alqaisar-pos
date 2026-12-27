@@ -558,5 +558,25 @@ class PurchaseInvoiceTests(unittest.TestCase):
             self.assertIn('4,000', preview)
 
 
+    def test_cashier_defaults_include_last_unit_price_without_price_history(self):
+        first = self.request(self.payload(invoice_no='DEFAULTS-1', paid_amount=0,
+                                          lines=[{'name': 'سكر', 'unit': 'كغ', 'quantity': 2, 'unit_price': 50}]))
+        self.assertEqual(first.status_code, 201, first.get_json())
+        self.set_role('cashier')
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            defaults = self.client.get('/api/purchases/defaults')
+            history = self.client.get('/api/materials/price-history')
+            detail = self.client.get('/api/materials/price-history/سكر?unit=كغ')
+        self.assertEqual(defaults.status_code, 200, defaults.get_json())
+        material = next(item for item in defaults.get_json()['materials'] if item['name'] == 'سكر')
+        self.assertEqual(material['unit'], 'كغ')
+        self.assertEqual(material['last_unit_price'], 50.0)
+        self.assertEqual(material['last_supplier_id'], 1)
+        self.assertNotIn('weighted_average_unit_price', material)
+        self.assertNotIn('purchase_count', material)
+        self.assertNotEqual(history.status_code, 200)
+        self.assertNotEqual(detail.status_code, 200)
+
+
 if __name__ == '__main__':
     unittest.main()
