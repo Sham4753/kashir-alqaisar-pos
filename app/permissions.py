@@ -42,7 +42,10 @@ ROLE_PAGE_ACCESS = {
     "manager_ops.html": set(MANAGER_ONLY),
     "expenses.html": set(MANAGER_ONLY),
     "shift.html": set(OPERATIONAL_ROLES),
-    "mobile.html": set(OPERATIONAL_ROLES),
+    # بوابة الجوال وإعداداتها ليست جزءًا من سير عمل الكاشير؛ إخفاؤها
+    # في الواجهة وحده لا يكفي لأن الرابط قد يُفتح مباشرة.
+    "mobile.html": set(MANAGEMENT_ROLES),
+    "qr_menu.html": set(MANAGER_ONLY),
 }
 
 PUBLIC_API_PATHS = {
@@ -149,6 +152,7 @@ ROUTE_POLICIES = (
     ("GET", "/api/attendance", OPERATIONAL_ROLES),
     ("POST", "/api/attendance/clock", OPERATIONAL_ROLES),
     ("GET", "/api/materials", MANAGEMENT_ROLES),
+    ("GET", "/api/materials/cashier-options", CASHIER_PURCHASE_ROLES),
     ("GET", "/api/materials/price-history", MANAGER_ONLY),
     ("GET", "/api/materials/price-history/<name>", MANAGER_ONLY),
     ("POST", "/api/materials", CASHIER_PURCHASE_ROLES),

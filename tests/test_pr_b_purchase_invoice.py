@@ -308,7 +308,68 @@ class PurchaseInvoiceTests(unittest.TestCase):
         # Explicitly allowed reads/writes still work for the cashier.
         with patch.object(server, 'installation_license_valid', return_value=True):
             self.assertEqual(self.client.get('/api/purchases/defaults').status_code, 200)
+        with patch.object(server, 'installation_license_valid', return_value=True):
             self.assertEqual(self.client.get('/api/suppliers').status_code, 200)
+
+    def test_cashier_options_return_only_name_unit_and_last_unit_price(self):
+        self.request(self.payload(invoice_no='OPTIONS-1', idempotency_key='options-1',
+                                  lines=[{'name': 'سكر', 'unit': 'كغ', 'quantity': 2, 'unit_price': 50}],
+                                  paid_amount=0))
+        self.request(self.payload(invoice_no='OPTIONS-2', idempotency_key='options-2',
+                                  lines=[{'name': 'سكر', 'unit': 'كغ', 'quantity': 2, 'unit_price': 70}],
+                                  paid_amount=0))
+        self.set_role('cashier')
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            response = self.client.get('/api/materials/cashier-options')
+        self.assertEqual(response.status_code, 200)
+        rows = response.get_json()['materials']
+        self.assertEqual(rows, [{'name': 'سكر', 'unit': 'كغ', 'last_unit_price': 70.0}])
+        self.assertEqual(set(rows[0]), {'name', 'unit', 'last_unit_price'})
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            self.assertEqual(self.client.get('/api/materials/price-history').status_code, 403)
+
+    def test_cashier_direct_page_access_matches_hidden_navigation(self):
+        self.set_role('cashier')
+        self.assertEqual(self.client.get('/raw_materials.html').status_code, 200)
+        for page in ('mobile.html', 'qr_menu.html', 'analytics.html', 'inventory_center.html',
+                     'manager_ops.html', 'settings.html'):
+            response = self.client.get('/' + page)
+            self.assertEqual(response.status_code, 302, page)
+            self.assertIn('/login.html', response.location, page)
+
+    def test_quick_invoice_matches_manual_material_for_cash_inventory_and_reports(self):
+        payload = self.payload(invoice_no='PARITY-INVOICE', idempotency_key='parity-invoice',
+                               paid_amount=40,
+                               lines=[{'name': 'زيت', 'unit': 'لتر', 'quantity': 2, 'unit_price': 20}])
+        self.assertEqual(self.request(payload).status_code, 201)
+        quick = server.load()
+        quick_snapshot = {
+            key: [{field: row.get(field) for field in ('name', 'unit', 'quantity', 'price', 'amount', 'direction')}
+                  for row in quick.get(key, [])]
+            for key in ('materials', 'inventory', 'inventory_movements', 'cash_movements', 'expenses', 'purchase_invoices')
+        }
+        quick_report = server.closing_count_report(quick, self.day)
+
+        self.tearDown()
+        self.setUp()
+        with patch.object(server, 'installation_license_valid', return_value=True):
+            manual = self.client.post('/api/materials', json={
+                'name': 'زيت', 'unit': 'لتر', 'quantity': 2, 'price': 40,
+                'paid_amount': 40, 'payment': 'من الصندوق', 'purchase_date': self.day,
+                'supplier_id': 1, 'invoice_no': 'PARITY-MANUAL'})
+        self.assertIn(manual.status_code, (200, 201), manual.get_json())
+        manual_data = server.load()
+        manual_snapshot = {
+            key: [{field: row.get(field) for field in ('name', 'unit', 'quantity', 'price', 'amount', 'direction')}
+                  for row in manual_data.get(key, [])]
+            for key in ('materials', 'inventory', 'inventory_movements', 'cash_movements', 'expenses', 'purchase_invoices')
+        }
+        manual_report = server.closing_count_report(manual_data, self.day)
+        for key in ('materials', 'inventory', 'inventory_movements', 'cash_movements'):
+            self.assertEqual(quick_snapshot[key], manual_snapshot[key], key)
+        self.assertEqual(quick_report['expected_cash'], manual_report['expected_cash'])
+        self.assertEqual(server.supplier_summary(quick)[0]['purchase_total'],
+                         server.supplier_summary(manual_data)[0]['purchase_total'])
 
     def test_manager_can_record_owner_and_sham_sources_without_cashier_restrictions(self):
         self.set_role('manager')

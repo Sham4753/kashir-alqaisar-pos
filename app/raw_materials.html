@@ -26,6 +26,10 @@
 body.cashier-mode #cashierPurchaseActions { display:grid; }
 .cashier-purchase-actions.hidden { display:none; }
 body.cashier-mode #purchasePanelTabs { display:none; }
+.cashier-payment-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+.cashier-payment-choice { border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-weight:800; background:#fff; cursor:pointer; }
+.cashier-payment-choice.active { border-color:#047857; background:#ecfdf5; color:#065f46; }
+.cashier-repeat { margin-inline-start:8px; }
 @media (max-width:640px) { .cashier-purchase-actions { grid-template-columns:1fr; gap:10px; } .cashier-purchase-card { min-height:92px; padding:16px; } }
 </style>
 </head>
@@ -144,12 +148,17 @@ body.cashier-mode #purchasePanelTabs { display:none; }
                     </table>
                 </div>
                 <button type="button" onclick="addInvoiceLine()" class="text-sm font-bold text-indigo-700 border border-indigo-200 rounded-lg px-3 py-2">+ إضافة سطر</button>
+                <button id="repeatLastInvoice" type="button" onclick="repeatLastInvoice()" class="cashier-repeat hidden text-sm font-bold text-slate-700 border border-slate-300 rounded-lg px-3 py-2">نفس الفاتورة السابقة</button>
                 <datalist id="purchaseMaterialOptions"></datalist>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-end border-t pt-4">
                     <div><label for="invoiceTotal" class="block text-xs text-slate-500 mb-1">إجمالي الفاتورة</label><input id="invoiceTotal" class="w-full bg-slate-50 border rounded-lg px-3 py-2 font-bold" readonly value="0"></div>
                     <div><label for="invoicePaid" class="block text-xs text-slate-500 mb-1">المبلغ المدفوع</label><input type="number" id="invoicePaid" min="0" step="0.01" class="w-full border rounded-lg px-3 py-2" value="0"></div>
                     <div><label for="invoiceDue" class="block text-xs text-slate-500 mb-1">الباقي على الحساب</label><input id="invoiceDue" class="w-full bg-amber-50 border rounded-lg px-3 py-2 font-bold text-amber-800" readonly value="0"></div>
                     <div><label for="invoicePaymentSource" class="block text-xs text-slate-500 mb-1">مصدر الدفع</label><select id="invoicePaymentSource" class="w-full border rounded-lg px-3 py-2"><option value="من الصندوق">من الصندوق</option><option value="من جيب المالك">من جيب المالك</option><option value="شام كاش">شام كاش</option></select></div>
+                </div>
+                <div id="cashierPaymentActions" class="cashier-payment-actions hidden" aria-label="اختيار تسوية الفاتورة">
+                    <button type="button" class="cashier-payment-choice active" data-cashier-payment="cash">دفع من الصندوق<br><small>تسديد كامل الفاتورة</small></button>
+                    <button type="button" class="cashier-payment-choice" data-cashier-payment="due">آجل<br><small>تسجيل كامل المبلغ على الحساب</small></button>
                 </div>
                 <button id="savePurchaseInvoice" type="button" onclick="submitPurchaseInvoice()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700">حفظ فاتورة المشتريات</button>
             </div>
@@ -290,6 +299,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
         let invoiceIdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('invoice-' + Date.now() + '-' + Math.random().toString(36).slice(2));
         let invoiceSubmitting = false;
+        let lastCashierInvoice = null;
         function invoiceLatestMaterials() {
             const latest = new Map();
             [...materials].sort((a, b) => Number(b.id || 0) - Number(a.id || 0)).forEach(m => {
@@ -392,8 +402,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const material = invoiceLatestMaterials().get(name);
             if (material) {
                 row.querySelector('.invoice-line-unit').value = material.unit || '';
-                const quantity = Number(material.quantity || 0);
-                if (quantity > 0) row.querySelector('.invoice-line-price').value = (Number(material.price || 0) / quantity).toFixed(2).replace(/\.00$/, '');
+                if (material.last_unit_price != null) row.querySelector('.invoice-line-price').value = Number(material.last_unit_price).toFixed(2).replace(/\.00$/, '');
             }
             updateInvoiceTotals();
         }
@@ -445,6 +454,9 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 }
                 if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر حفظ الفاتورة');
                 invoiceIdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('invoice-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+                lastCashierInvoice = {supplier_id, lines: invoicePayload.lines.map(line => ({...line}))};
+                try { localStorage.setItem('caesar:last-cashier-invoice', JSON.stringify(lastCashierInvoice)); } catch (_) {}
+                document.getElementById('repeatLastInvoice')?.classList.remove('hidden');
                 document.getElementById('invoiceNumber').value = '';
                 document.getElementById('invoicePaid').value = '0';
                 document.getElementById('purchaseInvoiceLines').innerHTML = '';
@@ -510,7 +522,9 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             await loadCurrency();
             try {
                 if (currentRole === 'cashier') {
-                    materials = [];
+                    const optionsResponse = await fetch('/api/materials/cashier-options');
+                    const optionsData = await optionsResponse.json();
+                    materials = optionsResponse.ok && optionsData.ok ? (optionsData.materials || []) : [];
                     refreshInvoiceMaterialOptions();
                     if (!document.querySelector('#purchaseInvoiceLines .invoice-line')) addInvoiceLine(false);
                     await initializeInvoiceDate();
@@ -545,6 +559,25 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const expenseSource = document.getElementById('quickExpensePayment');
             if (expenseSource) expenseSource.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
             document.getElementById('invoicePaid')?.setAttribute('max', '0');
+            document.getElementById('cashierPaymentActions')?.classList.remove('hidden');
+            try { lastCashierInvoice = JSON.parse(localStorage.getItem('caesar:last-cashier-invoice') || 'null'); } catch (_) { lastCashierInvoice = null; }
+            if (lastCashierInvoice?.lines?.length) document.getElementById('repeatLastInvoice')?.classList.remove('hidden');
+        }
+
+        function repeatLastInvoice() {
+            if (!lastCashierInvoice?.lines?.length) return showToast('لا توجد فاتورة سابقة محفوظة على هذا الجهاز');
+            document.getElementById('invoiceSupplier').value = String(lastCashierInvoice.supplier_id || '');
+            const tbody = document.getElementById('purchaseInvoiceLines');
+            tbody.innerHTML = '';
+            lastCashierInvoice.lines.forEach(line => {
+                const row = addInvoiceLine(false);
+                row.querySelector('.invoice-line-name').value = line.name || '';
+                row.querySelector('.invoice-line-unit').value = line.unit || '';
+                row.querySelector('.invoice-line-quantity').value = line.quantity || '';
+                row.querySelector('.invoice-line-price').value = line.unit_price || '';
+            });
+            updateInvoiceTotals();
+            document.querySelector('#purchaseInvoiceLines .invoice-line-name')?.focus();
         }
 
         async function loadSuppliers() {
@@ -922,6 +955,20 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         document.getElementById('invoicePaid').addEventListener('input', updateInvoiceTotals);
+        document.querySelectorAll('[data-cashier-payment]').forEach(button => button.addEventListener('click', () => {
+            const due = button.dataset.cashierPayment === 'due';
+            document.querySelectorAll('[data-cashier-payment]').forEach(item => item.classList.toggle('active', item === button));
+            document.getElementById('invoicePaid').value = due ? '0' : (document.getElementById('invoiceTotal').dataset.amount || '0');
+            updateInvoiceTotals();
+        }));
+        document.addEventListener('keydown', event => {
+            if (event.key !== 'Enter' || event.target.tagName === 'TEXTAREA' || event.target.id === 'savePurchaseInvoice') return;
+            const fields = [...document.querySelectorAll('#purchaseInvoicePanel input, #purchaseInvoicePanel select, #purchaseInvoicePanel button')].filter(node => !node.disabled && !node.classList.contains('hidden'));
+            const index = fields.indexOf(event.target);
+            if (index < 0) return;
+            event.preventDefault();
+            fields[index + 1]?.focus();
+        });
         initializePurchaseRole().then(() => loadMaterials());
     </script>
   <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>

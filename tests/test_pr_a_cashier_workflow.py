@@ -24,7 +24,24 @@ class CashierWorkflowContractTests(unittest.TestCase):
         self.assertIn("fetch('/api/purchases/invoices'", source)
         self.assertIn("fetch('/api/expenses'", source)
         self.assertIn('idempotency_key:invoiceIdempotencyKey', source)
-        self.assertIn("payment_source:document.getElementById('invoicePaymentSource').value", source)
+        self.assertIn('payment_source:document.getElementById(\'invoicePaymentSource\').value', source)
+
+    def test_cashier_quick_registration_contract_has_last_price_only_and_fast_controls(self):
+        source = (APP / "raw_materials.html").read_text(encoding="utf-8")
+        self.assertIn("/api/materials/cashier-options", source)
+        self.assertIn("last_unit_price", source)
+        self.assertIn('id="repeatLastInvoice"', source)
+        self.assertIn('data-cashier-payment="cash"', source)
+        self.assertIn('data-cashier-payment="due"', source)
+        self.assertIn("localStorage.setItem('caesar:last-cashier-invoice'", source)
+        self.assertIn("event.key !== 'Enter'", source)
+
+    def test_cashier_home_screen_contract_has_sale_catalog_and_payment_surface(self):
+        source = (APP / "index.html").read_text(encoding="utf-8")
+        for marker in ('id="products"', 'id="searchInput"', 'id="cart"',
+                       'id="checkoutButton"', 'id="paymentForm"', 'initIdentity()',
+                       'data-role="cashier"'):
+            self.assertIn(marker, source)
 
 
 if __name__ == "__main__":
