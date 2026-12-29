@@ -62,6 +62,53 @@ def wait_for_server(timeout: float = 15.0) -> bool:
 _SERVER_ERROR: list[BaseException] = []
 
 
+UI_MUTEX_NAME = "Local\\CAESAR_POS_UI"
+_ui_mutex_handle = None
+
+
+def _acquire_ui_mutex() -> bool:
+    """يمسك mutex الواجهة المسمّى قبل بدء الخادم إطلاقًا.
+
+    بهذا يُعالَج سباق النقرتين: النسخة الثانية ترى أن الواجهة موجودة
+    أصلًا فتخرج قبل أن تفتح نافذة ثانية أو تلمس الخادم، حتى لو لم يكن
+    الخادم قد بدأ الاستماع بعد. على غير Windows لا mutex، فيُرجع True
+    ويبقى الحارس الوحيد قفلَ الخادم في ``server.start_flask()``.
+    """
+    global _ui_mutex_handle
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        kernel32.CreateMutexW.restype = ctypes.c_void_p
+        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+        handle = kernel32.CreateMutexW(None, False, UI_MUTEX_NAME)
+        if not handle:
+            return True  # فشل غامض: لا نمنع التشغيل الوحيد بسبب خطأ mutex
+        if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+            kernel32.CloseHandle(handle)
+            return False
+        _ui_mutex_handle = handle
+        return True
+    except Exception:
+        return True
+
+
+def _bring_existing_window_to_front() -> None:
+    """يُحضر نافذة CAESAR الموجودة إلى المقدمة ثم تخرج النسخة الثانية بصمت."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+        user32 = ctypes.windll.user32
+        hwnd = user32.FindWindowW(None, "CAESAR POS")
+        if hwnd:
+            user32.ShowWindow(hwnd, 9)  # SW_RESTORE
+            user32.SetForegroundWindow(hwnd)
+    except Exception:
+        pass
+
+
 def run_server() -> None:
     # خيط Flask يعمل كـ daemon؛ أي استثناء فيه لا يوقف العملية الرئيسية ولا
     # يظهر لأحد - فقط يسقط الخيط بصمت وتبقى wait_for_server() تنتظر حتى تنتهي
@@ -85,6 +132,11 @@ def _finalize_backup_on_shutdown() -> None:
 def main() -> None:
     import webview
 
+    # نسخة واحدة من الواجهة: المزلاج قبل بدء الخادم يمنع النافذة الثانية
+    # حتى في سباق النقرتين قبل استماع الخادم على المنفذ.
+    if not _acquire_ui_mutex():
+        _bring_existing_window_to_front()
+        return
     # Optional bundled fixed WebView2 runtime for fully offline Windows machines.
     if getattr(sys, "frozen", False):
         fixed_runtime = os.path.join(getattr(sys, "_MEIPASS", ""), "WebView2Runtime")

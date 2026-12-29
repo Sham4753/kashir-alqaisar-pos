@@ -1,12 +1,21 @@
 {
   "feature": "pr-i-single-instance",
-  "title": "PR-I: السرعة ونسخة واحدة فقط",
+  "title": "PR-I: السرعة ونسخة واحدة فقط (مزلاج خارج الخزنة + كاش + ETag)",
   "base": "2cc709763b508d4e0c89d32f45e7dcd524a90851",
   "branch": "feat/pr-i-single-instance-speed",
-  "lock_file": "caesar_instance.lock (inside VAULT_DIR)",
+  "lock": "Windows named mutex Local\\CAESAR_POS_SERVER (server) and Local\\CAESAR_POS_UI (desktop UI); non-Windows flock on a Temp file outside VAULT_DIR. No lock file is created or locked inside Vault, so copying/reading every Vault file stays possible while the server runs.",
+  "server_mutex_name": "Local\\CAESAR_POS_SERVER",
+  "ui_mutex_name": "Local\\CAESAR_POS_UI",
+  "cache_policy": {
+    "images": "public, max-age=31536000, immutable (sha256 filenames)",
+    "static": "no-cache with Flask ETag revalidation",
+    "html": "no-store",
+    "api": "no-store; /api/menu carries a content ETag and answers 304 on If-None-Match"
+  },
   "startup": {
     "fail_fast_on_busy_port": true,
     "lock_before_migration_and_load": true,
+    "ui_mutex_before_server_start": true,
     "critical_order": [
       "acquire_single_instance_lock",
       "port_is_listening_probe",
@@ -22,10 +31,14 @@
     "changes_storage_format": false,
     "changes_permissions": false,
     "stale_lock_blocks_startup": false,
-    "note": "The OS-level lock is released automatically when the holding process exits, even abruptly; a leftover lock file never blocks a later start."
+    "locks_any_vault_file": false,
+    "note": "The OS-level latch is released automatically when the holding process exits, even abruptly; a leftover Temp lock file never blocks a later start, and on Windows the named mutex touches no file at all."
   },
   "scope": [
-    "app/server.py: _acquire_single_instance_lock, _release_single_instance_lock, _port_is_listening, start_flask wiring, INSTANCE_LOCK_FILE",
+    "app/server.py: _acquire_single_instance_lock, _release_single_instance_lock, _port_is_listening, start_flask wiring, SERVER_MUTEX_NAME, INSTANCE_LOCK_FILE (Temp, outside Vault), disable_caching policy, get_menu ETag/304",
+    "caesar_desktop.py: UI_MUTEX_NAME, _acquire_ui_mutex, _bring_existing_window_to_front, main wiring (mutex before server thread)",
+    "Start.bat: :port_busy exits without pause",
+    "tools/perf/bench_cache_and_lock.py + results (before/after measurement, synthetic Vault only)",
     "tests/test_pr_i_single_instance.py",
     "tests/feature_contracts/pr-i-single-instance.json",
     "docs/PR_I_SINGLE_INSTANCE_AR.md"
@@ -34,12 +47,14 @@
     "order/checkout save path",
     "load/save storage format",
     "permissions and license semantics",
-    "Start.bat port pre-check (kept as-is; server check is the authoritative guard)"
+    "killing any process or touching an unknown port owner"
   ],
   "modules": {
     "server.py": {
       "changed_definitions": [
-        "start_flask"
+        "start_flask",
+        "disable_caching",
+        "get_menu"
       ],
       "added_definitions": [
         "_acquire_single_instance_lock",
@@ -48,8 +63,23 @@
       ],
       "removed_statements": [],
       "added_statements": [
-        "6b94d4f478656d1a7ab61a9a331d47612b884b4d78667f69a8f7c9be39554333",
+        "3913bc5271fedec14794976f216f929399803001969cfe0681bb236d9181af08",
+        "cd7d901ebab67744e708699c0b52d2b9d43ff961c13ed5ee2b85d602b548479b",
         "4c156b35bb199b675c0b997e00ff7d71daa7423a5eadc5fb545b6b6d53ecebb2"
+      ]
+    },
+    "../caesar_desktop.py": {
+      "changed_definitions": [
+        "main"
+      ],
+      "added_definitions": [
+        "_acquire_ui_mutex",
+        "_bring_existing_window_to_front"
+      ],
+      "removed_statements": [],
+      "added_statements": [
+        "7bc056da088baaa3ea08c5b85a888ce40dfe9159d7e6012f5d856e6a567d6b79",
+        "7291b20362ae272b7e8325a88707d36d2d3e70d28f4a6e86cc44c99467d1e8c5"
       ]
     }
   }

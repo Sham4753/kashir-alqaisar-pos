@@ -166,7 +166,11 @@ DATA_FILE = os.path.join(VAULT_DIR, 'data.json')
 DATABASE_FILE = os.path.join(VAULT_DIR, 'caesar.sqlite3')
 BACKUP_DIR = os.path.join(VAULT_DIR, 'backups')
 FLASH_BACKUP = os.path.join(VAULT_DIR, 'data_backup.json')
-INSTANCE_LOCK_FILE = os.path.join(VAULT_DIR, 'caesar_instance.lock')
+# مزلاج النسخة الواحدة لا يمسّ أي ملف داخل الخزنة إطلاقًا: على Windows هو
+# mutex مسمّى (Local\CAESAR_POS_SERVER)، وعلى غير Windows ملف قفل في Temp.
+# بهذا يبقى نسخ مجلد الخزنة وقراءة كل ملفاته ممكنة أثناء تشغيل الخادم.
+SERVER_MUTEX_NAME = 'Local\\CAESAR_POS_SERVER'
+INSTANCE_LOCK_FILE = os.path.join(tempfile.gettempdir(), f'caesar_server_{os.getuid() if hasattr(os, "getuid") else 0}.lock')
 FACTORY_FILE = os.path.join(BASE_DIR, 'factory_data.json')
 MAX_LOGO_DATA_URL_CHARS = 250_000  # يكفي لصورة PNG مجهزة حتى 180 KiB مع بادئة Base64.
 IMAGE_MAX_DIMENSION = 800
@@ -1942,7 +1946,16 @@ def product_image(filename):
 
 @app.route('/api/menu', methods=['GET'])
 def get_menu():
-    return jsonify(load().get('menu', {}))
+    menu = load().get('menu', {})
+    payload = json.dumps(menu, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    etag = '"' + hashlib.sha256(payload.encode('utf-8')).hexdigest()[:32] + '"'
+    if request.headers.get('If-None-Match', '').strip() == etag:
+        not_modified = Response(status=304)
+        not_modified.headers['ETag'] = etag
+        return not_modified
+    response = jsonify(menu)
+    response.headers['ETag'] = etag
+    return response
 
 @app.route('/api/category', methods=['POST'])
 def add_category():
@@ -3653,28 +3666,36 @@ _instance_lock_handle = None
 
 
 def _acquire_single_instance_lock(lock_path=None):
-    """يمسك قفل ملف حصري لعملية الخادم الحالية داخل الخزنة.
+    """يمسك مزلاج النسخة الواحدة دون لمس أي ملف في الخزنة.
 
-    القفل على مستوى نظام التشغيل: على Windows عبر ``msvcrt.locking`` وعلى
-    Linux عبر ``fcntl.flock``. يبقى المقبض مفتوحًا طوال عمر العملية،
-    ويُحرَّر تلقائيًا عند انتهاء العملية حتى لو أُغلقت فجأة؛ لذلك لا يحجب
-    ملف القفل الراكد تشغيلًا لاحقًا. عند فشل القفل تُعاد ``False`` دون
-    أي كتابة على بيانات الخزنة.
+    على Windows: named mutex ‏``Local\\CAESAR_POS_SERVER`` عبر
+    ``CreateMutexW``؛ الملكية تُعرف من ``GetLastError == ERROR_ALREADY_EXISTS``.
+    على غير Windows: قفل ``flock`` حصري على ملف في مجلد Temp خارج الخزنة.
+    في الحالتين لا يُقفل ولا يُفتح أي ملف بيانات، فيبقى نسخ الخزنة وقراءتها
+    ممكنة أثناء التشغيل. المزلاج يتحرر تلقائيًا عند انتهاء العملية.
     """
     global _instance_lock_handle
     if _instance_lock_handle is not None:
+        return True
+    if sys.platform == 'win32':
+        import ctypes
+        kernel32 = ctypes.windll.kernel32
+        kernel32.CreateMutexW.restype = ctypes.c_void_p
+        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+        handle = kernel32.CreateMutexW(None, False, SERVER_MUTEX_NAME)
+        if not handle:
+            return False
+        if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+            kernel32.CloseHandle(handle)
+            return False
+        _instance_lock_handle = handle
         return True
     target = lock_path or INSTANCE_LOCK_FILE
     os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
     handle = open(target, 'a+', encoding='utf-8')
     try:
-        if sys.platform == 'win32':
-            import msvcrt
-            handle.seek(0)
-            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-        else:
-            import fcntl
-            fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        import fcntl
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
     except (OSError, BlockingIOError):
         handle.close()
         return False
@@ -3692,6 +3713,13 @@ def _release_single_instance_lock():
     handle = _instance_lock_handle
     _instance_lock_handle = None
     if handle is None:
+        return
+    if sys.platform == 'win32':
+        try:
+            import ctypes
+            ctypes.windll.kernel32.CloseHandle(handle)
+        except Exception:
+            pass
         return
     try:
         handle.close()
@@ -9535,8 +9563,30 @@ def release_data_lock(_error=None):
 
 @app.after_request
 def disable_caching(response):
-    """يمنع المتصفح من الاحتفاظ بنسخة قديمة مخبّأة من أي صفحة أو ملف JS/CSS
-    بعد كل تحديث للنظام، لتفادي ظهور مزيج من واجهة قديمة وجديدة بنفس الشاشة."""
+    """سياسة كاش حسب نوع المسار.
+
+    الصور بأسماء sha256 غير قابلة للتغيّر: ``public, max-age=31536000,
+    immutable``. ملفات static تُعاد التحقق منها دائمًا (``no-cache``) مع
+    ETag من Flask. وHTML وكل ``/api/*`` تبقى ``no-store`` حتى لا يظهر
+    مزيج واجهة قديمة وجديدة بعد تحديث، ولئلا تُخزّن بيانات API أصلًا.
+    """
+    path = request.path or ''
+    if path.startswith('/images/'):
+        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        response.headers.pop('Pragma', None)
+        response.headers.pop('Expires', None)
+        return response
+    if path.startswith('/api/'):
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
+    if response.status_code == 200 and request.method == 'GET' and not path.endswith(('.html', '/')):
+        # ملفات static (JS/CSS/أصول): إعادة تحقق مع ETag بدل التخزين الأعمى.
+        response.headers['Cache-Control'] = 'no-cache'
+        response.headers.pop('Pragma', None)
+        response.headers.pop('Expires', None)
+        return response
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'

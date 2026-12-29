@@ -1,0 +1,29 @@
+{
+  "tool": "tools/perf/bench_cache_and_lock.py",
+  "vault": "temporary synthetic only; no real Vault opened",
+  "repeats": 5,
+  "before": {
+    "note": "Pre-PR-I behavior: disable_caching forced no-store on every response including /images/*; /api/menu had no ETag (always full 200 body); latch locked caesar_instance.lock inside Vault.",
+    "menu_conditional_status": 200,
+    "image_cache_control": "no-store, no-cache, must-revalidate, max-age=0 (overwritten by disable_caching)",
+    "lock_inside_vault": true
+  },
+  "after": {
+    "menu_etag_present": true,
+    "menu_full_ms": 2.544,
+    "menu_conditional_ms": 2.452,
+    "menu_conditional_status": 304,
+    "menu_bytes_saved": 142,
+    "image_cache_control": "public, max-age=31536000, immutable",
+    "image_ms": 0.684,
+    "static_cache_control": "no-cache",
+    "static_etag_present": true,
+    "static_ms": 0.637,
+    "html_cache_control": "no-store, no-cache, must-revalidate, max-age=0",
+    "html_ms": 0.621,
+    "lock_acquired": true,
+    "lock_path": "/tmp/caesar_server_1000.lock",
+    "lock_inside_vault": false,
+    "vault_files_readable_while_locked": 6
+  }
+}
