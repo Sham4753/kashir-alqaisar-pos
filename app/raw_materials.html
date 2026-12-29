@@ -403,6 +403,12 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             if (material) {
                 row.querySelector('.invoice-line-unit').value = material.unit || '';
                 if (material.last_unit_price != null) row.querySelector('.invoice-line-price').value = Number(material.last_unit_price).toFixed(2).replace(/\.00$/, '');
+                if (currentRole === 'cashier' && material.last_supplier_id != null) {
+                    const supplier = document.getElementById('invoiceSupplier');
+                    if (supplier && [...supplier.options].some(option => option.value === String(material.last_supplier_id))) {
+                        supplier.value = String(material.last_supplier_id);
+                    }
+                }
             }
             updateInvoiceTotals();
         }
@@ -421,6 +427,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             lines.forEach(line => { total += line.total; line.row.querySelector('.invoice-line-total').textContent = formatPrice(line.total); });
             total = Math.round(total * 100) / 100;
             const paidInput = document.getElementById('invoicePaid');
+            const cashPayment = currentRole === 'cashier' && !document.querySelector('[data-cashier-payment="due"].active');
+            if (cashPayment) paidInput.value = total.toFixed(2);
             const paid = Number(paidInput.value || 0);
             document.getElementById('invoiceTotal').value = formatPrice(total);
             document.getElementById('invoiceTotal').dataset.amount = total.toFixed(2);
@@ -962,8 +970,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             updateInvoiceTotals();
         }));
         document.addEventListener('keydown', event => {
-            if (event.key !== 'Enter' || event.target.tagName === 'TEXTAREA' || event.target.id === 'savePurchaseInvoice') return;
-            const fields = [...document.querySelectorAll('#purchaseInvoicePanel input, #purchaseInvoicePanel select, #purchaseInvoicePanel button')].filter(node => !node.disabled && !node.classList.contains('hidden'));
+            if (currentRole !== 'cashier' || event.key !== 'Enter' || !event.target.matches('input, select')) return;
+            const fields = [...document.querySelectorAll('#purchaseInvoicePanel input, #purchaseInvoicePanel select')].filter(node => !node.disabled && !node.classList.contains('hidden'));
             const index = fields.indexOf(event.target);
             if (index < 0) return;
             event.preventDefault();

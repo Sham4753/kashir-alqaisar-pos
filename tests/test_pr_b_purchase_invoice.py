@@ -323,19 +323,27 @@ class PurchaseInvoiceTests(unittest.TestCase):
             response = self.client.get('/api/materials/cashier-options')
         self.assertEqual(response.status_code, 200)
         rows = response.get_json()['materials']
-        self.assertEqual(rows, [{'name': 'سكر', 'unit': 'كغ', 'last_unit_price': 70.0}])
-        self.assertEqual(set(rows[0]), {'name', 'unit', 'last_unit_price'})
+        self.assertEqual(rows, [{'name': 'سكر', 'unit': 'كغ', 'last_unit_price': 70.0, 'last_supplier_id': 1}])
+        self.assertEqual(set(rows[0]), {'name', 'unit', 'last_unit_price', 'last_supplier_id'})
         with patch.object(server, 'installation_license_valid', return_value=True):
             self.assertEqual(self.client.get('/api/materials/price-history').status_code, 403)
 
     def test_cashier_direct_page_access_matches_hidden_navigation(self):
         self.set_role('cashier')
         self.assertEqual(self.client.get('/raw_materials.html').status_code, 200)
-        for page in ('mobile.html', 'qr_menu.html', 'analytics.html', 'inventory_center.html',
+        for page in ('qr_menu.html', 'analytics.html', 'inventory_center.html',
                      'manager_ops.html', 'settings.html'):
             response = self.client.get('/' + page)
             self.assertEqual(response.status_code, 302, page)
             self.assertIn('/login.html', response.location, page)
+
+
+    def test_cashier_mobile_pwa_entrypoint_is_allowed_but_not_navigation_link(self):
+        self.set_role('cashier')
+        response = self.client.get('/mobile.html')
+        self.assertEqual(response.status_code, 200)
+        navigation = (Path(__file__).resolve().parents[1] / 'app' / 'navigation.js').read_text(encoding='utf-8')
+        self.assertIn("{ href: 'mobile.html', label: 'بوابة الجوال', roles: ['supervisor', 'manager'] }", navigation)
 
     def test_quick_invoice_matches_manual_material_for_cash_inventory_and_reports(self):
         payload = self.payload(invoice_no='PARITY-INVOICE', idempotency_key='parity-invoice',

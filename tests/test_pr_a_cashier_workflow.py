@@ -34,7 +34,9 @@ class CashierWorkflowContractTests(unittest.TestCase):
         self.assertIn('data-cashier-payment="cash"', source)
         self.assertIn('data-cashier-payment="due"', source)
         self.assertIn("localStorage.setItem('caesar:last-cashier-invoice'", source)
-        self.assertIn("event.key !== 'Enter'", source)
+        self.assertIn("currentRole !== 'cashier'", source)
+        self.assertIn("event.target.matches('input, select')", source)
+        self.assertIn("last_supplier_id", source)
 
     def test_cashier_home_screen_contract_has_sale_catalog_and_payment_surface(self):
         source = (APP / "index.html").read_text(encoding="utf-8")

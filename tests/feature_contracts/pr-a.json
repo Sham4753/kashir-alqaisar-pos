@@ -89,13 +89,18 @@
       "added_definitions": [
         "_daily_report_data_exists",
         "_manual_report_date_error",
-        "business_date_api"
+        "business_date_api",
+        "get_cashier_material_options"
       ]
     },
     "permissions.py": {
-      "removed_statements": [],
+      "removed_statements": [
+        "304c7b3c954dc0faa7f6ea3f019fe3b0cf5cf8fbcd8fb5adb752f8d651a1854a"
+      ],
       "added_statements": [
-        "3aac7b4a76c8b3a985e1202964164f3507d788a6a376529cf05ec10d4a6b34cf"
+        "3aac7b4a76c8b3a985e1202964164f3507d788a6a376529cf05ec10d4a6b34cf",
+        "0b31f3d413b2d828f508646f5042428c748de6fec7e99c399e4a6a6d3691ba17",
+        "4ae7be24df4bf7110fa500e9faf56d70ba8f5573d2041f46397f7f58598d26e9"
       ]
     }
   }

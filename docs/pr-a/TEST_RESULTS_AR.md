@@ -11,12 +11,12 @@
 
 ## الاختبارات الناجحة
 
-- `PYTHONPATH=tests python3 -m unittest -v tests.test_pr_a_cashier_workflow`: **5/5**.
-- اختبارات التكافؤ والوصول المباشر في `test_pr_b_purchase_invoice`: نجحت اختبارات خيارات الكاشير، فتح الصفحات المخفية، وتطابق الأثر المالي للمسار السريع مع الإدخال اليدوي.
+- `PYTHONPATH=tests python3 -m unittest discover -s tests -p 'test_*.py' -q`: **413 اختبارًا ناجحًا، 3 متخطاة** على Python `3.12.3`.
+- `PYTHONPATH=tests python3 -m unittest -v tests.test_pr_a_cashier_workflow tests.test_pr_b_purchase_invoice tests.test_security_and_print tests.test_rbac_policy`: نجحت جميع الاختبارات المستهدفة، بما فيها فتح `mobile.html` للكاشير، حجب المسارات الإدارية، وخيارات آخر مورد.
+- اختبارات حدود الصلاحيات وحماية النطاق: **16 اختبارًا ناجحًا، 3 متخطاة**.
 - `node tests/navigation.dom.mjs`: **نجح**.
-- `npm test`: **نجح** بعد تثبيت `jsdom` من `package.json`؛ اختبارات keyboard shortcuts وproduct images نجحت.
-- `PYTHONPATH=tests python3 -m unittest -v tests.test_pr_b_purchase_invoice tests.test_accounting_accuracy`: الاختبارات الجديدة والحسابية نجحت؛ بقي فشل موروث واحد في mock الطباعة (`submit.call_args` يساوي `None` في `test_quick_expense_category_and_source_breakdown_is_display_only_on_closing_reports`؛ لا يمس الملفات المعدلة في PR-A).
-- `python3 -m unittest -v tests.test_rbac_policy tests.test_pos_layout_css`: نجحت اختبارات الصلاحيات وتخطيط نقطة البيع ضمن التشغيل المجمع.
+- `npm test`: **نجح**؛ اختبارات keyboard shortcuts وproduct images نجحت.
+- `python3 -m py_compile app/permissions.py app/server.py` و`node --check app/navigation.js`: **نجحا**.
 
 ## اللقطات الفعلية
 
@@ -35,4 +35,9 @@
 
 ## قياس النقرات قبل/بعد
 
-القياس القابل لإعادة الإنتاج من مسار الواجهة: قبل التعديل **نقرتان** (فتح صفحة المشتريات ثم اختيار تبويب)، وبعد التعديل **نقرة واحدة** (اختيار بطاقة «فاتورة مشتريات جديدة» أو «مصروف سريع»). النتيجة: **−1 نقرة، خفض 50%** قبل بدء النموذج. هذا قياس مسار واجهة وليس قياسًا ميدانيًا بزمن الاستخدام.
+القياس القابل لإعادة الإنتاج لمسار كامل:
+
+- فاتورة مشتريات: قبل **11** نقرة، وبعد **8** (−3، خفض **27.27%**) بفضل تعبئة الوحدة والسعر والمورد والدفع النقدي تلقائيًا.
+- مصروف سريع: قبل **8** نقرات، وبعد **7** (−1، خفض **12.5%**).
+
+تتضمن المقارنة أيضًا اختصار البداية: قبل نقرتين لفتح الصفحة والتبويب، وبعد نقرة واحدة لاختيار بطاقة العملية. هذا قياس لمسار الواجهة وليس قياسًا ميدانيًا بزمن الاستخدام.

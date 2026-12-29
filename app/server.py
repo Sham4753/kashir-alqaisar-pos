@@ -4737,6 +4737,7 @@ def get_cashier_material_options():
             'name': row['name'],
             'unit': row['unit'],
             'last_unit_price': _price_history_money(row['unit_price']) if row['unit_price'] is not None else None,
+            'last_supplier_id': row['supplier_id'],
         }
     options = sorted(latest.values(), key=lambda item: (item['name'], item['unit']))
     return jsonify({'ok': True, 'materials': options})

@@ -42,9 +42,9 @@ ROLE_PAGE_ACCESS = {
     "manager_ops.html": set(MANAGER_ONLY),
     "expenses.html": set(MANAGER_ONLY),
     "shift.html": set(OPERATIONAL_ROLES),
-    # بوابة الجوال وإعداداتها ليست جزءًا من سير عمل الكاشير؛ إخفاؤها
-    # في الواجهة وحده لا يكفي لأن الرابط قد يُفتح مباشرة.
-    "mobile.html": set(MANAGEMENT_ROLES),
+    # التطبيق المثبّت يبدأ من بوابة الجوال؛ السماح الخادمي للكاشير مطلوب،
+    # بينما يبقى الرابط مخفيًا من الملاحة لهذا الدور.
+    "mobile.html": set(OPERATIONAL_ROLES),
     "qr_menu.html": set(MANAGER_ONLY),
 }
 

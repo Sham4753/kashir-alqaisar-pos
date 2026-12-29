@@ -75,6 +75,9 @@ class Phase5Boundaries(unittest.TestCase):
                 node.value.elts = [entry for entry in node.value.elts if entry not in additions]
                 node.value.elts = [entry for entry in node.value.elts
                                    if not (entry.elts[0].value == 'GET'
+                                           and entry.elts[1].value == '/api/materials/cashier-options')]
+                node.value.elts = [entry for entry in node.value.elts
+                                   if not (entry.elts[0].value == 'GET'
                                            and entry.elts[1].value == '/api/suppliers/<sid>/statement')]
                 for entry in node.value.elts:
                     method, path, roles = entry.elts
@@ -91,8 +94,12 @@ class Phase5Boundaries(unittest.TestCase):
                         node.value.values[node.value.keys.index(key)] = ast.Call(
                             func=ast.Name(id='set', ctx=ast.Load()),
                             args=[ast.Name(id='MANAGEMENT_ROLES', ctx=ast.Load())], keywords=[])
+                    elif isinstance(key, ast.Constant) and key.value == 'mobile.html':
+                        node.value.values[node.value.keys.index(key)] = ast.Call(
+                            func=ast.Name(id='set', ctx=ast.Load()),
+                            args=[ast.Name(id='OPERATIONAL_ROLES', ctx=ast.Load())], keywords=[])
                 pairs = [(key, value) for key, value in zip(node.value.keys, node.value.values)
-                         if not (isinstance(key, ast.Constant) and key.value == 'inventory_center.html')]
+                         if not (isinstance(key, ast.Constant) and key.value in {'inventory_center.html', 'qr_menu.html'})]
                 node.value.keys, node.value.values = zip(*pairs)
                 node.value.keys, node.value.values = list(node.value.keys), list(node.value.values)
         after.body = [node for node in after.body if not (
