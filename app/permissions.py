@@ -63,6 +63,10 @@ PUBLIC_API_PATHS = {
     "/api/auth/unlock",
 }
 
+PUBLIC_API_READ_PATHS = {
+    "/api/settings/support-info",
+}
+
 CASHIER_READ_PREFIXES = (
     "/api/menu",
     "/api/barcode/",
@@ -133,7 +137,6 @@ ROUTE_POLICIES = (
     ("POST", "/api/purchases/invoices/<invoice_id>/void", MANAGER_ONLY),
     ("GET", "/api/backup/download", MANAGER_ONLY),
     ("GET", "/api/settings/telegram", MANAGER_ONLY),
-    ("GET", "/api/settings/support-info", MANAGER_ONLY),
     ("POST", "/api/settings/telegram", MANAGER_ONLY),
     ("POST", "/api/settings/telegram/initialize", MANAGER_ONLY),
     ("GET", "/api/settings/telegram/qr.svg", MANAGER_ONLY),
@@ -220,6 +223,8 @@ def _matches_policy(pattern: str, path: str) -> bool:
 def allowed_roles_for_request(method: str, path: str) -> frozenset[str] | None:
     """Return the centralized allow-list for an API request."""
     if path in PUBLIC_API_PATHS and not (path == "/api/settings/users" and method.upper() != "GET"):
+        return ALL_ROLES
+    if method.upper() == "GET" and path in PUBLIC_API_READ_PATHS:
         return ALL_ROLES
     for policy_method, pattern, roles in ROUTE_POLICIES:
         if method.upper() == policy_method and _matches_policy(pattern, path):

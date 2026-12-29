@@ -26,7 +26,6 @@ PHASE5_ROUTES = {
 }
 PR_B_PERMISSION_ROUTES = {
     '/api/menu/profitability': 'MANAGER_ONLY',
-    '/api/settings/support-info': 'MANAGER_ONLY',
     '/api/suppliers/summary': 'MANAGEMENT_ROLES',
 }
 PURCHASE_ROUTE_ROLES = {
@@ -71,6 +70,9 @@ class Phase5Boundaries(unittest.TestCase):
                     node.value.elts = [item for item in node.value.elts
                                        if not (isinstance(item, ast.Constant)
                                                and item.value == '/api/settings/support-info')]
+                if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'PUBLIC_API_READ_PATHS'
+                                                         for t in node.targets):
+                    node.value.elts = []
         for node in after.body:
             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'ROUTE_POLICIES' for t in node.targets):
                 additions = [entry for entry in node.value.elts
@@ -132,4 +134,13 @@ class Phase5Boundaries(unittest.TestCase):
         after.body = [node for node in after.body if not (
             isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'CASHIER_PURCHASE_ROLES' for t in node.targets)
         )]
+        after.body = [node for node in after.body if not (
+            isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'PUBLIC_API_READ_PATHS' for t in node.targets)
+        )]
+        for node in after.body:
+            if isinstance(node, ast.FunctionDef) and node.name == 'allowed_roles_for_request':
+                node.body = [statement for statement in node.body if not any(
+                    isinstance(child, ast.Name) and child.id == 'PUBLIC_API_READ_PATHS'
+                    for child in ast.walk(statement)
+                )]
         self.assertEqual(ast.dump(before), ast.dump(after))

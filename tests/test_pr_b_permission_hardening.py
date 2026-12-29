@@ -14,7 +14,7 @@ atexit.register(_TEST_VAULT.cleanup)
 os.environ["CAESAR_VAULT_DIR"] = _TEST_VAULT.name
 
 import server  # noqa: E402
-from permissions import allowed_roles_for_request  # noqa: E402
+from permissions import ALL_ROLES, allowed_roles_for_request  # noqa: E402
 
 
 class PermissionHardeningTests(unittest.TestCase):
@@ -63,6 +63,10 @@ class PermissionHardeningTests(unittest.TestCase):
     def test_policy_contract_is_explicit_and_minimal(self):
         self.assertEqual(
             allowed_roles_for_request("GET", "/api/settings/support-info"),
+            ALL_ROLES,
+        )
+        self.assertEqual(
+            allowed_roles_for_request("POST", "/api/settings/support-info"),
             frozenset({"manager"}),
         )
         self.assertEqual(
@@ -74,15 +78,24 @@ class PermissionHardeningTests(unittest.TestCase):
             frozenset({"supervisor", "manager"}),
         )
 
-    def test_support_info_is_manager_only_at_http_boundary(self):
+    def test_support_info_get_is_public_but_post_is_manager_only_at_http_boundary(self):
         self.set_role(None)
-        self.assertEqual(self.get("/api/settings/support-info").status_code, 401)
-        for role in ("cashier", "supervisor"):
-            with self.subTest(role=role):
-                self.set_role(role)
-                self.assertEqual(self.get("/api/settings/support-info").status_code, 403)
+        self.assertEqual(self.get("/api/settings/support-info").status_code, 200)
+        self.assertEqual(self.post("/api/settings/support-info").status_code, 401)
+        self.set_role("cashier")
+        self.assertEqual(self.post("/api/settings/support-info").status_code, 403)
         self.set_role("manager")
         self.assertEqual(self.get("/api/settings/support-info").status_code, 200)
+        self.assertEqual(self.post("/api/settings/support-info").status_code, 200)
+
+    def post(self, path):
+        with patch.object(server, "installation_license_valid", return_value=True):
+            return self.client.post(path, json={})
+
+    def test_welcome_still_renders_support_box_from_public_endpoint(self):
+        welcome = (ROOT / "app" / "welcome.html").read_text(encoding="utf-8")
+        self.assertIn('id="supportBox"', welcome)
+        self.assertIn("fetch('/api/settings/support-info')", welcome)
 
     def test_profitability_is_manager_only_at_http_boundary(self):
         for role in ("cashier", "supervisor"):

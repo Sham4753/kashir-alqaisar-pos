@@ -309,7 +309,8 @@
       "changed_definitions": [
         "_print_worker",
         "reprint_order",
-        "retry_failed_print"
+        "retry_failed_print",
+        "enforce_api_access"
       ],
       "added_definitions": [
         "_a4_render_command",
