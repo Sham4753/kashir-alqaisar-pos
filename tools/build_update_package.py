@@ -10,12 +10,13 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 TOOLS_DIR = Path(__file__).resolve().parent
+REPO_ROOT = TOOLS_DIR.parent
 # The embedded Windows interpreter uses _pth and does not add a script's folder.
-# Resolve this trusted sibling from the tool itself, not cwd or PYTHONPATH.
+# Resolve trusted sibling modules from the tool itself, not cwd or PYTHONPATH.
 sys.path.insert(0, str(TOOLS_DIR))
+sys.path.insert(0, str(REPO_ROOT / "app"))
 from validate_license_assets import ASSET_NAMES, validate_assets  # noqa: E402
 
-REPO_ROOT = TOOLS_DIR.parent
 UPDATER_FILES = {
     "Apply_CAESAR_Update.ps1": TOOLS_DIR / "Apply_CAESAR_Update.ps1",
     "Apply_CAESAR_Update.bat": TOOLS_DIR / "Apply_CAESAR_Update.bat",

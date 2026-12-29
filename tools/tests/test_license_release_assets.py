@@ -40,7 +40,8 @@ class LicenseReleaseAssetsTests(unittest.TestCase):
 
     def test_update_builder_cli_works_without_tools_on_interpreter_search_path(self):
         # Embedded Windows _pth does not add the invoked script directory.
-        # run_path plus -I reproduces that boundary on Linux as well.
+        # A disposable cwd keeps the tools directory off the search path while
+        # retaining the native cryptography dependency used by the validator.
         with tempfile.TemporaryDirectory() as temporary:
             folder = Path(temporary)
             source = folder / 'OneFolder'
@@ -52,7 +53,7 @@ class LicenseReleaseAssetsTests(unittest.TestCase):
             output = folder / 'update.zip'
             launcher = "import runpy, sys; sys.argv = sys.argv[1:]; runpy.run_path(sys.argv[0], run_name='__main__')"
             result = subprocess.run(
-                [sys.executable, '-I', '-c', launcher,
+                [sys.executable, '-c', launcher,
                  str(ROOT / 'tools' / 'build_update_package.py'),
                  '--source', str(source), '--version', 'ci-isolated-cli',
                  '--output', str(output)],
