@@ -21,6 +21,7 @@ PR_B_CONTRACT = ROOT / 'tests/feature_contracts/pr-b.json'
 PR_3_CONTRACT = ROOT / 'tests/feature_contracts/pr-3-purchase-invoice-void.json'
 PR_4_CONTRACT = ROOT / 'tests/feature_contracts/pr-4-inventory-center.json'
 PR_7_CONTRACT = ROOT / 'tests/feature_contracts/pr-7-material-price-history.json'
+PR_I_SINGLE_CONTRACT = ROOT / 'tests/feature_contracts/pr-i-single-instance.json'
 
 
 class PRFBoundaries(unittest.TestCase):
@@ -39,6 +40,7 @@ class PRFBoundaries(unittest.TestCase):
         cls.pr_4_server_spec = json.loads(PR_4_CONTRACT.read_text(encoding='utf-8')).get('modules', {}).get('server.py', {})
         cls.pr_7_server_spec = json.loads(PR_7_CONTRACT.read_text(encoding='utf-8')).get('modules', {}).get('server.py', {})
         cls.pr_a_server_spec = json.loads(PR_A_CONTRACT.read_text(encoding='utf-8'))['modules']['server.py']
+        cls.pr_i_single_server_spec = json.loads(PR_I_SINGLE_CONTRACT.read_text(encoding='utf-8')).get('modules', {}).get('server.py', {})
         cls.before_source = subprocess.check_output(
             ['git', 'show', f'{BASE}:app/server.py'], cwd=ROOT).decode('utf-8-sig')
         cls.after_source = (ROOT / 'app/server.py').read_text(encoding='utf-8-sig')
@@ -60,6 +62,7 @@ class PRFBoundaries(unittest.TestCase):
                             set(self.pr_s_server_spec.get('changed_definitions', [])) |
                             set(self.pr_2_server_spec.get('changed_definitions', [])) |
                             set(self.pr_a_server_spec.get('changed_definitions', [])) |
+                            set(self.pr_i_single_server_spec.get('changed_definitions', [])) |
                             set(self.pr_3_server_spec.get('changed_definitions', [])) |
                             set(self.pr_4_server_spec.get('changed_definitions', [])) |
                             {'_a4_render_command'})  # PR-S defers its rendering dependencies.
@@ -77,6 +80,7 @@ class PRFBoundaries(unittest.TestCase):
         expected_added |= set(self.pr_3_server_spec.get('added_definitions', [])) - self.before_defs.keys()
         expected_added |= set(self.pr_4_server_spec.get('added_definitions', [])) - self.before_defs.keys()
         expected_added |= set(self.pr_7_server_spec.get('added_definitions', [])) - self.before_defs.keys()
+        expected_added |= set(self.pr_i_single_server_spec.get('added_definitions', [])) - self.before_defs.keys()
         self.assertEqual(changed, expected_changed)
         self.assertEqual(added, expected_added)
         for name in self.before_defs.keys() - changed:
@@ -121,15 +125,19 @@ class PRFBoundaries(unittest.TestCase):
                    set(self.pr_7_server_spec.get('added_definitions', [])) |
                    set(self.pr_a_server_spec.get('changed_definitions', [])) |
                    set(self.pr_a_server_spec.get('added_definitions', [])) |
+                   set(self.pr_i_single_server_spec.get('changed_definitions', [])) |
+                   set(self.pr_i_single_server_spec.get('added_definitions', [])) |
                    {'_a4_render_command'})
         added_statement_hashes = Counter(self.server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_p_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_g_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_s_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_4_server_spec.get('added_statements', []))
+        added_statement_hashes.update(self.pr_i_single_server_spec.get('added_statements', []))
         removed_statement_hashes = Counter(self.pr_g_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_s_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_4_server_spec.get('removed_statements', []))
+        removed_statement_hashes.update(self.pr_i_single_server_spec.get('removed_statements', []))
         added_statement_hashes = set(added_statement_hashes - removed_statement_hashes)
         removed_statement_hashes = set(removed_statement_hashes - Counter(
             self.pr_p_server_spec.get('added_statements', []) +

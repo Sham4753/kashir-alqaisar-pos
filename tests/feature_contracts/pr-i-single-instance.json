@@ -1,0 +1,56 @@
+{
+  "feature": "pr-i-single-instance",
+  "title": "PR-I: السرعة ونسخة واحدة فقط",
+  "base": "2cc709763b508d4e0c89d32f45e7dcd524a90851",
+  "branch": "feat/pr-i-single-instance-speed",
+  "lock_file": "caesar_instance.lock (inside VAULT_DIR)",
+  "startup": {
+    "fail_fast_on_busy_port": true,
+    "lock_before_migration_and_load": true,
+    "critical_order": [
+      "acquire_single_instance_lock",
+      "port_is_listening_probe",
+      "migrate_product_images",
+      "load_without_maintenance",
+      "waitress_bind"
+    ],
+    "probe_timeout_seconds": 0.35
+  },
+  "safety": {
+    "kills_other_process": false,
+    "changes_order_path": false,
+    "changes_storage_format": false,
+    "changes_permissions": false,
+    "stale_lock_blocks_startup": false,
+    "note": "The OS-level lock is released automatically when the holding process exits, even abruptly; a leftover lock file never blocks a later start."
+  },
+  "scope": [
+    "app/server.py: _acquire_single_instance_lock, _release_single_instance_lock, _port_is_listening, start_flask wiring, INSTANCE_LOCK_FILE",
+    "tests/test_pr_i_single_instance.py",
+    "tests/feature_contracts/pr-i-single-instance.json",
+    "docs/PR_I_SINGLE_INSTANCE_AR.md"
+  ],
+  "out_of_scope": [
+    "order/checkout save path",
+    "load/save storage format",
+    "permissions and license semantics",
+    "Start.bat port pre-check (kept as-is; server check is the authoritative guard)"
+  ],
+  "modules": {
+    "server.py": {
+      "changed_definitions": [
+        "start_flask"
+      ],
+      "added_definitions": [
+        "_acquire_single_instance_lock",
+        "_release_single_instance_lock",
+        "_port_is_listening"
+      ],
+      "removed_statements": [],
+      "added_statements": [
+        "6b94d4f478656d1a7ab61a9a331d47612b884b4d78667f69a8f7c9be39554333",
+        "4c156b35bb199b675c0b997e00ff7d71daa7423a5eadc5fb545b6b6d53ecebb2"
+      ]
+    }
+  }
+}
