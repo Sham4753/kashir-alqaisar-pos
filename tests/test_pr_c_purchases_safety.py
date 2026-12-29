@@ -115,6 +115,10 @@ class PurchasesSafetyTests(unittest.TestCase):
         source = (APP_DIR / 'raw_materials.html').read_text(encoding='utf-8')
         self.assertIn('id="singleMaterialPurchase"', source)
         self.assertIn("document.getElementById('singleMaterialPurchase')?.classList.add('hidden')", source)
+        # «شراء مادة مفردة» مخفي عن الكاشير أيضًا: الشراء اليومي السريع هو نظام
+        # الكاشير الوحيد هنا، فلا يظهر له نظاما شراء صغيران معًا.
+        self.assertNotIn("document.getElementById('singleMaterialPurchase')?.classList.remove('hidden')", source)
+        self.assertGreaterEqual(source.count("document.getElementById('singleMaterialPurchase')?.classList.add('hidden')"), 2)
         self.assertIn('id="cashierQuickPurchase"', source)
         self.assertIn("document.getElementById('cashierQuickPurchase')?.classList.remove('hidden')", source)
         # PR-A fixes must survive: auto cash payment, Enter navigation, last price/supplier.

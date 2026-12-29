@@ -613,7 +613,9 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             }
             document.body.classList.add('cashier-mode');
             document.getElementById('cashierPurchaseActions')?.classList.remove('hidden');
-            document.getElementById('singleMaterialPurchase')?.classList.remove('hidden');
+            // «شراء مادة مفردة» مخفي عن الكاشير أيضًا: الشراء اليومي السريع
+            // (cashierQuickPurchase) هو نظام الكاشير الوحيد هنا، فلا يرى نظامين.
+            document.getElementById('singleMaterialPurchase')?.classList.add('hidden');
             document.querySelectorAll('[data-manager-only]').forEach(node => { node.hidden = true; });
             document.getElementById('purchaseInvoiceTab')?.setAttribute('hidden', 'hidden');
             document.getElementById('purchaseInvoicePanel')?.classList.add('hidden');
