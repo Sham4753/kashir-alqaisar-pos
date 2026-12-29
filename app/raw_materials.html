@@ -13,16 +13,35 @@
   <script src="/icons.js?v=20261206-phase4"></script>
   <link rel="stylesheet" href="/phase4.css?v=20261206-phase4">
   <link rel="stylesheet" href="/navigation.css?v=phase1-centers">
+<style>
+.cashier-purchase-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:0 0 18px; }
+.cashier-purchase-card { display:flex; align-items:center; gap:14px; min-height:112px; padding:20px; border:0; border-radius:18px; color:#fff; text-align:right; cursor:pointer; box-shadow:0 8px 20px rgba(15,23,42,.12); transition:transform .15s ease, box-shadow .15s ease; }
+.cashier-purchase-card:hover,.cashier-purchase-card:focus-visible { transform:translateY(-2px); box-shadow:0 12px 26px rgba(15,23,42,.18); outline:3px solid rgba(59,130,246,.25); }
+.cashier-purchase-card-invoice { background:#047857; }
+.cashier-purchase-card-expense { background:#b45309; }
+.cashier-purchase-card-icon { display:grid; place-items:center; width:48px; height:48px; border-radius:14px; background:rgba(255,255,255,.18); font-size:30px; line-height:1; }
+.cashier-purchase-card strong,.cashier-purchase-card small { display:block; }
+.cashier-purchase-card strong { font-size:1.1rem; }
+.cashier-purchase-card small { margin-top:5px; font-weight:500; opacity:.9; }
+body.cashier-mode #cashierPurchaseActions { display:grid; }
+.cashier-purchase-actions.hidden { display:none; }
+body.cashier-mode #purchasePanelTabs { display:none; }
+.cashier-payment-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+.cashier-payment-choice { border:2px solid #cbd5e1; border-radius:12px; padding:12px; font-weight:800; background:#fff; cursor:pointer; }
+.cashier-payment-choice.active { border-color:#047857; background:#ecfdf5; color:#065f46; }
+.cashier-repeat { margin-inline-start:8px; }
+@media (max-width:640px) { .cashier-purchase-actions { grid-template-columns:1fr; gap:10px; } .cashier-purchase-card { min-height:92px; padding:16px; } }
+</style>
 </head>
 <body class="bg-gray-100 min-h-screen">
 <nav class="q-appbar" aria-label="التنقل الرئيسي">
   <a class="q-appbar-brand" href="index.html"><span class="q-appbar-brand-mark"><svg viewBox="0 0 24 24"><path d="M5 4h14v16H5zM8 8h8M8 12h8M8 16h5"/></svg></span><span>كاشير قيصر</span></a>
   <div class="q-appbar-links">
-<a class="q-appbar-link " href="menu_manager.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9h10M7 13h6"/></svg><span>المنيو</span></a>
+<a data-manager-only class="q-appbar-link " href="menu_manager.html"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM7 9h10M7 13h6"/></svg><span>المنيو</span></a>
 <a class="q-appbar-link active" href="raw_materials.html"><svg viewBox="0 0 24 24"><path d="M3 7h18v13H3zM5 7l2-4h10l2 4M8 12h8"/></svg><span>المخزون</span></a>
-<a class="q-appbar-link " href="orders_list.html"><svg viewBox="0 0 24 24"><path d="M6 2h12v20H6zM9 7h6M9 11h6M9 15h4"/></svg><span>الطلبات</span></a>
-<a class="q-appbar-link " href="analytics.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>التقارير</span></a>
-<a class="q-appbar-link " href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.18 2.18-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56V21h-3.08v-.08a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.18-2.18.06-.06A1.7 1.7 0 0 0 6.8 15a1.7 1.7 0 0 0-1.56-1.04H5v-3.08h.24A1.7 1.7 0 0 0 6.8 9.84 1.7 1.7 0 0 0 6.46 7.96l-.06-.06 2.18-2.18.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1.04-1.56V4.5h3.08v.06a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.18 2.18-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.04H21v3.08h-.04A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>الإعدادات</span></a></div>
+<a data-manager-only class="q-appbar-link " href="orders_list.html"><svg viewBox="0 0 24 24"><path d="M6 2h12v20H6zM9 7h6M9 11h6M9 15h4"/></svg><span>الطلبات</span></a>
+<a data-manager-only class="q-appbar-link " href="analytics.html"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>التقارير</span></a>
+<a data-manager-only class="q-appbar-link " href="settings.html"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.18 2.18-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.04 1.56V21h-3.08v-.08a1.7 1.7 0 0 0-1.04-1.56 1.7 1.7 0 0 0-1.88.34l-.06.06-2.18-2.18.06-.06A1.7 1.7 0 0 0 6.8 15a1.7 1.7 0 0 0-1.56-1.04H5v-3.08h.24A1.7 1.7 0 0 0 6.8 9.84 1.7 1.7 0 0 0 6.46 7.96l-.06-.06 2.18-2.18.06.06a1.7 1.7 0 0 0 1.88.34 1.7 1.7 0 0 0 1.04-1.56V4.5h3.08v.06a1.7 1.7 0 0 0 1.04 1.56 1.7 1.7 0 0 0 1.88-.34l.06-.06 2.18 2.18-.06.06a1.7 1.7 0 0 0-.34 1.88 1.7 1.7 0 0 0 1.56 1.04H21v3.08h-.04A1.7 1.7 0 0 0 19.4 15Z"/></svg><span>الإعدادات</span></a></div>
   <span class="q-appbar-status">محلي وآمن</span>
 </nav>
 <div data-caesar-navigation></div>
@@ -94,7 +113,18 @@
             </div>
         </div>
 
-        <div class="flex gap-2 mb-3" role="tablist" aria-label="عمليات المشتريات والمصروفات">
+        <section id="cashierPurchaseActions" class="hidden cashier-purchase-actions" aria-label="اختصارات المشتريات للكاشير">
+            <button type="button" class="cashier-purchase-card cashier-purchase-card-invoice" onclick="selectPurchasePanel('invoice')">
+                <span class="cashier-purchase-card-icon" aria-hidden="true">＋</span>
+                <span><strong>فاتورة مشتريات جديدة</strong><small>إضافة مواد ودفع من الصندوق أو تسجيلها آجلًا</small></span>
+            </button>
+            <button type="button" class="cashier-purchase-card cashier-purchase-card-expense" onclick="selectPurchasePanel('expense')">
+                <span class="cashier-purchase-card-icon" aria-hidden="true">−</span>
+                <span><strong>مصروف سريع</strong><small>تسجيل مصروف يومي من الصندوق</small></span>
+            </button>
+        </section>
+
+        <div id="purchasePanelTabs" class="flex gap-2 mb-3" role="tablist" aria-label="عمليات المشتريات والمصروفات">
             <button id="purchaseInvoiceTab" type="button" role="tab" aria-selected="true" onclick="selectPurchasePanel('invoice')" class="rounded-lg bg-emerald-700 text-white px-4 py-2 font-bold">فاتورة مشتريات</button>
             <button id="quickExpenseTab" type="button" role="tab" aria-selected="false" onclick="selectPurchasePanel('expense')" class="rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold">مصروف سريع</button>
         </div>
@@ -118,12 +148,17 @@
                     </table>
                 </div>
                 <button type="button" onclick="addInvoiceLine()" class="text-sm font-bold text-indigo-700 border border-indigo-200 rounded-lg px-3 py-2">+ إضافة سطر</button>
+                <button id="repeatLastInvoice" type="button" onclick="repeatLastInvoice()" class="cashier-repeat hidden text-sm font-bold text-slate-700 border border-slate-300 rounded-lg px-3 py-2">نفس الفاتورة السابقة</button>
                 <datalist id="purchaseMaterialOptions"></datalist>
                 <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-end border-t pt-4">
                     <div><label for="invoiceTotal" class="block text-xs text-slate-500 mb-1">إجمالي الفاتورة</label><input id="invoiceTotal" class="w-full bg-slate-50 border rounded-lg px-3 py-2 font-bold" readonly value="0"></div>
                     <div><label for="invoicePaid" class="block text-xs text-slate-500 mb-1">المبلغ المدفوع</label><input type="number" id="invoicePaid" min="0" step="0.01" class="w-full border rounded-lg px-3 py-2" value="0"></div>
                     <div><label for="invoiceDue" class="block text-xs text-slate-500 mb-1">الباقي على الحساب</label><input id="invoiceDue" class="w-full bg-amber-50 border rounded-lg px-3 py-2 font-bold text-amber-800" readonly value="0"></div>
                     <div><label for="invoicePaymentSource" class="block text-xs text-slate-500 mb-1">مصدر الدفع</label><select id="invoicePaymentSource" class="w-full border rounded-lg px-3 py-2"><option value="من الصندوق">من الصندوق</option><option value="من جيب المالك">من جيب المالك</option><option value="شام كاش">شام كاش</option></select></div>
+                </div>
+                <div id="cashierPaymentActions" class="cashier-payment-actions hidden" aria-label="اختيار تسوية الفاتورة">
+                    <button type="button" class="cashier-payment-choice active" data-cashier-payment="cash">دفع من الصندوق<br><small>تسديد كامل الفاتورة</small></button>
+                    <button type="button" class="cashier-payment-choice" data-cashier-payment="due">آجل<br><small>تسجيل كامل المبلغ على الحساب</small></button>
                 </div>
                 <button id="savePurchaseInvoice" type="button" onclick="submitPurchaseInvoice()" class="w-full bg-emerald-600 text-white font-bold py-3 rounded-lg hover:bg-emerald-700">حفظ فاتورة المشتريات</button>
             </div>
@@ -264,6 +299,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
         let invoiceIdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('invoice-' + Date.now() + '-' + Math.random().toString(36).slice(2));
         let invoiceSubmitting = false;
+        let lastCashierInvoice = null;
         function invoiceLatestMaterials() {
             const latest = new Map();
             [...materials].sort((a, b) => Number(b.id || 0) - Number(a.id || 0)).forEach(m => {
@@ -366,8 +402,13 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             const material = invoiceLatestMaterials().get(name);
             if (material) {
                 row.querySelector('.invoice-line-unit').value = material.unit || '';
-                const quantity = Number(material.quantity || 0);
-                if (quantity > 0) row.querySelector('.invoice-line-price').value = (Number(material.price || 0) / quantity).toFixed(2).replace(/\.00$/, '');
+                if (material.last_unit_price != null) row.querySelector('.invoice-line-price').value = Number(material.last_unit_price).toFixed(2).replace(/\.00$/, '');
+                if (currentRole === 'cashier' && material.last_supplier_id != null) {
+                    const supplier = document.getElementById('invoiceSupplier');
+                    if (supplier && [...supplier.options].some(option => option.value === String(material.last_supplier_id))) {
+                        supplier.value = String(material.last_supplier_id);
+                    }
+                }
             }
             updateInvoiceTotals();
         }
@@ -386,6 +427,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             lines.forEach(line => { total += line.total; line.row.querySelector('.invoice-line-total').textContent = formatPrice(line.total); });
             total = Math.round(total * 100) / 100;
             const paidInput = document.getElementById('invoicePaid');
+            const cashPayment = currentRole === 'cashier' && !document.querySelector('[data-cashier-payment="due"].active');
+            if (cashPayment) paidInput.value = total.toFixed(2);
             const paid = Number(paidInput.value || 0);
             document.getElementById('invoiceTotal').value = formatPrice(total);
             document.getElementById('invoiceTotal').dataset.amount = total.toFixed(2);
@@ -419,6 +462,9 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 }
                 if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر حفظ الفاتورة');
                 invoiceIdempotencyKey = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : ('invoice-' + Date.now() + '-' + Math.random().toString(36).slice(2));
+                lastCashierInvoice = {supplier_id, lines: invoicePayload.lines.map(line => ({...line}))};
+                try { localStorage.setItem('caesar:last-cashier-invoice', JSON.stringify(lastCashierInvoice)); } catch (_) {}
+                document.getElementById('repeatLastInvoice')?.classList.remove('hidden');
                 document.getElementById('invoiceNumber').value = '';
                 document.getElementById('invoicePaid').value = '0';
                 document.getElementById('purchaseInvoiceLines').innerHTML = '';
@@ -484,7 +530,9 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             await loadCurrency();
             try {
                 if (currentRole === 'cashier') {
-                    materials = [];
+                    const optionsResponse = await fetch('/api/materials/cashier-options');
+                    const optionsData = await optionsResponse.json();
+                    materials = optionsResponse.ok && optionsData.ok ? (optionsData.materials || []) : [];
                     refreshInvoiceMaterialOptions();
                     if (!document.querySelector('#purchaseInvoiceLines .invoice-line')) addInvoiceLine(false);
                     await initializeInvoiceDate();
@@ -511,12 +559,33 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 currentRole = user.role || 'manager';
             } catch (_) { currentRole = 'manager'; }
             if (currentRole !== 'cashier') return;
+            document.body.classList.add('cashier-mode');
+            document.getElementById('cashierPurchaseActions')?.classList.remove('hidden');
             document.querySelectorAll('[data-manager-only]').forEach(node => { node.hidden = true; });
             const source = document.getElementById('invoicePaymentSource');
             if (source) source.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
             const expenseSource = document.getElementById('quickExpensePayment');
             if (expenseSource) expenseSource.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
             document.getElementById('invoicePaid')?.setAttribute('max', '0');
+            document.getElementById('cashierPaymentActions')?.classList.remove('hidden');
+            try { lastCashierInvoice = JSON.parse(localStorage.getItem('caesar:last-cashier-invoice') || 'null'); } catch (_) { lastCashierInvoice = null; }
+            if (lastCashierInvoice?.lines?.length) document.getElementById('repeatLastInvoice')?.classList.remove('hidden');
+        }
+
+        function repeatLastInvoice() {
+            if (!lastCashierInvoice?.lines?.length) return showToast('لا توجد فاتورة سابقة محفوظة على هذا الجهاز');
+            document.getElementById('invoiceSupplier').value = String(lastCashierInvoice.supplier_id || '');
+            const tbody = document.getElementById('purchaseInvoiceLines');
+            tbody.innerHTML = '';
+            lastCashierInvoice.lines.forEach(line => {
+                const row = addInvoiceLine(false);
+                row.querySelector('.invoice-line-name').value = line.name || '';
+                row.querySelector('.invoice-line-unit').value = line.unit || '';
+                row.querySelector('.invoice-line-quantity').value = line.quantity || '';
+                row.querySelector('.invoice-line-price').value = line.unit_price || '';
+            });
+            updateInvoiceTotals();
+            document.querySelector('#purchaseInvoiceLines .invoice-line-name')?.focus();
         }
 
         async function loadSuppliers() {
@@ -894,6 +963,20 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         document.getElementById('invoicePaid').addEventListener('input', updateInvoiceTotals);
+        document.querySelectorAll('[data-cashier-payment]').forEach(button => button.addEventListener('click', () => {
+            const due = button.dataset.cashierPayment === 'due';
+            document.querySelectorAll('[data-cashier-payment]').forEach(item => item.classList.toggle('active', item === button));
+            document.getElementById('invoicePaid').value = due ? '0' : (document.getElementById('invoiceTotal').dataset.amount || '0');
+            updateInvoiceTotals();
+        }));
+        document.addEventListener('keydown', event => {
+            if (currentRole !== 'cashier' || event.key !== 'Enter' || !event.target.matches('input, select')) return;
+            const fields = [...document.querySelectorAll('#purchaseInvoicePanel input, #purchaseInvoicePanel select')].filter(node => !node.disabled && !node.classList.contains('hidden'));
+            const index = fields.indexOf(event.target);
+            if (index < 0) return;
+            event.preventDefault();
+            fields[index + 1]?.focus();
+        });
         initializePurchaseRole().then(() => loadMaterials());
     </script>
   <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>

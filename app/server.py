@@ -4725,6 +4725,24 @@ def get_materials():
     data = load()
     return jsonify(data.get('materials', []))
 
+
+@app.route('/api/materials/cashier-options', methods=['GET'])
+def get_cashier_material_options():
+    """خيارات الإكمال للكاشير: آخر سعر فقط، بلا سجل أو مجاميع محاسبية."""
+    data = load()
+    latest = {}
+    for row in _price_history_rows(data):
+        key = (row['name'].casefold(), row['unit'].casefold())
+        latest[key] = {
+            'name': row['name'],
+            'unit': row['unit'],
+            'last_unit_price': _price_history_money(row['unit_price']) if row['unit_price'] is not None else None,
+            'last_supplier_id': row['supplier_id'],
+        }
+    options = sorted(latest.values(), key=lambda item: (item['name'], item['unit']))
+    return jsonify({'ok': True, 'materials': options})
+
+
 @app.route('/api/purchases/defaults', methods=['GET'])
 def purchase_defaults():
     """القيم الافتراضية لفاتورة الشراء من حالة الخادم لا من ساعة الجهاز."""

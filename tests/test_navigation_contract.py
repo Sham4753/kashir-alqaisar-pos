@@ -16,6 +16,9 @@ class NavigationContractTests(unittest.TestCase):
         self.assertEqual(source.count("id: 'menu'"), 1)
         self.assertIn("/api/auth/me", source)
         self.assertIn('aria-current="page"', source)
+        self.assertIn("label: 'تسليم الوردية'", source)
+        self.assertNotIn("label: 'القائمة الرقمية', roles: ['cashier'", source)
+        self.assertNotIn("label: 'بوابة الجوال', roles: ['cashier'", source)
 
     def test_navigation_does_not_change_business_or_api_files(self):
         self.assertTrue((APP / 'navigation.js').exists())
@@ -41,6 +44,7 @@ class NavigationContractTests(unittest.TestCase):
         index = (APP / 'index.html').read_text(encoding='utf-8')
         self.assertIn('id="sidebarNav"', index)
         self.assertIn('class="cashier-rail"', index)
+        self.assertIn('data-role="cashier"', index)
         self.assertIn('id="menuToggle"', index)
         self.assertIn('id="navScrim"', index)
         for name in ('shift.html', 'employees.html', 'manager_ops.html'):
