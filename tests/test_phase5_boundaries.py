@@ -24,6 +24,11 @@ PHASE5_ROUTES = {
     '/api/materials/suggestions', '/api/purchases/quick',
     '/api/materials/merge/preview', '/api/materials/merge', '/api/materials/merge/rollback',
 }
+PR_B_PERMISSION_ROUTES = {
+    '/api/menu/profitability': 'MANAGER_ONLY',
+    '/api/settings/support-info': 'MANAGER_ONLY',
+    '/api/suppliers/summary': 'MANAGEMENT_ROLES',
+}
 PURCHASE_ROUTE_ROLES = {
     ('GET', '/api/purchases/defaults'): 'OPERATIONAL_ROLES',
     ('POST', '/api/purchases/invoices'): 'CASHIER_PURCHASE_ROLES',
@@ -59,10 +64,17 @@ class Phase5Boundaries(unittest.TestCase):
     def test_rbac_only_adds_explicit_manager_routes(self):
         before = ast.parse(self.baseline('app/permissions.py'))
         after = ast.parse((ROOT / 'app/permissions.py').read_text(encoding='utf-8-sig'))
+        for tree in (before, after):
+            for node in tree.body:
+                if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'PUBLIC_API_PATHS'
+                                                         for t in node.targets):
+                    node.value.elts = [item for item in node.value.elts
+                                       if not (isinstance(item, ast.Constant)
+                                               and item.value == '/api/settings/support-info')]
         for node in after.body:
             if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == 'ROUTE_POLICIES' for t in node.targets):
                 additions = [entry for entry in node.value.elts
-                             if entry.elts[1].value in PHASE5_ROUTES | {'/api/business-date'}]
+                             if entry.elts[1].value in PHASE5_ROUTES | {'/api/business-date'} | set(PR_B_PERMISSION_ROUTES)]
                 phase5 = [entry for entry in additions if entry.elts[1].value in PHASE5_ROUTES]
                 self.assertEqual({entry.elts[1].value for entry in phase5}, PHASE5_ROUTES)
                 for entry in phase5:
@@ -77,6 +89,10 @@ class Phase5Boundaries(unittest.TestCase):
                 self.assertEqual(len(business_date), 1)
                 self.assertEqual(ast.dump(business_date[0].elts[2]),
                                  ast.dump(ast.parse("frozenset({'cashier', 'manager'})").body[0].value))
+                permission_routes = [entry for entry in additions if entry.elts[1].value in PR_B_PERMISSION_ROUTES]
+                self.assertEqual({entry.elts[1].value for entry in permission_routes}, set(PR_B_PERMISSION_ROUTES))
+                for entry in permission_routes:
+                    self.assertEqual(entry.elts[2].id, PR_B_PERMISSION_ROUTES[entry.elts[1].value])
                 node.value.elts = [entry for entry in node.value.elts if entry not in additions]
                 node.value.elts = [entry for entry in node.value.elts
                                    if not (entry.elts[0].value == 'GET'
