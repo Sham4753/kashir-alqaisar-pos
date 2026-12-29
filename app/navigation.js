@@ -6,8 +6,8 @@
     {
       id: 'closing', label: 'الإغلاق والتقارير', pages: [
         { href: 'dashboard.html', label: 'لوحة المتابعة', roles: ['supervisor', 'manager'] },
-        { href: 'shift.html', label: 'الوردية والتسليم والجرد', roles: ['cashier', 'supervisor', 'manager'] },
-        { href: 'daily_guide.html', label: 'الدليل اليومي', roles: ['cashier', 'supervisor', 'manager'] },
+        { href: 'shift.html', label: 'تسليم الوردية', roles: ['cashier', 'supervisor', 'manager'] },
+        { href: 'daily_guide.html', label: 'الدليل اليومي', roles: ['supervisor', 'manager'] },
         { href: 'analytics.html', label: 'التحليلات', roles: ['manager'] }
       ]
     },
@@ -30,10 +30,10 @@
         { href: 'manager_ops.html', label: 'مركز المدير', roles: ['manager'] },
         { href: 'manager_ops.html#offers', label: 'العروض والموديفاير', roles: ['manager'] },
         { href: 'manager_ops.html#gifts', label: 'بطاقات الهدية', roles: ['manager'] },
-        { href: 'raw_materials.html', label: 'المواد الأولية والمشتريات', roles: ['supervisor', 'manager'] },
+        { href: 'raw_materials.html', label: 'المشتريات والمصروف السريع', roles: ['cashier', 'supervisor', 'manager'] },
         { href: 'inventory_center.html', label: 'الجرد', roles: ['manager'] },
-        { href: 'qr_menu.html', label: 'القائمة الرقمية', roles: ['cashier', 'supervisor', 'manager'] },
-        { href: 'mobile.html', label: 'بوابة الجوال', roles: ['cashier', 'supervisor', 'manager'] },
+        { href: 'qr_menu.html', label: 'القائمة الرقمية', roles: ['supervisor', 'manager'] },
+        { href: 'mobile.html', label: 'بوابة الجوال', roles: ['supervisor', 'manager'] },
         { href: 'settings.html', label: 'الإعدادات العامة', roles: ['manager'] },
         { href: 'settings.html#printing', label: 'إعدادات الطابعة', roles: ['manager'] }
       ]

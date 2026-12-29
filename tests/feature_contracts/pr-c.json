@@ -164,10 +164,10 @@
     },
     "permissions.py": {
       "removed_statements": [
-        "bde16bce5fab9b0ecb74590331e8428a065f4fb8cb69d8e0339c54ea7d45b5ff"
+        "4ae7be24df4bf7110fa500e9faf56d70ba8f5573d2041f46397f7f58598d26e9"
       ],
       "added_statements": [
-        "9662f83bfc82d18c035731f230eec8b9fcbe3a3de6e8eac1c081667ffaafe692"
+        "2856832b630b6d0ac882594ea2b59797afde2af967cd9ea74247be0bc29c923f"
       ]
     }
   }

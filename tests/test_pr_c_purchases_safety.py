@@ -104,5 +104,33 @@ class PurchasesSafetyTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         after = server.load(); self.assertEqual(next(x for x in after['inventory'] if x['name']=='سكر')['stock'], 4)
         self.assertEqual(len([x for x in after['inventory'] if x['name']=='سكر غرام']), 1)
+    def test_merge_screen_contract_for_manager(self):
+        source = (APP_DIR / 'raw_materials.html').read_text(encoding='utf-8')
+        for marker in ('id="materialMergeSection"', 'دمج المواد المكررة', 'id="mergeCanonicalName"', 'id="mergeDuplicateName"',
+                       'id="mergePreviewButton"', 'id="mergeExecuteButton"', 'id="mergeRollbackButton"', 'id="mergePreviewBox"',
+                       'id="mergeBackupBox"', '/api/materials/merge/preview', '/api/materials/merge', '/api/materials/merge/rollback',
+                       'backup_path', 'confirm: true', 'اختلاف الوحدة يمنع الدمج', 'التراجع يعمل فقط قبل أي حركة مخزون'):
+            self.assertIn(marker, source)
+    def test_single_material_purchase_hidden_from_manager_but_quick_purchase_kept_for_cashier(self):
+        source = (APP_DIR / 'raw_materials.html').read_text(encoding='utf-8')
+        self.assertIn('id="singleMaterialPurchase"', source)
+        self.assertIn("document.getElementById('singleMaterialPurchase')?.classList.add('hidden')", source)
+        self.assertIn('id="cashierQuickPurchase"', source)
+        self.assertIn("document.getElementById('cashierQuickPurchase')?.classList.remove('hidden')", source)
+        # PR-A fixes must survive: auto cash payment, Enter navigation, last price/supplier.
+        for marker in ('cashPayment', 'currentRole !== \'cashier\'', "event.key !== 'Enter'", 'last_unit_price', 'last_supplier_id', 'data-cashier-payment="cash"'):
+            self.assertIn(marker, source)
+    def test_pending_receipt_alert_contract_for_manager(self):
+        source = (APP_DIR / 'raw_materials.html').read_text(encoding='utf-8')
+        for marker in ('id="pendingReceiptAlert"', 'مشتريات بانتظار الاستلام', 'id="pendingReceiptList"',
+                       'renderPendingReceiptAlert', 'pending_receipt', 'received_at', '/receive', 'تم الاستلام'):
+            self.assertIn(marker, source)
+    def test_pending_receipt_purchase_does_not_enter_stock_until_received(self):
+        response = self.request('/api/materials', method='POST', json={'name':'زيت مؤجل','unit':'لتر','quantity':5,'price':500,'paid_amount':500,'payment':'نقدي','pending_receipt':True,'purchase_date':self.day})
+        self.assertEqual(response.status_code, 200); material_id = response.get_json()['id']
+        data = server.load(); self.assertEqual([x for x in data['inventory'] if x['name']=='زيت مؤجل'], [])
+        stored = next(x for x in data['materials'] if x['id']==material_id); self.assertTrue(stored['pending_receipt']); self.assertIsNone(stored['received_at'])
+        self.assertEqual(self.request(f'/api/materials/{material_id}/receive', method='POST').status_code, 200)
+        data = server.load(); self.assertEqual(next(x for x in data['inventory'] if x['name']=='زيت مؤجل')['stock'], 5)
 
 if __name__ == '__main__': unittest.main()
