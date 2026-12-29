@@ -110,7 +110,11 @@
         "setup_status"
       ],
       "added_definitions": [
+        "_material_merge_apply",
         "_material_merge_preview",
+        "_material_merge_rollback_apply",
+        "_material_merge_unit_conflict",
+        "_material_merge_write_pre_backup",
         "execute_material_merge",
         "installation_license_error",
         "license_error_response",

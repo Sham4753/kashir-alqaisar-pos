@@ -4842,6 +4842,141 @@ def _material_merge_preview(data, canonical_name, duplicate_name):
     return rows, canonical_key, duplicate_key
 
 
+def _material_merge_unit_conflict(canonical, duplicates):
+    """اختلاف الوحدة يمنع الدمج صراحةً؛ لا تُجمع كميات بوحدتين مختلفتين أبداً."""
+    canonical_unit = normalize_material_text(canonical.get('unit'))
+    return [row for row in duplicates if normalize_material_text(row.get('unit')) != canonical_unit]
+
+
+def _material_merge_write_pre_backup(data):
+    """نسخة ما قبل الدمج تُكتب خارج data.json في مجلد النسخ الاحتياطي ويُعاد مسارها."""
+    os.makedirs(BACKUP_DIR, exist_ok=True)
+    stamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
+    path = os.path.join(BACKUP_DIR, f'material_merge_pre_{stamp}.json')
+    atomic_write_json(path, data)
+    return path
+
+
+def _material_merge_apply(work, canonical_key, duplicate_key):
+    """يطبّق الدمج على البنية الحقيقية ويسجّل تراجعاً صغيراً بالتغييرات فقط."""
+    inventory = work.get('inventory', []) or []
+    canonical = next(row for row in inventory if normalize_material_text(row.get('name')) == canonical_key)
+    duplicates = [row for row in inventory if normalize_material_text(row.get('name')) == duplicate_key]
+    canonical_name = str(canonical.get('name', '')).strip()
+    record = {
+        'at': datetime.now().isoformat(),
+        'canonical_name': canonical_name,
+        'canonical_id': canonical.get('id'),
+        'canonical_stock_before': float(canonical.get('stock', 0) or 0),
+        'added_stock': round(sum(float(row.get('stock', 0) or 0) for row in duplicates), 4),
+        'removed_rows': [dict(row) for row in duplicates],
+        'renamed_material_ids': [],
+        'menu_recipe_changes': [],
+        'order_snapshot_changes': [],
+        'movement_ids': [],
+        'count_changes': [],
+    }
+    canonical['stock'] = round(float(canonical.get('stock', 0) or 0) + record['added_stock'], 4)
+    work['inventory'] = [row for row in inventory if normalize_material_text(row.get('name')) != duplicate_key]
+    for row in work.get('materials', []) or []:
+        if isinstance(row, dict) and normalize_material_text(row.get('name')) == duplicate_key:
+            record['renamed_material_ids'].append({'id': row.get('id'), 'old_name': row.get('name')})
+            row['name'] = canonical_name
+    for category, products in (work.get('menu', {}) or {}).items():
+        for product in products or []:
+            if not isinstance(product, dict):
+                continue
+            for index, ingredient in enumerate(product.get('recipe', []) or []):
+                if isinstance(ingredient, dict) and normalize_material_text(ingredient.get('material')) == duplicate_key:
+                    record['menu_recipe_changes'].append({'category': category, 'product_id': product.get('id'), 'product_name': product.get('name'), 'index': index, 'old_material': ingredient.get('material')})
+                    ingredient['material'] = canonical_name
+    for bucket in ('orders', 'orders_archive'):
+        for order in work.get(bucket, []) or []:
+            if not isinstance(order, dict) or order.get('voided'):
+                continue
+            if bucket == 'orders_archive' and not is_pending_delivery_order(order):
+                continue
+            for item_index, item in enumerate(order.get('items', []) or []):
+                if not isinstance(item, dict):
+                    continue
+                for recipe_index, ingredient in enumerate(item.get('recipe_snapshot', []) or []):
+                    if isinstance(ingredient, dict) and normalize_material_text(ingredient.get('material')) == duplicate_key:
+                        record['order_snapshot_changes'].append({'bucket': bucket, 'order_id': order.get('id'), 'item_index': item_index, 'recipe_index': recipe_index, 'old_material': ingredient.get('material')})
+                        ingredient['material'] = canonical_name
+    for row in work.get('inventory_movements', []) or []:
+        if isinstance(row, dict) and normalize_material_text(row.get('material')) == duplicate_key:
+            record['movement_ids'].append({'id': row.get('id'), 'old_material': row.get('material')})
+            row['material'] = canonical_name
+    for count in work.get('inventory_counts', []) or []:
+        if not isinstance(count, dict):
+            continue
+        for row_index, row in enumerate(count.get('rows', []) or []):
+            if isinstance(row, dict) and normalize_material_text(row.get('name')) == duplicate_key:
+                record['count_changes'].append({'count_id': count.get('id'), 'row_index': row_index, 'old_name': row.get('name')})
+                row['name'] = canonical_name
+    return record
+
+
+def _material_merge_rollback_apply(work, record):
+    """يعكس تغييرات الدمج المسجّلة فقط؛ يرفض صراحةً عند تعارض لاحق ولا يمسح أي بيانات لاحقة."""
+    inventory = work.get('inventory', []) or []
+    canonical = next((row for row in inventory if normalize_material_text(row.get('name')) == normalize_material_text(record.get('canonical_name'))), None)
+    if canonical is None:
+        return 'المادة الموحّدة غير موجودة حالياً؛ لا يمكن التراجع بأمان'
+    expected_stock = round(float(record.get('canonical_stock_before', 0) or 0) + float(record.get('added_stock', 0) or 0), 4)
+    if round(float(canonical.get('stock', 0) or 0), 4) != expected_stock:
+        return 'تغيّر رصيد المادة الموحّدة بعد الدمج؛ التراجع مرفوض حتى لا يُفقد أي رصيد أو حركة لاحقة'
+    for removed in record.get('removed_rows', []) or []:
+        if any(normalize_material_text(row.get('name')) == normalize_material_text(removed.get('name')) for row in inventory):
+            return 'عاد اسم المادة المكررة إلى المخزون بعد الدمج؛ التراجع مرفوض صراحةً'
+    canonical['stock'] = round(float(record.get('canonical_stock_before', 0) or 0), 4)
+    for removed in record.get('removed_rows', []) or []:
+        inventory.append(dict(removed))
+    materials_by_id = {row.get('id'): row for row in work.get('materials', []) or [] if isinstance(row, dict)}
+    for change in record.get('renamed_material_ids', []) or []:
+        row = materials_by_id.get(change.get('id'))
+        if row is not None and normalize_material_text(row.get('name')) == normalize_material_text(record.get('canonical_name')):
+            row['name'] = change.get('old_name')
+    menu_by_product = {}
+    for category, products in (work.get('menu', {}) or {}).items():
+        for product in products or []:
+            if isinstance(product, dict):
+                menu_by_product[(category, product.get('id'))] = product
+    for change in record.get('menu_recipe_changes', []) or []:
+        product = menu_by_product.get((change.get('category'), change.get('product_id')))
+        recipe = (product or {}).get('recipe', []) or []
+        index = change.get('index')
+        if product is not None and isinstance(index, int) and 0 <= index < len(recipe) and normalize_material_text(recipe[index].get('material')) == normalize_material_text(record.get('canonical_name')):
+            recipe[index]['material'] = change.get('old_material')
+    orders_by_id = {}
+    for bucket in ('orders', 'orders_archive'):
+        for order in work.get(bucket, []) or []:
+            if isinstance(order, dict):
+                orders_by_id[(bucket, order.get('id'))] = order
+    for change in record.get('order_snapshot_changes', []) or []:
+        order = orders_by_id.get((change.get('bucket'), change.get('order_id')))
+        items = (order or {}).get('items', []) or []
+        item_index, recipe_index = change.get('item_index'), change.get('recipe_index')
+        if order is None or not isinstance(item_index, int) or not (0 <= item_index < len(items)):
+            continue
+        snapshot = items[item_index].get('recipe_snapshot', []) or []
+        if isinstance(recipe_index, int) and 0 <= recipe_index < len(snapshot) and normalize_material_text(snapshot[recipe_index].get('material')) == normalize_material_text(record.get('canonical_name')):
+            snapshot[recipe_index]['material'] = change.get('old_material')
+    movements_by_id = {row.get('id'): row for row in work.get('inventory_movements', []) or [] if isinstance(row, dict)}
+    for change in record.get('movement_ids', []) or []:
+        row = movements_by_id.get(change.get('id'))
+        if row is not None and normalize_material_text(row.get('material')) == normalize_material_text(record.get('canonical_name')):
+            row['material'] = change.get('old_material')
+    counts_by_id = {row.get('id'): row for row in work.get('inventory_counts', []) or [] if isinstance(row, dict)}
+    for change in record.get('count_changes', []) or []:
+        count = counts_by_id.get(change.get('count_id'))
+        rows = (count or {}).get('rows', []) or []
+        row_index = change.get('row_index')
+        if count is not None and isinstance(row_index, int) and 0 <= row_index < len(rows) and normalize_material_text(rows[row_index].get('name')) == normalize_material_text(record.get('canonical_name')):
+            rows[row_index]['name'] = change.get('old_name')
+    return None
+
+
 @app.route('/api/materials/merge/preview', methods=['POST'])
 def preview_material_merge():
     if not has_role('manager'):
@@ -4852,8 +4987,12 @@ def preview_material_merge():
     duplicates = [row for row in rows if normalize_material_text(row.get('name')) == duplicate_key]
     if not canonical_key or not duplicate_key or canonical_key == duplicate_key or not canonical or not duplicates:
         return jsonify({'ok': False, 'error': 'اختر مادتين مختلفتين موجودتين في المخزون'}), 400
+    conflicts = _material_merge_unit_conflict(canonical, duplicates)
     total = float(canonical.get('stock', 0) or 0) + sum(float(row.get('stock', 0) or 0) for row in duplicates)
-    return jsonify({'ok': True, 'canonical': canonical, 'duplicates': duplicates, 'stock_total': round(total, 4), 'requires_confirmation': True})
+    return jsonify({'ok': True, 'canonical': canonical, 'duplicates': duplicates, 'stock_total': round(total, 4),
+                    'unit_conflict': bool(conflicts), 'conflicting_units': [row.get('unit') for row in conflicts],
+                    'requires_confirmation': True, 'merge_allowed': not conflicts,
+                    'error': 'اختلاف الوحدة يمنع الدمج؛ لا تُجمع كميات بوحدتين مختلفتين' if conflicts else None})
 
 
 @app.route('/api/materials/merge', methods=['POST'])
@@ -4866,22 +5005,22 @@ def execute_material_merge():
     with DATA_LOCK:
         original = load(run_maintenance=False)
         rows, canonical_key, duplicate_key = _material_merge_preview(original, payload.get('canonical_name'), payload.get('duplicate_name'))
-        if not any(normalize_material_text(row.get('name')) == canonical_key for row in rows) or not any(normalize_material_text(row.get('name')) == duplicate_key for row in rows):
+        canonical_before = next((row for row in rows if normalize_material_text(row.get('name')) == canonical_key), None)
+        duplicates_before = [row for row in rows if normalize_material_text(row.get('name')) == duplicate_key]
+        if canonical_before is None or not duplicates_before:
             return jsonify({'ok': False, 'error': 'المادتان غير موجودتين في المخزون'}), 404
+        if _material_merge_unit_conflict(canonical_before, duplicates_before):
+            return jsonify({'ok': False, 'error': 'اختلاف الوحدة يمنع الدمج؛ لا تُجمع كميات بوحدتين مختلفتين أبداً', 'unit_conflict': True}), 409
+        backup_path = _material_merge_write_pre_backup(original)
         work = json.loads(json.dumps(original, ensure_ascii=False))
-        work.setdefault('_material_merge_history', []).append({'at': datetime.now().isoformat(), 'snapshot': original})
+        record = _material_merge_apply(work, canonical_key, duplicate_key)
+        record['backup_path'] = backup_path
+        work.setdefault('_material_merge_history', []).append(record)
         work['_material_merge_history'] = work['_material_merge_history'][-3:]
         canonical = next(row for row in work.get('inventory', []) if normalize_material_text(row.get('name')) == canonical_key)
-        canonical['stock'] = round(float(canonical.get('stock', 0) or 0) + sum(float(row.get('stock', 0) or 0) for row in work.get('inventory', []) if normalize_material_text(row.get('name')) == duplicate_key), 4)
-        work['inventory'] = [row for row in work.get('inventory', []) if normalize_material_text(row.get('name')) != duplicate_key]
-        for row in work.get('materials', []) or []:
-            if normalize_material_text(row.get('name')) == duplicate_key: row['name'] = canonical.get('name')
-        for product in work.get('products', []) or []:
-            for ingredient in product.get('recipe', []) or []:
-                if normalize_material_text(ingredient.get('name')) == duplicate_key: ingredient['name'] = canonical.get('name')
         save(work)
     backup()
-    return jsonify({'ok': True, 'canonical': canonical, 'removed_name': payload.get('duplicate_name')})
+    return jsonify({'ok': True, 'canonical': canonical, 'removed_name': payload.get('duplicate_name'), 'backup_path': backup_path})
 
 
 @app.route('/api/materials/merge/rollback', methods=['POST'])
@@ -4889,15 +5028,21 @@ def rollback_material_merge():
     if not has_role('manager'):
         return permission_error()
     with DATA_LOCK:
-        data, history = load(run_maintenance=False), None
+        data = load(run_maintenance=False)
         history = data.get('_material_merge_history', []) or []
         if not history: return jsonify({'ok': False, 'error': 'لا توجد عملية دمج قابلة للتراجع'}), 404
-        snapshot = history.pop().get('snapshot')
-        if not isinstance(snapshot, dict): return jsonify({'ok': False, 'error': 'نسخة التراجع غير صالحة'}), 409
-        snapshot['_material_merge_history'] = history
-        save(snapshot)
+        record = history[-1]
+        if not isinstance(record, dict) or 'snapshot' in record:
+            return jsonify({'ok': False, 'error': 'سجل التراجع القديم الكامل غير مدعوم؛ لا يمكن التراجع بأمان'}), 409
+        work = json.loads(json.dumps(data, ensure_ascii=False))
+        conflict = _material_merge_rollback_apply(work, record)
+        if conflict:
+            return jsonify({'ok': False, 'error': conflict}), 409
+        work['_material_merge_history'] = history[:-1]
+        save(work)
     backup()
     return jsonify({'ok': True, 'rolled_back': True})
+
 
 @app.route('/api/materials', methods=['POST'])
 def add_material():

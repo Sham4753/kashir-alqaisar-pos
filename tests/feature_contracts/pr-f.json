@@ -47,7 +47,11 @@
         "material_match_report",
         "material_suggestions",
         "quick_cashier_purchase",
+        "_material_merge_apply",
         "_material_merge_preview",
+        "_material_merge_rollback_apply",
+        "_material_merge_unit_conflict",
+        "_material_merge_write_pre_backup",
         "preview_material_merge",
         "execute_material_merge",
         "rollback_material_merge"
@@ -115,7 +119,11 @@
         "material_match_report",
         "material_suggestions",
         "quick_cashier_purchase",
+        "_material_merge_apply",
         "_material_merge_preview",
+        "_material_merge_rollback_apply",
+        "_material_merge_unit_conflict",
+        "_material_merge_write_pre_backup",
         "preview_material_merge",
         "execute_material_merge",
         "rollback_material_merge"
