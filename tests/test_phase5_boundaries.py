@@ -21,11 +21,14 @@ PHASE5_ROUTES = {
     '/api/settings/telegram/test', '/api/settings/telegram/backup',
     '/api/inventory-center', '/api/inventory-center/count',
     '/api/inventory-center/movements', '/api/inventory-center/report',
+    '/api/materials/suggestions', '/api/purchases/quick',
+    '/api/materials/merge/preview', '/api/materials/merge', '/api/materials/merge/rollback',
 }
 PURCHASE_ROUTE_ROLES = {
     ('GET', '/api/purchases/defaults'): 'OPERATIONAL_ROLES',
     ('POST', '/api/purchases/invoices'): 'CASHIER_PURCHASE_ROLES',
     ('POST', '/api/materials'): 'CASHIER_PURCHASE_ROLES',
+    ('GET', '/api/materials/suggestions'): 'OPERATIONAL_ROLES',
 }
 
 
@@ -64,7 +67,9 @@ class Phase5Boundaries(unittest.TestCase):
                 self.assertEqual({entry.elts[1].value for entry in phase5}, PHASE5_ROUTES)
                 for entry in phase5:
                     method, path, roles = entry.elts
-                    if (method.value, path.value) in PURCHASE_ROUTE_ROLES:
+                    if (method.value, path.value) == ('POST', '/api/purchases/quick'):
+                        self.assertEqual(ast.dump(roles), ast.dump(ast.parse("frozenset({'cashier'})").body[0].value))
+                    elif (method.value, path.value) in PURCHASE_ROUTE_ROLES:
                         self.assertEqual(roles.id, PURCHASE_ROUTE_ROLES[(method.value, path.value)])
                     else:
                         self.assertEqual(roles.id, 'MANAGER_ONLY')
@@ -79,7 +84,13 @@ class Phase5Boundaries(unittest.TestCase):
                 for entry in node.value.elts:
                     method, path, roles = entry.elts
                     route = (method.value, path.value)
-                    if route == ('POST', '/api/materials'):
+                    if route == ('GET', '/api/materials/suggestions'):
+                        self.assertEqual(ast.dump(roles), ast.dump(ast.parse('OPERATIONAL_ROLES').body[0].value))
+                    elif route == ('POST', '/api/purchases/quick'):
+                        self.assertEqual(ast.dump(roles), ast.dump(ast.parse("frozenset({'cashier'})").body[0].value))
+                    elif route in {('POST', '/api/materials/merge/preview'), ('POST', '/api/materials/merge'), ('POST', '/api/materials/merge/rollback')}:
+                        self.assertEqual(roles.id, 'MANAGER_ONLY')
+                    elif route == ('POST', '/api/materials'):
                         entry.elts[2] = ast.Name(id='MANAGER_ONLY', ctx=ast.Load())
                     elif route == ('POST', '/api/expenses'):
                         entry.elts[2] = ast.Name(id='MANAGER_ONLY', ctx=ast.Load())

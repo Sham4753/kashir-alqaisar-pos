@@ -96,8 +96,23 @@
 
         <div class="flex gap-2 mb-3" role="tablist" aria-label="عمليات المشتريات والمصروفات">
             <button id="purchaseInvoiceTab" type="button" role="tab" aria-selected="true" onclick="selectPurchasePanel('invoice')" class="rounded-lg bg-emerald-700 text-white px-4 py-2 font-bold">فاتورة مشتريات</button>
-            <button id="quickExpenseTab" type="button" role="tab" aria-selected="false" onclick="selectPurchasePanel('expense')" class="rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold">مصروف سريع</button>
+            <button id="quickExpenseTab" type="button" role="tab" aria-selected="false" onclick="selectPurchasePanel('expense')" class="rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold">شراء يومي سريع</button>
         </div>
+
+        <section id="cashierQuickPurchase" data-cashier-only class="hidden bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-amber-100">
+            <div class="p-4 border-b bg-amber-50"><h2 class="text-lg font-bold text-amber-900">شراء يومي سريع من الصندوق</h2>
+                <p class="text-sm text-amber-800 mt-1">اختر مادة موجودة لتحديث مخزونها، أو أكد التسجيل كمصروف بلا مخزون.</p></div>
+            <div class="p-4 space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <input id="quickPurchaseName" list="purchaseMaterialOptions" class="border rounded-lg px-3 py-2.5" placeholder="اسم المادة" autocomplete="off">
+                    <input id="quickPurchaseUnit" class="border rounded-lg px-3 py-2.5" placeholder="الوحدة (كغ/لتر/قطعة)">
+                    <input id="quickPurchaseQuantity" type="number" min="0.01" step="0.01" class="border rounded-lg px-3 py-2.5" placeholder="الكمية">
+                    <input id="quickPurchaseAmount" type="number" min="0.01" step="0.01" class="border rounded-lg px-3 py-2.5" placeholder="المبلغ من الصندوق">
+                </div>
+                <div id="quickPurchaseSuggestions" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm"></div>
+                <button type="button" onclick="submitCashierQuickPurchase()" class="w-full bg-amber-600 text-white font-bold py-3 rounded-lg">تسجيل الشراء النقدي</button>
+            </div>
+        </section>
 
         <!-- فاتورة مشتريات متعددة الأسطر -->
         <div id="purchaseInvoicePanel" role="tabpanel" class="bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-emerald-100">
@@ -510,13 +525,54 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 const user = await response.json();
                 currentRole = user.role || 'manager';
             } catch (_) { currentRole = 'manager'; }
-            if (currentRole !== 'cashier') return;
+            if (currentRole !== 'cashier') {
+                document.querySelectorAll('[data-cashier-only]').forEach(node => { node.hidden = true; });
+                document.getElementById('quickExpenseTab')?.setAttribute('hidden', 'hidden');
+                document.getElementById('quickExpensePanel')?.classList.add('hidden');
+                return;
+            }
             document.querySelectorAll('[data-manager-only]').forEach(node => { node.hidden = true; });
+            document.getElementById('purchaseInvoiceTab')?.setAttribute('hidden', 'hidden');
+            document.getElementById('purchaseInvoicePanel')?.classList.add('hidden');
+            document.getElementById('cashierQuickPurchase')?.classList.remove('hidden');
+            document.getElementById('quickExpensePanel')?.classList.add('hidden');
             const source = document.getElementById('invoicePaymentSource');
             if (source) source.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
             const expenseSource = document.getElementById('quickExpensePayment');
             if (expenseSource) expenseSource.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
             document.getElementById('invoicePaid')?.setAttribute('max', '0');
+        }
+
+        let quickSuggestionTimer;
+        async function loadQuickPurchaseSuggestions() {
+            const name = document.getElementById('quickPurchaseName')?.value.trim();
+            const unit = document.getElementById('quickPurchaseUnit')?.value.trim();
+            const box = document.getElementById('quickPurchaseSuggestions');
+            if (!name) { box?.classList.add('hidden'); return; }
+            clearTimeout(quickSuggestionTimer);
+            quickSuggestionTimer = setTimeout(async () => {
+                const r = await fetch('/api/materials/suggestions?name=' + encodeURIComponent(name) + '&unit=' + encodeURIComponent(unit || ''));
+                const d = await r.json();
+                const rows = [...(d.exact || []), ...(d.near || []).map(x => x.material)];
+                if (!rows.length) { box?.classList.add('hidden'); return; }
+                box.innerHTML = rows.slice(0, 5).map(m => `<button type="button" class="block w-full text-right py-1 hover:text-amber-800" onclick="chooseQuickMaterial(${JSON.stringify(m.name)},${JSON.stringify(m.unit || '')})">${escapeHtml(m.name)} — ${escapeHtml(m.unit || 'وحدة غير محددة')} — الرصيد ${m.stock ?? 0}</button>`).join('');
+                box.classList.remove('hidden');
+            }, 180);
+        }
+        function chooseQuickMaterial(name, unit) { document.getElementById('quickPurchaseName').value = name; document.getElementById('quickPurchaseUnit').value = unit; document.getElementById('quickPurchaseSuggestions').classList.add('hidden'); }
+        async function submitCashierQuickPurchase() {
+            const payload = {name: document.getElementById('quickPurchaseName').value.trim(), unit: document.getElementById('quickPurchaseUnit').value.trim(), quantity: document.getElementById('quickPurchaseQuantity').value, amount: document.getElementById('quickPurchaseAmount').value, payment: 'من الصندوق'};
+            if (!payload.name || !payload.quantity || !payload.amount) return showToast('أدخل المادة والكمية والمبلغ');
+            let response = await fetch('/api/purchases/quick', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+            let data = await response.json();
+            if (response.status === 409 && data.warning && confirm(data.error + '\nهل تريد تسجيله كمصروف بلا مخزون؟')) {
+                payload.confirm_warning = true;
+                response = await fetch('/api/purchases/quick', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+                data = await response.json();
+            }
+            if (!response.ok || !data.ok) return showToast(data.error || 'تعذر تسجيل الشراء');
+            ['quickPurchaseName','quickPurchaseUnit','quickPurchaseQuantity','quickPurchaseAmount'].forEach(id => document.getElementById(id).value = '');
+            showToast(data.inventory_matched ? 'تم الشراء وتحديث المخزون' : 'تم تسجيل المصروف بلا مخزون');
         }
 
         async function loadSuppliers() {
@@ -894,6 +950,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         document.getElementById('invoicePaid').addEventListener('input', updateInvoiceTotals);
+        document.getElementById('quickPurchaseName')?.addEventListener('input', loadQuickPurchaseSuggestions);
+        document.getElementById('quickPurchaseUnit')?.addEventListener('input', loadQuickPurchaseSuggestions);
         initializePurchaseRole().then(() => loadMaterials());
     </script>
   <script src="/keyboard-shortcuts.js?v=20261215-pr-j-fix"></script>

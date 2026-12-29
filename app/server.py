@@ -1,4 +1,5 @@
 import os, sys, json, shutil, threading, hashlib, hmac, base64, secrets, tempfile, subprocess, socket, uuid, re, traceback, time, platform, sqlite3, queue, math, ipaddress, copy
+import unicodedata
 from datetime import datetime, timedelta
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import zipfile
@@ -4756,6 +4757,147 @@ def sync_inventory_consume(data, name, qty):
         if item['name'] == name:
             item['stock'] = item.get('stock', 0) - (qty or 0)
             return
+
+
+def normalize_material_text(value):
+    """تطبيع محافظ للمقارنة فقط، دون تغيير النص المعروض أو السجل القديم."""
+    value = unicodedata.normalize('NFKC', str(value or '')).strip()
+    value = ''.join(char for char in unicodedata.normalize('NFKD', value) if not unicodedata.combining(char))
+    value = value.replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+    value = value.replace('ة', 'ه').replace('ى', 'ي')
+    return re.sub(r'\s+', ' ', value).casefold()
+
+
+def material_match_report(data, name, unit=''):
+    wanted_name = normalize_material_text(name)
+    wanted_unit = normalize_material_text(unit)
+    exact, near = [], []
+    for item in data.get('inventory', []) or []:
+        item_name = normalize_material_text(item.get('name'))
+        item_unit = normalize_material_text(item.get('unit'))
+        if item_name == wanted_name and (not wanted_unit or item_unit == wanted_unit):
+            exact.append(item)
+        elif item_name == wanted_name or (wanted_name and (wanted_name in item_name or item_name in wanted_name)):
+            near.append({'item': item, 'unit_mismatch': bool(wanted_unit and item_unit and wanted_unit != item_unit)})
+    return exact, near
+
+
+@app.route('/api/materials/suggestions', methods=['GET'])
+def material_suggestions():
+    if not has_role('cashier', 'manager', 'supervisor'):
+        return permission_error()
+    data = load()
+    name, unit = request.args.get('name', ''), request.args.get('unit', '')
+    exact, near = material_match_report(data, name, unit)
+    return jsonify({'ok': True, 'exact': exact[:10],
+                    'near': [{'material': row['item'], 'unit_mismatch': row['unit_mismatch']} for row in near[:10]]})
+
+
+@app.route('/api/purchases/quick', methods=['POST'])
+def quick_cashier_purchase():
+    """شراء الكاشير السريع: من الصندوق فقط، ومخزون عند التطابق فقط."""
+    if session.get('role') != 'cashier':
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    name, unit = str(payload.get('name', '') or '').strip()[:120], str(payload.get('unit', '') or '').strip()[:30]
+    quantity, amount = positive_amount(payload.get('quantity')), as_money(payload.get('amount'), None)
+    data = load()
+    purchase_date = str(payload.get('date') or business_date(data=data)).strip()[:10]
+    if not name or quantity is None or amount is None or amount <= 0:
+        return jsonify({'ok': False, 'error': 'اسم المادة والكمية والمبلغ مطلوبة'}), 400
+    if not _cashier_purchase_date_allowed(purchase_date, data=data):
+        return jsonify({'ok': False, 'error': 'تاريخ الشراء يجب أن يكون يوم العمل الحالي أو اليوم السابق'}), 403
+    if str(payload.get('payment', 'من الصندوق')).strip() not in {'من الصندوق', 'نقدي'}:
+        return jsonify({'ok': False, 'error': 'الشراء السريع للكاشير من الصندوق فقط'}), 403
+    exact, near = material_match_report(data, name, unit)
+    if near and not exact and payload.get('confirm_warning') is not True:
+        return jsonify({'ok': False, 'warning': True, 'error': 'مادة مشابهة أو وحدة مختلفة؛ أكد التسجيل كمصروف بلا مخزون',
+                        'suggestions': [{'material': row['item'], 'unit_mismatch': row['unit_mismatch']} for row in near[:10]]}), 409
+    rows = data.setdefault('expenses', [])
+    expense_id = max([int(row.get('id', 0) or 0) for row in rows if isinstance(row, dict)] or [0]) + 1
+    snap = currency_snapshot(data, payload)
+    base_amount = amount_in_base(data, amount, snap['currency'], snap['exchange_rate'])
+    matched = exact[0] if exact else None
+    note = str(payload.get('note') or ('شراء سريع: ' + name)).strip()[:200]
+    expense = {'id': expense_id, 'amount': amount, 'amount_base': base_amount, 'currency': snap['currency'],
+               'exchange_rate': snap['exchange_rate'], 'category': 'مشتريات صغيرة', 'note': note, 'payment': 'نقدي',
+               'date': purchase_date, 'created_by': session.get('username', 'نظام محلي'), 'quick_purchase': True,
+               'material_name': name, 'quantity': quantity, 'unit': unit, 'inventory_matched': bool(matched)}
+    rows.append(expense)
+    if matched:
+        matched['stock'] = round(float(matched.get('stock', 0) or 0) + float(quantity), 4)
+        movement = record_inventory_movement(data, matched.get('name'), quantity, 'purchase', unit=matched.get('unit', unit),
+                                             reference_type='quick_purchase', reference_id=expense_id, note='شراء سريع من الصندوق')
+        if movement:
+            movement['timestamp'] = purchase_date + 'T12:00:00'
+    record_cash_movement(data, 'out', amount, 'شراء سريع من الصندوق', channel='cash', reference_type='expense',
+                         reference_id=expense_id, note=note, currency=snap['currency'], exchange_rate=snap['exchange_rate'], base_amount=base_amount)
+    save(data); backup()
+    return jsonify({'ok': True, 'expense': expense, 'inventory_matched': bool(matched)}), 201
+
+
+def _material_merge_preview(data, canonical_name, duplicate_name):
+    canonical_key, duplicate_key = normalize_material_text(canonical_name), normalize_material_text(duplicate_name)
+    rows = [row for row in data.get('inventory', []) or [] if normalize_material_text(row.get('name')) in {canonical_key, duplicate_key}]
+    return rows, canonical_key, duplicate_key
+
+
+@app.route('/api/materials/merge/preview', methods=['POST'])
+def preview_material_merge():
+    if not has_role('manager'):
+        return permission_error()
+    payload, data = request.get_json(silent=True) or {}, load()
+    rows, canonical_key, duplicate_key = _material_merge_preview(data, payload.get('canonical_name'), payload.get('duplicate_name'))
+    canonical = next((row for row in rows if normalize_material_text(row.get('name')) == canonical_key), None)
+    duplicates = [row for row in rows if normalize_material_text(row.get('name')) == duplicate_key]
+    if not canonical_key or not duplicate_key or canonical_key == duplicate_key or not canonical or not duplicates:
+        return jsonify({'ok': False, 'error': 'اختر مادتين مختلفتين موجودتين في المخزون'}), 400
+    total = float(canonical.get('stock', 0) or 0) + sum(float(row.get('stock', 0) or 0) for row in duplicates)
+    return jsonify({'ok': True, 'canonical': canonical, 'duplicates': duplicates, 'stock_total': round(total, 4), 'requires_confirmation': True})
+
+
+@app.route('/api/materials/merge', methods=['POST'])
+def execute_material_merge():
+    if not has_role('manager'):
+        return permission_error()
+    payload = request.get_json(silent=True) or {}
+    if payload.get('confirm') is not True:
+        return jsonify({'ok': False, 'error': 'يلزم تأكيد تنفيذ دمج المواد'}), 400
+    with DATA_LOCK:
+        original = load(run_maintenance=False)
+        rows, canonical_key, duplicate_key = _material_merge_preview(original, payload.get('canonical_name'), payload.get('duplicate_name'))
+        if not any(normalize_material_text(row.get('name')) == canonical_key for row in rows) or not any(normalize_material_text(row.get('name')) == duplicate_key for row in rows):
+            return jsonify({'ok': False, 'error': 'المادتان غير موجودتين في المخزون'}), 404
+        work = json.loads(json.dumps(original, ensure_ascii=False))
+        work.setdefault('_material_merge_history', []).append({'at': datetime.now().isoformat(), 'snapshot': original})
+        work['_material_merge_history'] = work['_material_merge_history'][-3:]
+        canonical = next(row for row in work.get('inventory', []) if normalize_material_text(row.get('name')) == canonical_key)
+        canonical['stock'] = round(float(canonical.get('stock', 0) or 0) + sum(float(row.get('stock', 0) or 0) for row in work.get('inventory', []) if normalize_material_text(row.get('name')) == duplicate_key), 4)
+        work['inventory'] = [row for row in work.get('inventory', []) if normalize_material_text(row.get('name')) != duplicate_key]
+        for row in work.get('materials', []) or []:
+            if normalize_material_text(row.get('name')) == duplicate_key: row['name'] = canonical.get('name')
+        for product in work.get('products', []) or []:
+            for ingredient in product.get('recipe', []) or []:
+                if normalize_material_text(ingredient.get('name')) == duplicate_key: ingredient['name'] = canonical.get('name')
+        save(work)
+    backup()
+    return jsonify({'ok': True, 'canonical': canonical, 'removed_name': payload.get('duplicate_name')})
+
+
+@app.route('/api/materials/merge/rollback', methods=['POST'])
+def rollback_material_merge():
+    if not has_role('manager'):
+        return permission_error()
+    with DATA_LOCK:
+        data, history = load(run_maintenance=False), None
+        history = data.get('_material_merge_history', []) or []
+        if not history: return jsonify({'ok': False, 'error': 'لا توجد عملية دمج قابلة للتراجع'}), 404
+        snapshot = history.pop().get('snapshot')
+        if not isinstance(snapshot, dict): return jsonify({'ok': False, 'error': 'نسخة التراجع غير صالحة'}), 409
+        snapshot['_material_merge_history'] = history
+        save(snapshot)
+    backup()
+    return jsonify({'ok': True, 'rolled_back': True})
 
 @app.route('/api/materials', methods=['POST'])
 def add_material():
