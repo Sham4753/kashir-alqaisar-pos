@@ -60,6 +60,8 @@ class PRFBoundaries(unittest.TestCase):
                             set(self.pr_s_server_spec.get('changed_definitions', [])) |
                             set(self.pr_2_server_spec.get('changed_definitions', [])) |
                             set(self.pr_a_server_spec.get('changed_definitions', [])) |
+                            set(self.pr_b_server_spec.get('changed_from_main',
+                                                          self.pr_b_server_spec.get('changed_definitions', []))) |
                             set(self.pr_3_server_spec.get('changed_definitions', [])) |
                             set(self.pr_4_server_spec.get('changed_definitions', [])) |
                             {'_a4_render_command'})  # PR-S defers its rendering dependencies.
@@ -127,6 +129,7 @@ class PRFBoundaries(unittest.TestCase):
         added_statement_hashes.update(self.pr_g_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_s_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_4_server_spec.get('added_statements', []))
+        added_statement_hashes.update(self.pr_b_server_spec.get('added_statements', []))
         removed_statement_hashes = Counter(self.pr_g_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_s_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_4_server_spec.get('removed_statements', []))

@@ -75,6 +75,7 @@
         "add_product",
         "approved_order_items",
         "close_shift",
+        "enforce_api_access",
         "enriched_report_view",
         "print_closing_count_report",
         "print_daily_items_report",
