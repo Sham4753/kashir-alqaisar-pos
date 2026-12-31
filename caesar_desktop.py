@@ -79,7 +79,7 @@ def _acquire_ui_mutex() -> bool:
         return True
     try:
         import ctypes
-        kernel32 = ctypes.windll.kernel32
+        kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         kernel32.CreateMutexW.restype = ctypes.c_void_p
         kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
         handle = kernel32.CreateMutexW(None, False, UI_MUTEX_NAME)

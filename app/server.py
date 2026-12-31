@@ -3679,7 +3679,7 @@ def _acquire_single_instance_lock(lock_path=None):
         return True
     if sys.platform == 'win32':
         import ctypes
-        kernel32 = ctypes.windll.kernel32
+        kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
         kernel32.CreateMutexW.restype = ctypes.c_void_p
         kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
         handle = kernel32.CreateMutexW(None, False, SERVER_MUTEX_NAME)
@@ -3717,7 +3717,7 @@ def _release_single_instance_lock():
     if sys.platform == 'win32':
         try:
             import ctypes
-            ctypes.windll.kernel32.CloseHandle(handle)
+            ctypes.WinDLL('kernel32', use_last_error=True).CloseHandle(handle)
         except Exception:
             pass
         return

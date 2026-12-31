@@ -33,6 +33,17 @@ def _top_level_functions(path):
 
 
 class SingleInstanceContractTests(unittest.TestCase):
+    def run_child(self, code):
+        with tempfile.TemporaryDirectory(prefix='caesar-pri-winmock-') as vault:
+            Path(vault, 'data.json').write_text(
+                json.dumps({'menu': {}, 'orders': [], 'orders_archive': [], 'settings': {}}),
+                encoding='utf-8')
+            env = os.environ.copy()
+            env.update(CAESAR_VAULT_DIR=vault,
+                       PYTHONPATH=os.pathsep.join((str(ROOT), '/tmp/prs-deps')))
+            return subprocess.run([sys.executable, '-c', code], cwd=ROOT, env=env,
+                                  text=True, capture_output=True, timeout=60)
+
     def test_contract_declares_single_instance_scope(self):
         contract = json.loads((ROOT / 'tests/feature_contracts/pr-i-single-instance.json').read_text(encoding='utf-8'))
         self.assertEqual(contract['feature'], 'pr-i-single-instance')
@@ -90,6 +101,44 @@ class SingleInstanceContractTests(unittest.TestCase):
         segment = ast.get_source_segment(source, assigns['INSTANCE_LOCK_FILE']) or ''
         self.assertIn('gettempdir', segment)
         self.assertNotIn('VAULT_DIR', segment)
+
+    def test_windows_server_mutex_rejects_existing_mutex_from_last_error(self):
+        code = (
+            "import ctypes\n"
+            "from unittest.mock import Mock, patch\n"
+            "from app import server\n"
+            "kernel32 = Mock()\n"
+            "kernel32.CreateMutexW.return_value = 1234\n"
+            "with patch.object(server.sys, 'platform', 'win32'), \\\n"
+            "     patch.object(ctypes, 'WinDLL', return_value=kernel32, create=True) as win_dll, \\\n"
+            "     patch.object(ctypes, 'get_last_error', return_value=183, create=True):\n"
+            "    assert server._acquire_single_instance_lock() is False\n"
+            "win_dll.assert_called_once_with('kernel32', use_last_error=True)\n"
+            "kernel32.CloseHandle.assert_called_once_with(1234)\n"
+            "print('ok')\n"
+        )
+        result = self.run_child(code)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('ok', result.stdout)
+
+    def test_windows_ui_mutex_rejects_existing_mutex_from_last_error(self):
+        code = (
+            "import ctypes\n"
+            "from unittest.mock import Mock, patch\n"
+            "import caesar_desktop\n"
+            "kernel32 = Mock()\n"
+            "kernel32.CreateMutexW.return_value = 5678\n"
+            "with patch.object(caesar_desktop.os, 'name', 'nt'), \\\n"
+            "     patch.object(ctypes, 'WinDLL', return_value=kernel32, create=True) as win_dll, \\\n"
+            "     patch.object(ctypes, 'get_last_error', return_value=183, create=True):\n"
+            "    assert caesar_desktop._acquire_ui_mutex() is False\n"
+            "win_dll.assert_called_once_with('kernel32', use_last_error=True)\n"
+            "kernel32.CloseHandle.assert_called_once_with(5678)\n"
+            "print('ok')\n"
+        )
+        result = self.run_child(code)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn('ok', result.stdout)
 
     def test_cache_policy_source_branches(self):
         funcs = _top_level_functions(SERVER_PATH)
