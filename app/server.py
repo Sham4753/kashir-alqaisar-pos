@@ -166,6 +166,11 @@ DATA_FILE = os.path.join(VAULT_DIR, 'data.json')
 DATABASE_FILE = os.path.join(VAULT_DIR, 'caesar.sqlite3')
 BACKUP_DIR = os.path.join(VAULT_DIR, 'backups')
 FLASH_BACKUP = os.path.join(VAULT_DIR, 'data_backup.json')
+# مزلاج النسخة الواحدة لا يمسّ أي ملف داخل الخزنة إطلاقًا: على Windows هو
+# mutex مسمّى (Local\CAESAR_POS_SERVER)، وعلى غير Windows ملف قفل في Temp.
+# بهذا يبقى نسخ مجلد الخزنة وقراءة كل ملفاته ممكنة أثناء تشغيل الخادم.
+SERVER_MUTEX_NAME = 'Local\\CAESAR_POS_SERVER'
+INSTANCE_LOCK_FILE = os.path.join(tempfile.gettempdir(), f'caesar_server_{os.getuid() if hasattr(os, "getuid") else 0}.lock')
 FACTORY_FILE = os.path.join(BASE_DIR, 'factory_data.json')
 MAX_LOGO_DATA_URL_CHARS = 250_000  # يكفي لصورة PNG مجهزة حتى 180 KiB مع بادئة Base64.
 IMAGE_MAX_DIMENSION = 800
@@ -1941,7 +1946,16 @@ def product_image(filename):
 
 @app.route('/api/menu', methods=['GET'])
 def get_menu():
-    return jsonify(load().get('menu', {}))
+    menu = load().get('menu', {})
+    payload = json.dumps(menu, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
+    etag = '"' + hashlib.sha256(payload.encode('utf-8')).hexdigest()[:32] + '"'
+    if request.headers.get('If-None-Match', '').strip() == etag:
+        not_modified = Response(status=304)
+        not_modified.headers['ETag'] = etag
+        return not_modified
+    response = jsonify(menu)
+    response.headers['ETag'] = etag
+    return response
 
 @app.route('/api/category', methods=['POST'])
 def add_category():
@@ -3648,9 +3662,94 @@ def _telegram_schedule_loop():
         time.sleep(30)
 
 
+_instance_lock_handle = None
+
+
+def _acquire_single_instance_lock(lock_path=None):
+    """يمسك مزلاج النسخة الواحدة دون لمس أي ملف في الخزنة.
+
+    على Windows: named mutex ‏``Local\\CAESAR_POS_SERVER`` عبر
+    ``CreateMutexW``؛ الملكية تُعرف من ``GetLastError == ERROR_ALREADY_EXISTS``.
+    على غير Windows: قفل ``flock`` حصري على ملف في مجلد Temp خارج الخزنة.
+    في الحالتين لا يُقفل ولا يُفتح أي ملف بيانات، فيبقى نسخ الخزنة وقراءتها
+    ممكنة أثناء التشغيل. المزلاج يتحرر تلقائيًا عند انتهاء العملية.
+    """
+    global _instance_lock_handle
+    if _instance_lock_handle is not None:
+        return True
+    if sys.platform == 'win32':
+        import ctypes
+        kernel32 = ctypes.WinDLL('kernel32', use_last_error=True)
+        kernel32.CreateMutexW.restype = ctypes.c_void_p
+        kernel32.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_bool, ctypes.c_wchar_p]
+        handle = kernel32.CreateMutexW(None, False, SERVER_MUTEX_NAME)
+        if not handle:
+            return False
+        if ctypes.get_last_error() == 183:  # ERROR_ALREADY_EXISTS
+            kernel32.CloseHandle(handle)
+            return False
+        _instance_lock_handle = handle
+        return True
+    target = lock_path or INSTANCE_LOCK_FILE
+    os.makedirs(os.path.dirname(os.path.abspath(target)), exist_ok=True)
+    handle = open(target, 'a+', encoding='utf-8')
+    try:
+        import fcntl
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except (OSError, BlockingIOError):
+        handle.close()
+        return False
+    handle.seek(0)
+    handle.truncate()
+    handle.write(f'pid={os.getpid()}\n')
+    handle.flush()
+    _instance_lock_handle = handle
+    return True
+
+
+def _release_single_instance_lock():
+    """يحرّر قفل النسخة الواحدة إن كان ممسوكًا بهذه العملية."""
+    global _instance_lock_handle
+    handle = _instance_lock_handle
+    _instance_lock_handle = None
+    if handle is None:
+        return
+    if sys.platform == 'win32':
+        try:
+            import ctypes
+            ctypes.WinDLL('kernel32', use_last_error=True).CloseHandle(handle)
+        except Exception:
+            pass
+        return
+    try:
+        handle.close()
+    except OSError:
+        pass
+
+
+def _port_is_listening(host, port):
+    """فحص سريع: هل يستمع شيء فعليًا على العنوان والمنفذ المطلوبين؟"""
+    probe_host = '127.0.0.1' if host in ('0.0.0.0', '') else host
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.35)
+        return probe.connect_ex((probe_host, int(port))) == 0
+
+
 def start_flask():
     # افتراضيًا محلي فقط. فعّل CAESAR_LAN=1 للوصول من الجوالات داخل شبكة المطعم فقط.
     host = '0.0.0.0' if os.environ.get('CAESAR_LAN') == '1' else '127.0.0.1'
+    port = int(os.environ.get('CAESAR_PORT', '8080'))
+    # نسخة واحدة فقط: القفل الحصري على ملف الخزنة يمنع خادمًا ثانيًا (قديمًا
+    # كان أو جديدًا) من الكتابة على البيانات نفسها، وفحص المنفذ يفشل برسالة
+    # واضحة قبل أي ترحيل أو تحميل بدل خطأ ربط غامض متأخر. لا تُقتل أي عملية.
+    if not _acquire_single_instance_lock():
+        print(' CAESAR: نسخة أخرى من الخادم تعمل على هذه الخزنة. أغلق النسخة العاملة أولًا ثم أعد التشغيل.')
+        print(f' CAESAR: lock={INSTANCE_LOCK_FILE}')
+        return
+    if _port_is_listening(host, port):
+        print(f' CAESAR: المنفذ {port} مستخدم من عملية أخرى. أغلق الخدمة المالكة للمنفذ يدويًا ثم أعد التشغيل؛ لم يتم إيقاف أي عملية.')
+        _release_single_instance_lock()
+        return
     try:
         migrate_product_images()
     except Exception:
@@ -3665,7 +3764,6 @@ def start_flask():
     print(' LAN mode:', 'enabled' if host == '0.0.0.0' else 'local only')
     for ip in (local_network_addresses() if host == '0.0.0.0' else []):
         print(f' Mobile URL: http://{ip}:{os.environ.get("CAESAR_PORT", "8080")}/mobile.html')
-    port = int(os.environ.get('CAESAR_PORT', '8080'))
     # The desktop launcher owns the UI window. The server must never open a
     # browser by itself, otherwise Start.bat and the server create two windows.
     #
@@ -9465,8 +9563,30 @@ def release_data_lock(_error=None):
 
 @app.after_request
 def disable_caching(response):
-    """يمنع المتصفح من الاحتفاظ بنسخة قديمة مخبّأة من أي صفحة أو ملف JS/CSS
-    بعد كل تحديث للنظام، لتفادي ظهور مزيج من واجهة قديمة وجديدة بنفس الشاشة."""
+    """سياسة كاش حسب نوع المسار.
+
+    الصور بأسماء sha256 غير قابلة للتغيّر: ``public, max-age=31536000,
+    immutable``. ملفات static تُعاد التحقق منها دائمًا (``no-cache``) مع
+    ETag من Flask. وHTML وكل ``/api/*`` تبقى ``no-store`` حتى لا يظهر
+    مزيج واجهة قديمة وجديدة بعد تحديث، ولئلا تُخزّن بيانات API أصلًا.
+    """
+    path = request.path or ''
+    if path.startswith('/images/'):
+        response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
+        response.headers.pop('Pragma', None)
+        response.headers.pop('Expires', None)
+        return response
+    if path.startswith('/api/'):
+        response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
+    if response.status_code == 200 and request.method == 'GET' and not path.endswith(('.html', '/')):
+        # ملفات static (JS/CSS/أصول): إعادة تحقق مع ETag بدل التخزين الأعمى.
+        response.headers['Cache-Control'] = 'no-cache'
+        response.headers.pop('Pragma', None)
+        response.headers.pop('Expires', None)
+        return response
     response.headers['Cache-Control'] = 'no-store, no-cache, must-revalidate, max-age=0'
     response.headers['Pragma'] = 'no-cache'
     response.headers['Expires'] = '0'
