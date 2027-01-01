@@ -33,7 +33,8 @@ from permissions import (
 )
 from license_crypto import license_error, LICENSE_MACHINE_MISMATCH
 from telegram_backup import (
-    clear_token as telegram_clear_token, encrypt_backup as telegram_encrypt_backup,
+    clear_token as telegram_clear_token, create_plain_zip as telegram_create_plain_zip,
+    encrypt_backup as telegram_encrypt_backup,
     initialize_envelope as telegram_initialize_envelope,
     get_me as telegram_get_me, get_updates as telegram_get_updates,
     read_token as telegram_read_token, send_document as telegram_send_document,
@@ -1227,7 +1228,8 @@ def _telegram_settings(data):
         settings[TELEGRAM_SETTINGS_KEY] = value
     value.setdefault('enabled', False)
     value.setdefault('recipients', [])
-    value.setdefault('backup_hour', 3)
+    value.setdefault('backup_hour', 23)
+    value.setdefault('backup_minute', 30)
     value.setdefault('last_success_at', '')
     value.setdefault('last_scheduled_date', '')
     value.setdefault('last_late_warning_at', '')
@@ -1235,6 +1237,10 @@ def _telegram_settings(data):
     value.setdefault('public_key', '')
     value.setdefault('kdf_salt', '')
     value.setdefault('public_fingerprint', '')
+    value.setdefault('encrypt_backups', False)
+    value.setdefault('last_success_fingerprint', '')
+    value.setdefault('last_pending_at', '')
+    value.setdefault('last_success_size', 0)
     value.setdefault('last_result_status', '')
     value.setdefault('last_result_reason', '')
     value.setdefault('last_result_at', '')
@@ -1247,22 +1253,39 @@ def _telegram_public_status(data):
         'enabled': bool(cfg.get('enabled')),
         'token_configured': bool(telegram_read_token(VAULT_DIR)),
         'envelope_initialized': bool(cfg.get('public_key') and cfg.get('kdf_salt')),
+        'encrypt_backups': bool(cfg.get('encrypt_backups')),
+        'backup_format': 'encrypted' if cfg.get('encrypt_backups') else 'zip',
         'bot_username': str(cfg.get('bot_username', '')),
         'recipients': [
             {'chat_id': str(row.get('chat_id', '')), 'name': str(row.get('name', 'مستلم'))}
             for row in cfg.get('recipients', []) if isinstance(row, dict) and row.get('chat_id')
         ],
-        'backup_hour': int(cfg.get('backup_hour', 3) or 3),
+        'backup_hour': int(cfg.get('backup_hour', 23) or 23),
+        'backup_minute': int(cfg.get('backup_minute', 30) or 30),
         'last_success_at': str(cfg.get('last_success_at', '')),
         'last_result_status': str(cfg.get('last_result_status', '')),
         'last_result_reason': str(cfg.get('last_result_reason', '')),
         'last_result_at': str(cfg.get('last_result_at', '')),
+        'last_pending_at': str(cfg.get('last_pending_at', '')),
+        'last_success_size': int(cfg.get('last_success_size', 0) or 0),
+        'sent_contents': ['data.json', 'settings.json', 'caesar.sqlite3', 'images/*.webp'],
+        'excluded_contents': ['.telegram_bot_token', 'CAESAR-Keys/**', 'backups/**', 'license/**'],
         'backup_late': bool(cfg.get('enabled') and (not cfg.get('last_success_at') or (datetime.now() - datetime.fromisoformat(str(cfg['last_success_at']))).total_seconds() > 36 * 3600)),
     }
 
 
 def _telegram_safe_state(data):
     return safe_backup_export(data)
+
+
+def _telegram_data_fingerprint(data):
+    """Fingerprint business data while ignoring Telegram delivery metadata."""
+    state = json.loads(json.dumps(_telegram_safe_state(data), ensure_ascii=False, sort_keys=True))
+    settings = state.get('settings') if isinstance(state, dict) else None
+    if isinstance(settings, dict):
+        settings.pop(TELEGRAM_SETTINGS_KEY, None)
+    payload = json.dumps(state, ensure_ascii=False, sort_keys=True, separators=(',', ':')).encode('utf-8')
+    return hashlib.sha256(payload).hexdigest()
 
 
 def _telegram_sent_images_path():
@@ -1301,7 +1324,9 @@ def _telegram_mark_images_sent(names):
 
 def _telegram_backup_file(data, image_names=None):
     stamp = datetime.now().strftime('%Y%m%d_%H%M%S')
-    path = os.path.join(BACKUP_DIR, f'telegram_{stamp}.caesar.enc')
+    cfg = _telegram_settings(data)
+    encrypted = bool(cfg.get('encrypt_backups'))
+    path = os.path.join(BACKUP_DIR, f"telegram_{stamp}.{'caesar.enc' if encrypted else 'zip'}")
     files = {
         'data.json': json.dumps(_telegram_safe_state(data), ensure_ascii=False, indent=2).encode('utf-8'),
         'settings.json': json.dumps(_telegram_safe_state(data.get('settings', {})), ensure_ascii=False, indent=2).encode('utf-8'),
@@ -1333,10 +1358,11 @@ def _telegram_backup_file(data, image_names=None):
                 target.close(); source.close()
                 try: os.remove(temp_sqlite)
                 except OSError: pass
-    cfg = _telegram_settings(data)
-    if not cfg.get('public_key') or not cfg.get('kdf_salt'):
-        raise ValueError('لم تتم تهيئة مفتاح النسخ؛ احفظ رمز الاسترجاع أولاً')
-    return telegram_encrypt_backup(files, path, cfg['public_key'], cfg['kdf_salt'])
+    if encrypted:
+        if not cfg.get('public_key') or not cfg.get('kdf_salt'):
+            raise ValueError('لم تتم تهيئة مفتاح النسخ؛ احفظ رمز الاسترجاع أولاً')
+        return telegram_encrypt_backup(files, path, cfg['public_key'], cfg['kdf_salt'])
+    return telegram_create_plain_zip(files, path)
 
 
 def _telegram_send_backup(data, path, image_names=None):
@@ -1350,7 +1376,8 @@ def _telegram_send_backup(data, path, image_names=None):
         parts = telegram_split_file(path, parts_dir)
         for row in recipients:
             for index, part in enumerate(parts, 1):
-                caption = f'نسخة CAESAR مشفّرة — الجزء {index}/{len(parts)}'
+                label = 'مشفّرة' if cfg.get('encrypt_backups') else 'ZIP عادية غير مشفّرة'
+                caption = f'نسخة CAESAR {label} — الجزء {index}/{len(parts)}'
                 telegram_send_document(token, row['chat_id'], part, caption)
         _telegram_mark_images_sent(image_names or [])
         return len(parts)
@@ -1390,7 +1417,9 @@ def _telegram_after_close(data, shift):
             latest = load()
             latest_cfg = _telegram_settings(latest)
             latest_cfg['last_success_at'] = success
-            latest_cfg.update({'last_result_status': 'success', 'last_result_reason': '', 'last_result_at': success})
+            latest_cfg.update({'last_success_fingerprint': _telegram_data_fingerprint(current),
+                               'last_result_status': 'success', 'last_result_reason': '', 'last_result_at': success,
+                               'last_pending_at': '', 'last_success_size': os.path.getsize(path) if os.path.exists(path) else 0})
             save(latest)
     except Exception:
         try:
@@ -3582,15 +3611,28 @@ def _run_scheduled_telegram_backup():
     if not cfg.get('enabled') or not telegram_read_token(VAULT_DIR):
         _telegram_schedule_loop.inflight_day = ''
         return
+    fingerprint = _telegram_data_fingerprint(data)
+    day = business_date(data=data)
+    if fingerprint and fingerprint == str(cfg.get('last_success_fingerprint') or ''):
+        with DATA_LOCK:
+            latest = load(); latest_cfg = _telegram_settings(latest)
+            latest_cfg['last_scheduled_date'] = day
+            latest_cfg.update({'last_result_status': 'skipped', 'last_result_reason': 'لم تتغير البيانات منذ آخر نسخة ناجحة',
+                               'last_result_at': datetime.now().isoformat(), 'last_pending_at': ''})
+            save(latest)
+        _telegram_schedule_loop.inflight_day = ''
+        return
     image_names = _telegram_unsent_images()
     path = _telegram_backup_file(data, image_names)
     _telegram_send_backup(data, path, image_names)
-    success = datetime.now().isoformat(); day = business_date(data=data)
+    success = datetime.now().isoformat()
     with DATA_LOCK:
         latest = load(); latest_cfg = _telegram_settings(latest)
         latest_cfg['last_success_at'] = success
         latest_cfg['last_scheduled_date'] = day
-        latest_cfg.update({'last_result_status': 'success', 'last_result_reason': '', 'last_result_at': success})
+        latest_cfg.update({'last_success_fingerprint': fingerprint, 'last_result_status': 'success',
+                           'last_result_reason': '', 'last_result_at': success, 'last_pending_at': '',
+                           'last_success_size': os.path.getsize(path) if os.path.exists(path) else 0})
         save(latest)
     _telegram_schedule_loop.inflight_day = ''
 
@@ -3638,13 +3680,19 @@ def _telegram_schedule_loop():
                     with DATA_LOCK:
                         latest = load(); _telegram_settings(latest)['last_late_warning_at'] = now.isoformat(); save(latest)
             if (cfg.get('enabled') and telegram_read_token(VAULT_DIR)
-                    and now.hour >= int(cfg.get('backup_hour', 3) or 3)
+                    and (now.hour, now.minute) >= (int(cfg.get('backup_hour', 23) or 23),
+                                                   int(cfg.get('backup_minute', 30) or 30))
                     and str(cfg.get('last_scheduled_date', '')) != day
                     and getattr(_telegram_schedule_loop, 'inflight_day', '') != day
                     and not (getattr(_telegram_schedule_loop, 'cooldown_day', '') == day
                              and time.time() < getattr(_telegram_schedule_loop, 'cooldown_until', 0))):
                 _telegram_schedule_loop.inflight_day = day
-                _get_telegram_retry_queue().submit({'date': day})
+                if _get_telegram_retry_queue().submit({'date': day}):
+                    with DATA_LOCK:
+                        latest = load(); latest_cfg = _telegram_settings(latest)
+                        latest_cfg.update({'last_result_status': 'pending', 'last_result_reason': 'بانتظار الإرسال أو عودة الاتصال',
+                                           'last_pending_at': now.isoformat(), 'last_result_at': now.isoformat()})
+                        save(latest)
         except Exception:
             error_logger.warning('تعذر فحص جدولة تيليغرام', exc_info=True)
         time.sleep(30)
@@ -9957,7 +10005,8 @@ def telegram_settings_endpoint(payload_override=None):
             bot_username = str(bot.get('username', ''))
         except Exception as exc:
             return jsonify({'ok': False, 'error': f'تعذر التحقق من التوكن: {str(exc)[:160]}'}), 400
-    if payload.get('enabled'):
+    encrypt_backups = bool(payload.get('encrypt_backups', load().get('settings', {}).get(TELEGRAM_SETTINGS_KEY, {}).get('encrypt_backups', False)))
+    if payload.get('enabled') and encrypt_backups:
         current_cfg = load().get('settings', {}).get(TELEGRAM_SETTINGS_KEY, {}) or {}
         if not current_cfg.get('public_key'):
             return jsonify({'ok': False, 'error': 'هيّئ النسخ المشفّرة وأكد حفظ رمز الاسترجاع أولاً'}), 409
@@ -9970,12 +10019,20 @@ def telegram_settings_endpoint(payload_override=None):
         elif payload.get('clear_token') or ('enabled' in payload and payload.get('enabled') is False):
             telegram_clear_token(VAULT_DIR); cfg['bot_username'] = ''
         if 'enabled' in payload: cfg['enabled'] = bool(payload.get('enabled'))
+        if 'encrypt_backups' in payload:
+            cfg['encrypt_backups'] = bool(payload.get('encrypt_backups'))
         if 'backup_hour' in payload:
             try: hour = int(payload.get('backup_hour'))
             except (TypeError, ValueError): hour = -1
             if hour < 0 or hour > 23:
                 return jsonify({'ok': False, 'error': 'ساعة النسخ يجب أن تكون بين 0 و23'}), 400
             cfg['backup_hour'] = hour
+        if 'backup_minute' in payload:
+            try: minute = int(payload.get('backup_minute'))
+            except (TypeError, ValueError): minute = -1
+            if minute < 0 or minute > 59:
+                return jsonify({'ok': False, 'error': 'دقيقة النسخ يجب أن تكون بين 0 و59'}), 400
+            cfg['backup_minute'] = minute
         save(latest)
     return jsonify({'ok': True, **_telegram_public_status(latest)})
 
@@ -10087,15 +10144,17 @@ def telegram_backup_now():
     except Exception as exc:
         with DATA_LOCK:
             latest = load(); latest_cfg = _telegram_settings(latest)
-            latest_cfg.update({'last_result_status': 'failed', 'last_result_reason': 'تعذر إرسال النسخة المشفرة', 'last_result_at': datetime.now().isoformat()})
+            latest_cfg.update({'last_result_status': 'failed', 'last_result_reason': 'تعذر إرسال نسخة Telegram', 'last_result_at': datetime.now().isoformat()})
             save(latest)
-        error_logger.warning('فشل النسخ المشفر إلى تيليغرام')
-        return jsonify({'ok': False, 'error': 'تعذر إرسال النسخة المشفرة. تحقق من الاتصال والإعدادات.'}), 502
+        error_logger.warning('فشل إرسال نسخة Telegram')
+        return jsonify({'ok': False, 'error': 'تعذر إرسال نسخة Telegram. تحقق من الاتصال والإعدادات.'}), 502
     success = datetime.now().isoformat()
     with DATA_LOCK:
         latest = load(); cfg = _telegram_settings(latest)
         cfg['last_success_at'] = success; cfg['enabled'] = True
-        cfg.update({'last_result_status': 'success', 'last_result_reason': '', 'last_result_at': success})
+        cfg.update({'last_success_fingerprint': _telegram_data_fingerprint(latest),
+                    'last_result_status': 'success', 'last_result_reason': '', 'last_result_at': success,
+                    'last_pending_at': '', 'last_success_size': os.path.getsize(path) if os.path.exists(path) else 0})
         save(latest)
     return jsonify({'ok': True, 'parts': parts, 'last_success_at': success})
 

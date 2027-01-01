@@ -114,6 +114,31 @@ def decrypt_backup(input_path, recovery_code):
     with zipfile.ZipFile(BytesIO(content)) as archive: return {name:archive.read(name) for name in archive.namelist()}
 
 
+def create_plain_zip(files, output_path):
+    """Create the default unencrypted portable backup ZIP."""
+    with zipfile.ZipFile(output_path, 'w', zipfile.ZIP_DEFLATED) as archive:
+        for name, content in files.items():
+            archive.writestr(str(name), content)
+    return output_path
+
+
+def read_plain_zip(input_path):
+    """Read a normal backup ZIP without ever treating it as an envelope."""
+    with zipfile.ZipFile(input_path) as archive:
+        bad = archive.testzip()
+        if bad:
+            raise ValueError(f'ملف ZIP تالف: {bad}')
+        return {name: archive.read(name) for name in archive.namelist()}
+
+
+def is_encrypted_backup(input_path):
+    try:
+        with open(input_path, 'rb') as handle:
+            return handle.read(len(MAGIC)) == MAGIC
+    except OSError:
+        return False
+
+
 def split_file(path,directory,max_bytes=MAX_PART_BYTES):
     if os.path.getsize(path)<=max_bytes:return [path]
     result=[]

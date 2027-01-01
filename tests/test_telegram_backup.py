@@ -5,13 +5,62 @@ import sys
 import tempfile
 import threading
 import unittest
+import zipfile
 from pathlib import Path
 
-from app.telegram_backup import RetryQueue, decrypt_backup, encrypt_backup, initialize_envelope, split_file
+from app.telegram_backup import (RetryQueue, create_plain_zip, decrypt_backup,
+                                 encrypt_backup, initialize_envelope, split_file)
 from tools.telegram_backup_restore import resolve_backup_path
 
 
 class TelegramEnvelopeTests(unittest.TestCase):
+    def test_server_default_backup_is_plain_and_excludes_secrets_and_backups(self):
+        with tempfile.TemporaryDirectory() as directory:
+            env = os.environ.copy()
+            env['CAESAR_VAULT_DIR'] = directory
+            code = (
+                "import json, os, zipfile\n"
+                "from pathlib import Path\n"
+                "from app import server\n"
+                "Path(server.BACKUP_DIR).mkdir(parents=True, exist_ok=True)\n"
+                "Path(server.VAULT_DIR, '.telegram_bot_token').write_text('secret')\n"
+                "Path(server.VAULT_DIR, 'CAESAR-Keys').mkdir()\n"
+                "Path(server.VAULT_DIR, 'CAESAR-Keys', 'private.pem').write_text('secret')\n"
+                "data={'settings': {}, 'menu': {'x': []}, 'orders': []}\n"
+                "path=server._telegram_backup_file(data, [])\n"
+                "assert path.endswith('.zip'), path\n"
+                "with zipfile.ZipFile(path) as archive:\n"
+                "    names=set(archive.namelist())\n"
+                "assert 'data.json' in names and 'settings.json' in names\n"
+                "assert not any('.telegram_bot_token' in n or 'CAESAR-Keys' in n or n.startswith('backups/') for n in names)\n"
+                "print('ok')\n"
+            )
+            result = subprocess.run([sys.executable, '-c', code], env=env,
+                                    cwd=Path(__file__).resolve().parents[1],
+                                    capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn('ok', result.stdout)
+
+    def test_plain_zip_round_trip_and_restore_integrity_check(self):
+        with tempfile.TemporaryDirectory() as directory:
+            sqlite_path = Path(directory) / 'source.sqlite3'
+            connection = sqlite3.connect(sqlite_path)
+            connection.execute('create table probe(value text)')
+            connection.execute("insert into probe values ('plain')")
+            connection.commit(); connection.close()
+            backup = Path(directory) / 'backup.zip'
+            create_plain_zip({'data.json': b'{"plain":true}', 'settings.json': b'{}',
+                              'caesar.sqlite3': sqlite_path.read_bytes()}, str(backup))
+            output = Path(directory) / 'restored'
+            result = subprocess.run([sys.executable, 'tools/telegram_backup_restore.py',
+                                     str(backup), str(output)], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual((output / 'data.json').read_bytes(), b'{"plain":true}')
+            check = subprocess.run([sys.executable, 'tools/telegram_backup_restore.py',
+                                    str(backup), '--check'], capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, check.stderr)
+            self.assertIn('integrity_check', check.stdout)
+
     def test_recovery_code_normalizes_case_spaces_dashes_and_direction_marks(self):
         with tempfile.TemporaryDirectory() as directory:
             metadata = initialize_envelope()

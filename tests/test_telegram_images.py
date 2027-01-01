@@ -22,7 +22,8 @@ class TelegramImageDedupTests(unittest.TestCase):
         self.metadata = initialize_envelope()
         self.data = {'settings': {'telegram_backup': {
             'enabled': True, 'public_key': self.metadata['public_key'],
-            'kdf_salt': self.metadata['kdf_salt'], 'recipients': [{'chat_id': '123'}]
+            'kdf_salt': self.metadata['kdf_salt'], 'encrypt_backups': True,
+            'recipients': [{'chat_id': '123'}]
         }}}
         store_token(server.VAULT_DIR, '123:synthetic-token')
 

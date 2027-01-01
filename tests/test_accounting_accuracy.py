@@ -243,7 +243,9 @@ class AccountingAccuracyTests(unittest.TestCase):
         server.save(data)
         report = self.client.get('/api/analytics?period=yearly').get_json()
         self.assertGreater(report['total_salaries'], 0)
-        self.assertLess(report['total_salaries'], 1200)
+        # At year-end all twelve months are elapsed; earlier dates accrue a
+        # strict fraction of the annual salary and must never exceed this cap.
+        self.assertLessEqual(report['total_salaries'], 1200)
 
     def test_debt_collection_is_cash_inflow_but_not_new_sales(self):
         data = server.load()

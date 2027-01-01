@@ -8,7 +8,8 @@ from __future__ import annotations
 import argparse, hashlib, json, sqlite3, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'app'))
-from telegram_backup import assemble_parts, decrypt_backup
+from telegram_backup import (assemble_parts, decrypt_backup, is_encrypted_backup,
+                              read_plain_zip)
 
 
 def resolve_backup_path(value):
@@ -38,19 +39,28 @@ def resolve_backup_path(value):
 def main():
     parser = argparse.ArgumentParser(description='Restore a CAESAR envelope backup')
     parser.add_argument('backup')
-    parser.add_argument('recovery_code')
+    parser.add_argument('recovery_code', nargs='?', default='')
     parser.add_argument('output_dir', nargs='?')
     parser.add_argument('--check', action='store_true', help='فك النسخة والتحقق من SQLite دون كتابة ملفات')
     args = parser.parse_args()
-    if not args.check and not args.output_dir:
-        parser.error('يلزم تحديد مجلد الإخراج ما لم تستخدم --check')
-    output = Path(args.output_dir) if args.output_dir else None
-    if output:
-        output.mkdir(parents=True, exist_ok=True)
     temporary = False
+    backup_path = args.backup
     try:
         backup_path, temporary = resolve_backup_path(args.backup)
-        files = decrypt_backup(backup_path, args.recovery_code)
+        encrypted = is_encrypted_backup(backup_path)
+        # Convenient plain-ZIP form: BACKUP.zip OUTPUT_DIR. Encrypted backups
+        # retain the historical BACKUP RECOVERY_CODE OUTPUT_DIR form.
+        output_arg = args.output_dir
+        recovery_code = args.recovery_code
+        if not encrypted and not output_arg and recovery_code and not args.check:
+            output_arg, recovery_code = recovery_code, ''
+        if not args.check and not output_arg:
+            raise ValueError('يلزم تحديد مجلد الإخراج ما لم تستخدم --check')
+        output = Path(output_arg) if output_arg else None
+        if output:
+            output.mkdir(parents=True, exist_ok=True)
+        files = (decrypt_backup(backup_path, recovery_code) if encrypted
+                 else read_plain_zip(backup_path))
         if args.check:
             sqlite_payload = files.get('caesar.sqlite3')
             if sqlite_payload is None:
