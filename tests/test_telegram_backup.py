@@ -6,14 +6,28 @@ import tempfile
 import threading
 import unittest
 import zipfile
+from datetime import datetime, timedelta
 from pathlib import Path
+from unittest.mock import patch
 
+from app import server
 from app.telegram_backup import (RetryQueue, create_plain_zip, decrypt_backup,
                                  encrypt_backup, initialize_envelope, split_file)
 from tools.telegram_backup_restore import resolve_backup_path
 
 
 class TelegramEnvelopeTests(unittest.TestCase):
+    def test_unchanged_backup_checked_recently_is_not_late_after_old_success(self):
+        now = datetime.now()
+        data = {'settings': {'telegram_backup': {
+            'enabled': True,
+            'last_success_at': (now - timedelta(hours=48)).isoformat(),
+            'last_checked_at': (now - timedelta(hours=2)).isoformat(),
+        }}}
+        with patch.object(server, 'telegram_read_token', return_value='synthetic-token'):
+            status = server._telegram_public_status(data)
+        self.assertFalse(status['backup_late'])
+
     def test_server_default_backup_is_plain_and_excludes_secrets_and_backups(self):
         with tempfile.TemporaryDirectory() as directory:
             env = os.environ.copy()

@@ -1231,6 +1231,7 @@ def _telegram_settings(data):
     value.setdefault('backup_hour', 23)
     value.setdefault('backup_minute', 30)
     value.setdefault('last_success_at', '')
+    value.setdefault('last_checked_at', '')
     value.setdefault('last_scheduled_date', '')
     value.setdefault('last_late_warning_at', '')
     value.setdefault('updates_offset', 0)
@@ -1263,6 +1264,7 @@ def _telegram_public_status(data):
         'backup_hour': int(cfg.get('backup_hour', 23) or 23),
         'backup_minute': int(cfg.get('backup_minute', 30) or 30),
         'last_success_at': str(cfg.get('last_success_at', '')),
+        'last_checked_at': str(cfg.get('last_checked_at', '')),
         'last_result_status': str(cfg.get('last_result_status', '')),
         'last_result_reason': str(cfg.get('last_result_reason', '')),
         'last_result_at': str(cfg.get('last_result_at', '')),
@@ -1270,7 +1272,7 @@ def _telegram_public_status(data):
         'last_success_size': int(cfg.get('last_success_size', 0) or 0),
         'sent_contents': ['data.json', 'settings.json', 'caesar.sqlite3', 'images/*.webp'],
         'excluded_contents': ['.telegram_bot_token', 'CAESAR-Keys/**', 'backups/**', 'license/**'],
-        'backup_late': bool(cfg.get('enabled') and (not cfg.get('last_success_at') or (datetime.now() - datetime.fromisoformat(str(cfg['last_success_at']))).total_seconds() > 36 * 3600)),
+        'backup_late': bool(cfg.get('enabled') and (not (cfg.get('last_success_at') or cfg.get('last_checked_at')) or (datetime.now() - max(datetime.fromisoformat(str(value)) for value in (cfg.get('last_success_at'), cfg.get('last_checked_at')) if value)).total_seconds() > 36 * 3600)),
     }
 
 
@@ -3617,8 +3619,9 @@ def _run_scheduled_telegram_backup():
         with DATA_LOCK:
             latest = load(); latest_cfg = _telegram_settings(latest)
             latest_cfg['last_scheduled_date'] = day
-            latest_cfg.update({'last_result_status': 'skipped', 'last_result_reason': 'لم تتغير البيانات منذ آخر نسخة ناجحة',
-                               'last_result_at': datetime.now().isoformat(), 'last_pending_at': ''})
+            checked = datetime.now().isoformat()
+            latest_cfg.update({'last_checked_at': checked, 'last_result_status': 'skipped', 'last_result_reason': 'لم تتغير البيانات منذ آخر نسخة ناجحة',
+                               'last_result_at': checked, 'last_pending_at': ''})
             save(latest)
         _telegram_schedule_loop.inflight_day = ''
         return
@@ -3629,6 +3632,7 @@ def _run_scheduled_telegram_backup():
     with DATA_LOCK:
         latest = load(); latest_cfg = _telegram_settings(latest)
         latest_cfg['last_success_at'] = success
+        latest_cfg['last_checked_at'] = success
         latest_cfg['last_scheduled_date'] = day
         latest_cfg.update({'last_success_fingerprint': fingerprint, 'last_result_status': 'success',
                            'last_result_reason': '', 'last_result_at': success, 'last_pending_at': '',
@@ -3668,8 +3672,9 @@ def _telegram_schedule_loop():
             data = load(); cfg = _telegram_settings(data)
             now = datetime.now(); day = business_date(now, data)
             if cfg.get('enabled') and telegram_read_token(VAULT_DIR):
-                last_success = str(cfg.get('last_success_at') or '')
-                overdue = not last_success or (now - datetime.fromisoformat(last_success)).total_seconds() > 36 * 3600
+                backup_timestamps = [str(value) for value in (cfg.get('last_success_at'), cfg.get('last_checked_at')) if value]
+                last_backup_reference = max((datetime.fromisoformat(value) for value in backup_timestamps), default=None)
+                overdue = last_backup_reference is None or (now - last_backup_reference).total_seconds() > 36 * 3600
                 last_warning = str(cfg.get('last_late_warning_at') or '')
                 warning_due = not last_warning or (now - datetime.fromisoformat(last_warning)).total_seconds() >= 24 * 3600
                 recipients = [row for row in cfg.get('recipients', []) if isinstance(row, dict) and row.get('chat_id')]
