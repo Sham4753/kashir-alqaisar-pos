@@ -61,6 +61,36 @@ body.cashier-mode #purchasePanelTabs { display:none; }
 
         <div id="cashbookCards" data-manager-only class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6"></div>
 
+        <section id="pendingReceiptAlert" data-manager-only class="hidden bg-amber-50 border-2 border-amber-300 rounded-xl p-4 mb-6 text-amber-900" aria-live="polite">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-lg font-black">مشتريات بانتظار الاستلام</h2>
+                <span id="pendingReceiptCount" class="rounded-full bg-amber-200 px-3 py-1 text-sm font-bold">0</span>
+            </div>
+            <p class="text-sm mt-1">هذه المشتريات لم تدخل المخزون بعد. اضغط «تم الاستلام» عند وصولها لإضافتها إلى الرصيد.</p>
+            <div id="pendingReceiptList" class="space-y-2 mt-3"></div>
+        </section>
+
+        <section id="materialMergeSection" data-manager-only class="bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-violet-100">
+            <div class="p-4 border-b bg-violet-50">
+                <h2 class="text-lg font-bold text-violet-900">دمج المواد المكررة</h2>
+                <p class="text-sm text-violet-800 mt-1">اختر المادة الموحّدة والمادة المكررة، عاين الوحدتين والرصيدين، ثم أكّد الدمج صراحة. اختلاف الوحدة يمنع الدمج.</p>
+            </div>
+            <div class="p-4 space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                    <div><label for="mergeCanonicalName" class="block text-xs text-slate-500 mb-1">المادة الموحّدة (الاسم الذي سيبقى)</label><input id="mergeCanonicalName" list="mergeMaterialOptions" class="w-full border border-gray-300 rounded-lg px-3 py-2.5" placeholder="اسم المادة الموحّدة"></div>
+                    <div><label for="mergeDuplicateName" class="block text-xs text-slate-500 mb-1">المادة المكررة (سيُدمج رصيدها في الموحّدة)</label><input id="mergeDuplicateName" list="mergeMaterialOptions" class="w-full border border-gray-300 rounded-lg px-3 py-2.5" placeholder="اسم المادة المكررة"></div>
+                </div>
+                <datalist id="mergeMaterialOptions"></datalist>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" id="mergePreviewButton" onclick="previewMaterialMerge()" class="bg-violet-700 text-white font-bold px-4 py-2.5 rounded-lg">معاينة الدمج</button>
+                    <button type="button" id="mergeExecuteButton" onclick="executeMaterialMerge()" class="hidden bg-rose-600 text-white font-bold px-4 py-2.5 rounded-lg" disabled>تنفيذ الدمج مع التأكيد</button>
+                    <button type="button" id="mergeRollbackButton" onclick="rollbackMaterialMerge()" class="bg-white border border-slate-400 text-slate-700 font-bold px-4 py-2.5 rounded-lg">تراجع عن آخر دمج</button>
+                </div>
+                <p class="text-xs text-slate-500">التراجع يعمل فقط قبل أي حركة مخزون أو تعديل رصيد على المادة الموحّدة بعد الدمج؛ عند أي حركة لاحقة سيُرفض التراجع صراحة حتى لا يُفقد أي رصيد.</p>
+                <div id="mergePreviewBox" class="hidden rounded-lg border p-3 text-sm"></div>
+                <div id="mergeBackupBox" class="hidden rounded-lg bg-emerald-50 border border-emerald-200 p-3 text-sm text-emerald-900"></div>
+            </div>
+        </section>
 
         <section data-manager-only id="priceHistorySection" class="bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <div class="p-4 border-b bg-sky-50 flex flex-wrap items-center justify-between gap-3">
@@ -126,8 +156,23 @@ body.cashier-mode #purchasePanelTabs { display:none; }
 
         <div id="purchasePanelTabs" class="flex gap-2 mb-3" role="tablist" aria-label="عمليات المشتريات والمصروفات">
             <button id="purchaseInvoiceTab" type="button" role="tab" aria-selected="true" onclick="selectPurchasePanel('invoice')" class="rounded-lg bg-emerald-700 text-white px-4 py-2 font-bold">فاتورة مشتريات</button>
-            <button id="quickExpenseTab" type="button" role="tab" aria-selected="false" onclick="selectPurchasePanel('expense')" class="rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold">مصروف سريع</button>
+            <button id="quickExpenseTab" type="button" role="tab" aria-selected="false" onclick="selectPurchasePanel('expense')" class="rounded-lg bg-white border border-slate-300 text-slate-700 px-4 py-2 font-bold">شراء يومي سريع</button>
         </div>
+
+        <section id="cashierQuickPurchase" data-cashier-only class="hidden bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-amber-100">
+            <div class="p-4 border-b bg-amber-50"><h2 class="text-lg font-bold text-amber-900">شراء يومي سريع من الصندوق</h2>
+                <p class="text-sm text-amber-800 mt-1">اختر مادة موجودة لتحديث مخزونها، أو أكد التسجيل كمصروف بلا مخزون.</p></div>
+            <div class="p-4 space-y-3">
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-2">
+                    <input id="quickPurchaseName" list="purchaseMaterialOptions" class="border rounded-lg px-3 py-2.5" placeholder="اسم المادة" autocomplete="off">
+                    <input id="quickPurchaseUnit" class="border rounded-lg px-3 py-2.5" placeholder="الوحدة (كغ/لتر/قطعة)">
+                    <input id="quickPurchaseQuantity" type="number" min="0.01" step="0.01" class="border rounded-lg px-3 py-2.5" placeholder="الكمية">
+                    <input id="quickPurchaseAmount" type="number" min="0.01" step="0.01" class="border rounded-lg px-3 py-2.5" placeholder="المبلغ من الصندوق">
+                </div>
+                <div id="quickPurchaseSuggestions" class="hidden rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm"></div>
+                <button type="button" onclick="submitCashierQuickPurchase()" class="w-full bg-amber-600 text-white font-bold py-3 rounded-lg">تسجيل الشراء النقدي</button>
+            </div>
+        </section>
 
         <!-- فاتورة مشتريات متعددة الأسطر -->
         <div id="purchaseInvoicePanel" role="tabpanel" class="bg-white rounded-xl shadow-md mb-6 overflow-hidden border-2 border-emerald-100">
@@ -181,8 +226,8 @@ body.cashier-mode #purchasePanelTabs { display:none; }
             </div>
         </div>
 
-        <!-- شراء مادة مفردة (واجهة قديمة محفوظة للتوافق) -->
-        <div class="hidden bg-white rounded-xl shadow-md mb-6 overflow-hidden">
+        <!-- شراء مادة مفردة: مخفي عن المدير (فاتورة المشتريات فقط) ومحفوظ للتوافق/الكاشير -->
+        <div id="singleMaterialPurchase" class="hidden bg-white rounded-xl shadow-md mb-6 overflow-hidden">
             <button onclick="toggleSection('secAdd')" class="w-full flex items-center justify-between p-4 text-right">
                 <h2 class="text-lg font-bold text-gray-700"> شراء مادة مفردة</h2>
                 <span id="secAdd-icon" class="text-gray-400">▲</span>
@@ -282,6 +327,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         let materials = [];
+        let inventoryRows = [];
         let currentRole = 'manager';
         let suppliers = [];
         let supplierPayments = [];
@@ -558,10 +604,23 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 const user = await response.json();
                 currentRole = user.role || 'manager';
             } catch (_) { currentRole = 'manager'; }
-            if (currentRole !== 'cashier') return;
+            if (currentRole !== 'cashier') {
+                document.querySelectorAll('[data-cashier-only]').forEach(node => { node.hidden = true; });
+                document.getElementById('quickExpenseTab')?.setAttribute('hidden', 'hidden');
+                document.getElementById('quickExpensePanel')?.classList.add('hidden');
+                document.getElementById('singleMaterialPurchase')?.classList.add('hidden');
+                return;
+            }
             document.body.classList.add('cashier-mode');
             document.getElementById('cashierPurchaseActions')?.classList.remove('hidden');
+            // «شراء مادة مفردة» مخفي عن الكاشير أيضًا: الشراء اليومي السريع
+            // (cashierQuickPurchase) هو نظام الكاشير الوحيد هنا، فلا يرى نظامين.
+            document.getElementById('singleMaterialPurchase')?.classList.add('hidden');
             document.querySelectorAll('[data-manager-only]').forEach(node => { node.hidden = true; });
+            document.getElementById('purchaseInvoiceTab')?.setAttribute('hidden', 'hidden');
+            document.getElementById('purchaseInvoicePanel')?.classList.add('hidden');
+            document.getElementById('cashierQuickPurchase')?.classList.remove('hidden');
+            document.getElementById('quickExpensePanel')?.classList.add('hidden');
             const source = document.getElementById('invoicePaymentSource');
             if (source) source.innerHTML = '<option value="من الصندوق">من الصندوق</option>';
             const expenseSource = document.getElementById('quickExpensePayment');
@@ -586,6 +645,38 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             });
             updateInvoiceTotals();
             document.querySelector('#purchaseInvoiceLines .invoice-line-name')?.focus();
+        }
+
+        let quickSuggestionTimer;
+        async function loadQuickPurchaseSuggestions() {
+            const name = document.getElementById('quickPurchaseName')?.value.trim();
+            const unit = document.getElementById('quickPurchaseUnit')?.value.trim();
+            const box = document.getElementById('quickPurchaseSuggestions');
+            if (!name) { box?.classList.add('hidden'); return; }
+            clearTimeout(quickSuggestionTimer);
+            quickSuggestionTimer = setTimeout(async () => {
+                const r = await fetch('/api/materials/suggestions?name=' + encodeURIComponent(name) + '&unit=' + encodeURIComponent(unit || ''));
+                const d = await r.json();
+                const rows = [...(d.exact || []), ...(d.near || []).map(x => x.material)];
+                if (!rows.length) { box?.classList.add('hidden'); return; }
+                box.innerHTML = rows.slice(0, 5).map(m => `<button type="button" class="block w-full text-right py-1 hover:text-amber-800" onclick="chooseQuickMaterial(${JSON.stringify(m.name)},${JSON.stringify(m.unit || '')})">${escapeHtml(m.name)} — ${escapeHtml(m.unit || 'وحدة غير محددة')} — الرصيد ${m.stock ?? 0}</button>`).join('');
+                box.classList.remove('hidden');
+            }, 180);
+        }
+        function chooseQuickMaterial(name, unit) { document.getElementById('quickPurchaseName').value = name; document.getElementById('quickPurchaseUnit').value = unit; document.getElementById('quickPurchaseSuggestions').classList.add('hidden'); }
+        async function submitCashierQuickPurchase() {
+            const payload = {name: document.getElementById('quickPurchaseName').value.trim(), unit: document.getElementById('quickPurchaseUnit').value.trim(), quantity: document.getElementById('quickPurchaseQuantity').value, amount: document.getElementById('quickPurchaseAmount').value, payment: 'من الصندوق'};
+            if (!payload.name || !payload.quantity || !payload.amount) return showToast('أدخل المادة والكمية والمبلغ');
+            let response = await fetch('/api/purchases/quick', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+            let data = await response.json();
+            if (response.status === 409 && data.warning && confirm(data.error + '\nهل تريد تسجيله كمصروف بلا مخزون؟')) {
+                payload.confirm_warning = true;
+                response = await fetch('/api/purchases/quick', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+                data = await response.json();
+            }
+            if (!response.ok || !data.ok) return showToast(data.error || 'تعذر تسجيل الشراء');
+            ['quickPurchaseName','quickPurchaseUnit','quickPurchaseQuantity','quickPurchaseAmount'].forEach(id => document.getElementById(id).value = '');
+            showToast(data.inventory_matched ? 'تم الشراء وتحديث المخزون' : 'تم تسجيل المصروف بلا مخزون');
         }
 
         async function loadSuppliers() {
@@ -712,6 +803,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             try {
                 const r = await fetch('/api/inventory');
                 const inv = await r.json();
+                inventoryRows = inv || [];
+                fillMergeMaterialOptions();
                 renderInventorySummary(inv);
                 renderInventory(inv);
             } catch(e) { console.error(e); }
@@ -824,6 +917,7 @@ function jsArg(value){return JSON.stringify(String(value??''));}
             }
             document.getElementById('totalPrice').textContent =
                 filtered.length > 0 ? ` إجمالي المشتريات: ${formatPrice(total)}` : '';
+            renderPendingReceiptAlert();
         }
 
         async function voidPurchaseInvoice(invoiceId) {
@@ -847,6 +941,95 @@ function jsArg(value){return JSON.stringify(String(value??''));}
                 await loadMaterials();
                 showToast(data.already_voided ? 'الفاتورة ملغاة مسبقاً' : 'تم إلغاء الفاتورة وعكس حركتها');
             } catch (error) { showToast(error.message || 'تعذر إلغاء الفاتورة'); }
+        }
+
+        function renderPendingReceiptAlert() {
+            const alert = document.getElementById('pendingReceiptAlert');
+            const list = document.getElementById('pendingReceiptList');
+            const count = document.getElementById('pendingReceiptCount');
+            if (!alert || !list) return;
+            if (currentRole !== 'manager') { alert.classList.add('hidden'); return; }
+            const pending = (materials || []).filter(m => !m.voided && m.pending_receipt && !m.received_at);
+            count.textContent = String(pending.length);
+            if (!pending.length) { alert.classList.add('hidden'); list.innerHTML = ''; return; }
+            list.innerHTML = pending.map(m => `
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white rounded-lg border border-amber-200 px-3 py-2">
+                    <span><strong>${esc(m.name)}</strong> · ${m.quantity} ${esc(m.unit || '')} · ${esc(suppliers.find(s => s.id === m.supplier_id)?.name || 'بدون مورد')}${m.invoice_no ? ' · فاتورة ' + esc(m.invoice_no) : ''} · لم تدخل المخزون بعد</span>
+                    <button type="button" onclick="receivePendingMaterial(${m.id})" class="bg-amber-600 text-white font-bold px-3 py-1.5 rounded-lg text-sm">تم الاستلام</button>
+                </div>`).join('');
+            alert.classList.remove('hidden');
+        }
+
+        async function receivePendingMaterial(id) {
+            try {
+                const response = await fetch('/api/materials/' + id + '/receive', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر تسجيل الاستلام');
+                showToast('تم الاستلام وإضافة الكمية إلى المخزون');
+                await loadMaterials();
+            } catch (error) { showToast(error.message || 'تعذر تسجيل الاستلام'); }
+        }
+
+        function fillMergeMaterialOptions() {
+            const box = document.getElementById('mergeMaterialOptions');
+            if (!box) return;
+            const names = [...new Set((inventoryRows || []).map(row => row.name).filter(Boolean))];
+            box.innerHTML = names.map(name => `<option value="${esc(name)}">`).join('');
+        }
+
+        function mergePayload() {
+            return {
+                canonical_name: document.getElementById('mergeCanonicalName')?.value.trim() || '',
+                duplicate_name: document.getElementById('mergeDuplicateName')?.value.trim() || ''
+            };
+        }
+
+        async function previewMaterialMerge() {
+            const box = document.getElementById('mergePreviewBox');
+            const executeButton = document.getElementById('mergeExecuteButton');
+            const payload = mergePayload();
+            box.classList.remove('hidden'); box.className = 'rounded-lg border p-3 text-sm';
+            executeButton.classList.add('hidden'); executeButton.disabled = true;
+            if (!payload.canonical_name || !payload.duplicate_name) { box.textContent = 'اختر المادتين أولاً.'; return; }
+            try {
+                const response = await fetch('/api/materials/merge/preview', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر معاينة الدمج');
+                const canonical = data.canonical || {};
+                const duplicates = data.duplicates || [];
+                const duplicateText = duplicates.map(row => `${esc(row.name)}: ${row.stock} ${esc(row.unit || '')}`).join('، ') || '—';
+                box.innerHTML = `<div><strong>المادة الموحّدة:</strong> ${esc(canonical.name || payload.canonical_name)} — الرصيد ${canonical.stock} ${esc(canonical.unit || '')}</div>`
+                    + `<div class="mt-1"><strong>المادة المكررة:</strong> ${duplicateText}</div>`
+                    + `<div class="mt-1"><strong>الرصيد بعد الدمج:</strong> ${data.stock_total} ${esc(canonical.unit || '')}</div>`
+                    + (data.unit_conflict ? `<div class="mt-2 font-bold text-rose-700">اختلاف الوحدة يمنع الدمج: الوحدات المتعارضة (${esc((data.conflicting_units || []).join('، '))}). لن تُجمع كميات بوحدتين مختلفتين.</div>` : `<div class="mt-2 text-emerald-700 font-bold">الوحدتان متطابقتان؛ يمكن تنفيذ الدمج بعد التأكيد الصريح.</div>`);
+                if (data.merge_allowed) { executeButton.classList.remove('hidden'); executeButton.disabled = false; }
+            } catch (error) { box.textContent = error.message || 'تعذر معاينة الدمج'; }
+        }
+
+        async function executeMaterialMerge() {
+            const payload = mergePayload();
+            if (!confirm(`أؤكد تنفيذ دمج «${payload.duplicate_name}» في «${payload.canonical_name}» ونقل رصيدها ومراجعها؟ سيتم حفظ نسخة احتياطية قبل التنفيذ.`)) return;
+            try {
+                const response = await fetch('/api/materials/merge', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({...payload, confirm: true})});
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر تنفيذ الدمج');
+                const backupBox = document.getElementById('mergeBackupBox');
+                backupBox.classList.remove('hidden');
+                backupBox.innerHTML = `<strong>تم الدمج.</strong> مسار النسخة الاحتياطية قبل الدمج: <span dir="ltr">${esc(data.backup_path || '—')}</span>`;
+                showToast('تم دمج المواد بنجاح');
+                await loadMaterials();
+            } catch (error) { showToast(error.message || 'تعذر تنفيذ الدمج'); }
+        }
+
+        async function rollbackMaterialMerge() {
+            if (!confirm('أؤكد التراجع عن آخر دمج؟ يعمل التراجع فقط قبل أي حركة مخزون جديدة على المادة الموحّدة.')) return;
+            try {
+                const response = await fetch('/api/materials/merge/rollback', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: '{}'});
+                const data = await response.json();
+                if (!response.ok || !data.ok) throw new Error(data.error || 'تعذر التراجع');
+                showToast('تم التراجع عن الدمج');
+                await loadMaterials();
+            } catch (error) { showToast(error.message || 'تعذر التراجع'); }
         }
 
         // ===== إضافة =====
@@ -963,6 +1146,8 @@ function jsArg(value){return JSON.stringify(String(value??''));}
         }
 
         document.getElementById('invoicePaid').addEventListener('input', updateInvoiceTotals);
+        document.getElementById('quickPurchaseName')?.addEventListener('input', loadQuickPurchaseSuggestions);
+        document.getElementById('quickPurchaseUnit')?.addEventListener('input', loadQuickPurchaseSuggestions);
         document.querySelectorAll('[data-cashier-payment]').forEach(button => button.addEventListener('click', () => {
             const due = button.dataset.cashierPayment === 'due';
             document.querySelectorAll('[data-cashier-payment]').forEach(item => item.classList.toggle('active', item === button));

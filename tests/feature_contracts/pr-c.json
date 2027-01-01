@@ -39,6 +39,66 @@
           ]
         ]
       ]
+    ],
+    "raw_materials.html": [
+      [
+        "section",
+        [
+          [
+            "id",
+            "cashierQuickPurchase"
+          ],
+          [
+            "data-cashier-only",
+            null
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "quickPurchaseName"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "quickPurchaseUnit"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "quickPurchaseQuantity"
+          ]
+        ]
+      ],
+      [
+        "input",
+        [
+          [
+            "id",
+            "quickPurchaseAmount"
+          ]
+        ]
+      ],
+      [
+        "div",
+        [
+          [
+            "id",
+            "quickPurchaseSuggestions"
+          ]
+        ]
+      ]
     ]
   },
   "modules": {
@@ -50,12 +110,28 @@
         "setup_status"
       ],
       "added_definitions": [
+        "_material_merge_apply",
+        "_material_merge_preview",
+        "_material_merge_rollback_apply",
+        "_material_merge_unit_conflict",
+        "_material_merge_write_pre_backup",
+        "execute_material_merge",
         "installation_license_error",
-        "license_error_response"
+        "license_error_response",
+        "material_match_report",
+        "material_suggestions",
+        "normalize_material_text",
+        "preview_material_merge",
+        "quick_cashier_purchase",
+        "rollback_material_merge"
       ],
-      "removed_statements": [],
+      "removed_statements": [
+        "ebdda3d47e0a669f87c699b2a0fc022b0576245728c9ad55dcb76ece0c721468"
+      ],
       "added_statements": [
-        "dd99d8a0dba075a0cdb41f8cfc929cc53d8e2d5c911da11c8ceb6fa186571b9c"
+        "dd99d8a0dba075a0cdb41f8cfc929cc53d8e2d5c911da11c8ceb6fa186571b9c",
+        "2d74767310895cc50de49eba0bf7d442cb8a4193ef1dd604eb8f5c1b32ad04b8",
+        "6c97000bbbb2f1add3d90032a7ead2599657fdba5b52a6db8fc83dfdf2888d95"
       ]
     },
     "license_crypto.py": {
@@ -84,6 +160,14 @@
         "5c047881a7f0af95bbce3001901a66d161ed43b0a36566e0eac2329a4403ee40",
         "ae6bea068be9e59da6ae3643c697340f6a8a3b323c66022103b3888ac90f3e8e",
         "e0f3b23e5ba1941219d736e82ea5225b765a893f45104de0ea6c79156f645468"
+      ]
+    },
+    "permissions.py": {
+      "removed_statements": [
+        "4ae7be24df4bf7110fa500e9faf56d70ba8f5573d2041f46397f7f58598d26e9"
+      ],
+      "added_statements": [
+        "2856832b630b6d0ac882594ea2b59797afde2af967cd9ea74247be0bc29c923f"
       ]
     }
   }
