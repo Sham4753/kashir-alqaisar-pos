@@ -54,7 +54,6 @@ PUBLIC_API_PATHS = {
     "/api/network/info",
     "/api/restaurant/name",
     "/api/restaurant/identity",
-    "/api/settings/support-info",
     "/api/settings/users",
     "/api/auth/login",
     "/api/auth/logout",
@@ -62,6 +61,10 @@ PUBLIC_API_PATHS = {
     "/api/auth/verify",
     "/api/auth/lock",
     "/api/auth/unlock",
+}
+
+PUBLIC_API_READ_PATHS = {
+    "/api/settings/support-info",
 }
 
 CASHIER_READ_PREFIXES = (
@@ -106,6 +109,7 @@ DAILY_OPERATION_WRITE_PATTERNS = (
 ROUTE_POLICIES = (
     ("GET", "/api/dashboard/counters", OPERATIONAL_ROLES),
     ("GET", "/api/menu", OPERATIONAL_ROLES),
+    ("GET", "/api/menu/profitability", MANAGER_ONLY),
     ("GET", "/api/orders", OPERATIONAL_ROLES),
     ("GET", "/api/kitchen/orders", OPERATIONAL_ROLES),
     ("GET", "/api/ready-orders", OPERATIONAL_ROLES),
@@ -167,6 +171,7 @@ ROUTE_POLICIES = (
     ("DELETE", "/api/materials/<mid>", MANAGER_ONLY),
     ("POST", "/api/materials/<mid>/receive", MANAGER_ONLY),
     ("GET", "/api/suppliers", OPERATIONAL_ROLES),
+    ("GET", "/api/suppliers/summary", MANAGEMENT_ROLES),
     ("GET", "/api/suppliers/<sid>/payments", MANAGEMENT_ROLES),
     ("GET", "/api/suppliers/due-invoices", MANAGER_ONLY),
     ("GET", "/api/suppliers/<sid>/statement", MANAGEMENT_ROLES),
@@ -218,6 +223,8 @@ def _matches_policy(pattern: str, path: str) -> bool:
 def allowed_roles_for_request(method: str, path: str) -> frozenset[str] | None:
     """Return the centralized allow-list for an API request."""
     if path in PUBLIC_API_PATHS and not (path == "/api/settings/users" and method.upper() != "GET"):
+        return ALL_ROLES
+    if method.upper() == "GET" and path in PUBLIC_API_READ_PATHS:
         return ALL_ROLES
     for policy_method, pattern, roles in ROUTE_POLICIES:
         if method.upper() == policy_method and _matches_policy(pattern, path):

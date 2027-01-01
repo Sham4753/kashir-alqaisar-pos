@@ -24,6 +24,7 @@ from permissions import (
     CASHIER_READ_PREFIXES,
     DAILY_OPERATION_WRITE_PATTERNS,
     PUBLIC_API_PATHS,
+    PUBLIC_API_READ_PATHS,
     ROLE_LABELS,
     ROLE_PAGE_ACCESS,
     allowed_roles_for_request,
@@ -9699,6 +9700,8 @@ def enforce_api_access():
         return None
     # بيانات شاشة الترحيب وتسجيل الدخول فقط. قائمة المستخدمين لا تتضمن كلمة مرور أو تجزئتها.
     if path in PUBLIC_API_PATHS:
+        return None
+    if method == 'GET' and path in PUBLIC_API_READ_PATHS:
         return None
     # تطبيق النادل لا يحمل Cookie المتصفح؛ كل واجهاته تتحقق من رمز قصير العمر داخل الدالة نفسها.
     if path.startswith('/api/mobile/'):
