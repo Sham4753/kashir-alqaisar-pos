@@ -133,6 +133,7 @@ class PRFBoundaries(unittest.TestCase):
         removed_statement_hashes = Counter(self.pr_g_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_s_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_4_server_spec.get('removed_statements', []))
+        removed_statement_hashes.update(self.server_spec.get('removed_statements', []))
         added_statement_hashes = set(added_statement_hashes - removed_statement_hashes)
         removed_statement_hashes = set(removed_statement_hashes - Counter(
             self.pr_p_server_spec.get('added_statements', []) +
