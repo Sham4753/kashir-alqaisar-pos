@@ -21,6 +21,7 @@ PR_B_CONTRACT = ROOT / 'tests/feature_contracts/pr-b.json'
 PR_3_CONTRACT = ROOT / 'tests/feature_contracts/pr-3-purchase-invoice-void.json'
 PR_4_CONTRACT = ROOT / 'tests/feature_contracts/pr-4-inventory-center.json'
 PR_7_CONTRACT = ROOT / 'tests/feature_contracts/pr-7-material-price-history.json'
+PR_K_CONTRACT = ROOT / 'tests/feature_contracts/pr-k-telegram-backup.json'
 
 
 class PRFBoundaries(unittest.TestCase):
@@ -38,6 +39,7 @@ class PRFBoundaries(unittest.TestCase):
         cls.pr_3_server_spec = json.loads(PR_3_CONTRACT.read_text(encoding='utf-8')).get('modules', {}).get('server.py', {})
         cls.pr_4_server_spec = json.loads(PR_4_CONTRACT.read_text(encoding='utf-8')).get('modules', {}).get('server.py', {})
         cls.pr_7_server_spec = json.loads(PR_7_CONTRACT.read_text(encoding='utf-8')).get('modules', {}).get('server.py', {})
+        cls.pr_k_server_spec = json.loads(PR_K_CONTRACT.read_text(encoding='utf-8')).get('modules', {}).get('server.py', {})
         cls.pr_a_server_spec = json.loads(PR_A_CONTRACT.read_text(encoding='utf-8'))['modules']['server.py']
         cls.before_source = subprocess.check_output(
             ['git', 'show', f'{BASE}:app/server.py'], cwd=ROOT).decode('utf-8-sig')
@@ -79,6 +81,7 @@ class PRFBoundaries(unittest.TestCase):
         expected_added |= set(self.pr_3_server_spec.get('added_definitions', [])) - self.before_defs.keys()
         expected_added |= set(self.pr_4_server_spec.get('added_definitions', [])) - self.before_defs.keys()
         expected_added |= set(self.pr_7_server_spec.get('added_definitions', [])) - self.before_defs.keys()
+        expected_added |= set(self.pr_k_server_spec.get('added_definitions', [])) - self.before_defs.keys()
         self.assertEqual(changed, expected_changed)
         self.assertEqual(added, expected_added)
         for name in self.before_defs.keys() - changed:
@@ -121,6 +124,8 @@ class PRFBoundaries(unittest.TestCase):
                    set(self.pr_4_server_spec.get('added_definitions', [])) |
                    set(self.pr_7_server_spec.get('changed_definitions', [])) |
                    set(self.pr_7_server_spec.get('added_definitions', [])) |
+                   set(self.pr_k_server_spec.get('changed_definitions', [])) |
+                   set(self.pr_k_server_spec.get('added_definitions', [])) |
                    set(self.pr_a_server_spec.get('changed_definitions', [])) |
                    set(self.pr_a_server_spec.get('added_definitions', [])) |
                    {'_a4_render_command'})
@@ -130,15 +135,18 @@ class PRFBoundaries(unittest.TestCase):
         added_statement_hashes.update(self.pr_s_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_4_server_spec.get('added_statements', []))
         added_statement_hashes.update(self.pr_b_server_spec.get('added_statements', []))
+        added_statement_hashes.update(self.pr_k_server_spec.get('added_statements', []))
         removed_statement_hashes = Counter(self.pr_g_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_s_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.pr_4_server_spec.get('removed_statements', []))
         removed_statement_hashes.update(self.server_spec.get('removed_statements', []))
+        removed_statement_hashes.update(self.pr_k_server_spec.get('removed_statements', []))
         added_statement_hashes = set(added_statement_hashes - removed_statement_hashes)
         removed_statement_hashes = set(removed_statement_hashes - Counter(
             self.pr_p_server_spec.get('added_statements', []) +
             self.pr_g_server_spec.get('added_statements', []) +
-            self.pr_s_server_spec.get('added_statements', [])))
+            self.pr_s_server_spec.get('added_statements', []) +
+            self.pr_k_server_spec.get('added_statements', [])))
         kind = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
         def fingerprints(tree):

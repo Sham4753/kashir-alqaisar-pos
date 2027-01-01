@@ -1,0 +1,18 @@
+{
+  "feature": "pr-k-telegram-backup",
+  "base": "2cc709763b508d4e0c89d32f45e7dcd524a90851",
+  "modules": {
+    "server.py": {
+      "added_definitions": [
+        "_telegram_data_fingerprint"
+      ],
+      "removed_statements": [
+        "dcfa016196c0516afa88cb7637f20e65a45ca58d1c695a2ffa12db81f37e06a0"
+      ],
+      "added_statements": [
+        "dcfa016196c0516afa88cb7637f20e65a45ca58d1c695a2ffa12db81f37e06a0",
+        "292fd16540dedfc854f68c25d8b6651f7dbcde613afbb44e63c4793873b086f2"
+      ]
+    }
+  }
+}
